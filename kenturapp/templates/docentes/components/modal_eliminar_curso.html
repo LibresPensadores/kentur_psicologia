@@ -1,0 +1,40 @@
+<!-- MODAL ELIMINAR CURSO (COMPONENTE) -->
+<div class="modal fade" id="eliminarCursoModal" tabindex="-1" aria-labelledby="eliminarCursoModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="eliminarCursoModalLabel">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    ¿Eliminar Curso?
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" id="eliminarCursoForm" action="">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="alert alert-warning">
+                        <h6><strong id="eliminar_curso_nombre"></strong></h6>
+                        <p class="mb-1"><strong>Código:</strong> <span id="eliminar_curso_codigo"></span></p>
+                        <p class="mb-1"><strong>Créditos:</strong> <span id="eliminar_curso_creditos"></span></p>
+                        <p class="mb-0"><strong>Nivel:</strong> <span id="eliminar_curso_nivel"></span></p>
+                    </div>
+                    
+                    <div class="alert alert-danger mb-0">
+                        <i class="fas fa-warning me-2"></i>
+                        <strong>¡Atención!</strong> El curso será marcado como inactivo. Los datos se preservarán en el sistema.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i>
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash me-1"></i>
+                        Eliminar Curso
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

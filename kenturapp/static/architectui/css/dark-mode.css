@@ -1,0 +1,29 @@
+/* dark-mode.css - estilos para modo oscuro */
+body.app-theme-dark {
+    background: #181c32 !important;
+    color: #f4f6fc !important;
+}
+
+.app-theme-dark .app-sidebar {
+    background: #232946 !important;
+}
+
+.app-theme-dark .app-header,
+.app-theme-dark .app-footer {
+    background: #232946 !important;
+    color: #f4f6fc !important;
+}
+
+.app-theme-dark .vertical-nav-menu a {
+    color: #f4f6fc !important;
+}
+
+.app-theme-dark .vertical-nav-menu a.active,
+.app-theme-dark .vertical-nav-menu a:hover {
+    background: #005B96 !important;
+    color: #FFD447 !important;
+}
+
+.app-theme-dark .logo-src {
+    color: #FFD447 !important;
+}

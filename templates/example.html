@@ -1,0 +1,1535 @@
+{% load static%}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Libres Pensadores{% endblock %}</title>
+  
+  <!-- Favicon -->
+  <link rel="shortcut icon" href="{% static 'images/ver1.png' %}" type="image/x-icon" />
+  
+  <!-- Google Fonts - DM Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+  
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.0/css/bootstrap.min.css">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Line Awesome Icons -->
+  <link rel="stylesheet" href="https://maxst.icons8.com/vue-static/landings/line-awesome/line-awesome/1.3.0/css/line-awesome.min.css">
+  
+  <!-- SweetAlert CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+  
+  <!-- Fuentes personalizadas -->
+  <style>
+    @font-face {
+      font-family: 'OpenSauceOne';
+      src: url('{% static "fonts/OpenSauceOne-Light.ttf" %}') format('truetype');
+      font-weight: 300;
+      font-style: normal;
+      font-display: swap;
+    }
+    
+    @font-face {
+      font-family: 'OpenSauceTwo';
+      src: url('{% static "fonts/OpenSauceTwo-Light.ttf" %}') format('truetype');
+      font-weight: 300;
+      font-style: normal;
+      font-display: swap;
+    }
+  </style>
+  
+  <style>
+    /* ===== VARIABLES DE TEMA WELLNESS JUVENIL ===== */
+    :root {
+      /* Gradientes inspirados en bienestar y juventud */
+      --primary-gradient: linear-gradient(135deg, #4A90E2 0%, #50C878 100%);
+      --secondary-gradient: linear-gradient(135deg, #63B3ED 0%, #7FDBDA 100%);
+      --accent-gradient: linear-gradient(135deg, #68D391 0%, #4FD1C7 100%);
+      --warm-gradient: linear-gradient(135deg, #FEB2B2 0%, #FBD38D 100%);
+      --cool-gradient: linear-gradient(135deg, #90CDF4 0%, #A78BFA 100%);
+      
+      /* Colores base inspirados en la imagen */
+      --primary-blue: #4A90E2;
+      --aqua-green: #50C878;
+      --mint-fresh: #7FDBDA;
+      --ocean-blue: #63B3ED;
+      --soft-white: #FAFBFC;
+      --gentle-gray: #E2E8F0;
+      
+      /* Colores funcionales suaves */
+      --success-color: #48BB78;
+      --warning-color: #ED8936;
+      --danger-color: #F56565;
+      --info-color: #4299E1;
+      
+      /* Backgrounds relajantes */
+      --bg-body: linear-gradient(135deg, #F7FAFC 0%, #EDF2F7 50%, #E6FFFA 100%);
+      --bg-surface: rgba(255, 255, 255, 0.95);
+      --bg-card: rgba(255, 255, 255, 0.9);
+      --bg-hover: rgba(74, 144, 226, 0.08);
+      --bg-active: rgba(80, 200, 120, 0.12);
+      
+      /* Textos amigables */
+      --text-primary: #2D3748;
+      --text-secondary: #4A5568;
+      --text-muted: #718096;
+      --text-light: #A0AEC0;
+      --text-white: #FFFFFF;
+      
+      /* Sombras suaves y naturales */
+      --shadow-soft: 0 4px 20px rgba(74, 144, 226, 0.15);
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.08);
+      --shadow-float: 0 12px 40px rgba(74, 144, 226, 0.2);
+      --shadow-glow: 0 0 30px rgba(80, 200, 120, 0.3);
+      
+      /* Bordes redondeados y suaves */
+      --radius-sm: 12px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-xl: 32px;
+      
+      /* Sidebar juvenil y fresca */
+      --sidebar-bg: linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(247,250,252,0.95) 100%);
+      --sidebar-border: rgba(74, 144, 226, 0.1);
+      --sidebar-hover: rgba(74, 144, 226, 0.1);
+      --sidebar-active: var(--primary-gradient);
+      
+      /* Header dinámico */
+      --header-bg: rgba(255, 255, 255, 0.95);
+      --header-border: rgba(127, 219, 218, 0.2);
+      
+      /* Fuente principal DM Sans */
+      --font-primary: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-secondary: 'DM Sans', sans-serif;
+      
+      /* Transiciones suaves y naturales */
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-fast: all 0.15s ease-out;
+      --transition-bounce: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+    
+    /* ===== RESET Y BASE ===== */
+    * {
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: var(--font-primary);
+      background: var(--bg-body);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      line-height: 1.7;
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      font-size: 15px;
+      min-height: 100vh;
+    }
+    
+    /* ===== SIDEBAR WELLNESS DESIGN ===== */
+    .left-sidebar-pro {
+      background: var(--sidebar-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      position: fixed;
+      width: 280px;
+      height: 100vh;
+      top: 0;
+      left: 0;
+      z-index: 999;
+      transition: var(--transition);
+      border-right: 2px solid var(--sidebar-border);
+      box-shadow: var(--shadow-card);
+    }
+    
+    .left-sidebar-pro.nav-small {
+      width: 85px;
+    }
+    
+    .logo-wrap {
+      padding: 28px 24px;
+      text-align: center;
+      background: var(--primary-gradient);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .logo-wrap::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      animation: float 6s ease-in-out infinite;
+    }
+    
+    .logo-wrap img {
+      height: 48px;
+      filter: brightness(0) invert(1);
+      transition: var(--transition-bounce);
+      position: relative;
+      z-index: 2;
+    }
+    
+    .left-sidebar-pro.nav-small .logo-wrap img {
+      height: 38px;
+    }
+    
+    .sidebar-nav {
+      padding: 24px 0;
+      margin: 0;
+      list-style: none;
+      height: calc(100vh - 120px);
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    
+    .sidebar-nav::-webkit-scrollbar {
+      width: 4px;
+    }
+    
+    .sidebar-nav::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    
+    .sidebar-nav::-webkit-scrollbar-thumb {
+      background: var(--primary-blue);
+      border-radius: 20px;
+    }
+    
+    .sidebar-nav li {
+      position: relative;
+      margin: 4px 16px;
+      padding: 0;
+    }
+    
+    .sidebar-nav li a {
+      display: flex;
+      align-items: center;
+      padding: 16px 20px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      border-radius: var(--radius-md);
+      transition: var(--transition-bounce);
+      white-space: nowrap;
+      position: relative;
+      font-family: var(--font-primary);
+      font-weight: 500;
+      font-size: 15px;
+      overflow: hidden;
+    }
+    
+    .sidebar-nav li a::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: var(--secondary-gradient);
+      transition: var(--transition);
+      z-index: -1;
+      border-radius: var(--radius-md);
+    }
+    
+    .sidebar-nav li a:hover::before {
+      left: 0;
+    }
+    
+    .sidebar-nav li a:hover {
+      color: var(--text-white);
+      text-decoration: none;
+      transform: translateX(8px);
+      box-shadow: var(--shadow-soft);
+    }
+    
+    .sidebar-nav li a.active {
+      background: var(--primary-gradient);
+      color: var(--text-white);
+      box-shadow: var(--shadow-float);
+      transform: scale(1.02);
+    }
+    
+    .sidebar-nav li a.active::before {
+      left: 0;
+      background: rgba(255,255,255,0.1);
+    }
+    
+    .sidebar-nav li a i {
+      font-size: 20px;
+      margin-right: 16px;
+      width: 24px;
+      text-align: center;
+      transition: var(--transition-bounce);
+    }
+    
+    .sidebar-nav li a:hover i {
+      transform: scale(1.15) rotate(5deg);
+    }
+    
+    .left-sidebar-pro.nav-small .sidebar-nav li a span {
+      opacity: 0;
+      transform: translateX(-20px);
+      transition: var(--transition);
+    }
+    
+    .left-sidebar-pro.nav-small .sidebar-nav li a i {
+      margin-right: 0;
+    }
+    
+    /* Tooltips mejorados */
+    .left-sidebar-pro.nav-small .sidebar-nav li a:hover::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      left: calc(100% + 20px);
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--primary-gradient);
+      color: var(--text-white);
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      z-index: 1001;
+      box-shadow: var(--shadow-float);
+      animation: tooltipSlide 0.3s ease-out;
+    }
+    
+    @keyframes tooltipSlide {
+      from {
+        opacity: 0;
+        transform: translateY(-50%) translateX(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(-50%) translateX(0);
+      }
+    }
+    
+    /* ===== HEADER JUVENIL Y FRESCO ===== */
+    .header-top-area {
+      background: var(--header-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 2px solid var(--header-border);
+      padding: 0;
+      position: fixed;
+      left: 280px;
+      right: 0;
+      top: 0;
+      z-index: 9;
+      transition: var(--transition);
+      box-shadow: var(--shadow-card);
+      height: 80px;
+    }
+    
+    .header-top-area.nav-small {
+      left: 85px;
+    }
+    
+    .nav-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      height: 80px;
+    }
+    
+    .menu-switcher-pro button {
+      background: var(--accent-gradient);
+      border: none;
+      color: var(--text-white);
+      font-size: 18px;
+      cursor: pointer;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      transition: var(--transition-bounce);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-soft);
+    }
+    
+    .menu-switcher-pro button:hover {
+      transform: scale(1.1) rotate(90deg);
+      box-shadow: var(--shadow-float);
+    }
+    
+    .page-title {
+      font-family: var(--font-secondary);
+      font-size: 28px;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 700;
+      margin: 0 0 0 20px;
+      letter-spacing: -0.5px;
+    }
+    
+    .header-right-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .header-right-info .btn-icon {
+      background: var(--bg-surface);
+      border: 2px solid var(--gentle-gray);
+      color: var(--text-secondary);
+      font-size: 16px;
+      cursor: pointer;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition-bounce);
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .header-right-info .btn-icon::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: var(--secondary-gradient);
+      transition: var(--transition);
+      border-radius: 50%;
+    }
+    
+    .header-right-info .btn-icon:hover::before {
+      left: 0;
+    }
+    
+    .header-right-info .btn-icon:hover {
+      color: var(--text-white);
+      border-color: transparent;
+      text-decoration: none;
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-float);
+    }
+    
+    .btn-logout {
+      background: var(--warm-gradient);
+      color: var(--text-white);
+      border: none;
+      border-radius: var(--radius-lg);
+      padding: 12px 24px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition-bounce);
+      margin-left: 16px;
+      font-family: var(--font-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-soft);
+    }
+    
+    .btn-logout:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: var(--shadow-float);
+      color: var(--text-white);
+      text-decoration: none;
+    }
+    
+    /* ===== MAIN CONTENT AREA ===== */
+    .all-content-wrapper {
+      margin-left: 280px;
+      padding-top: 80px;
+      min-height: 100vh;
+      transition: var(--transition);
+      position: relative;
+    }
+    
+    .all-content-wrapper.nav-small {
+      margin-left: 85px;
+    }
+    
+    .container-fluid {
+      padding: 32px;
+      position: relative;
+      z-index: 1;
+    }
+    
+    /* ===== CARDS WELLNESS STYLE ===== */
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 2px solid rgba(74, 144, 226, 0.1);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 28px;
+      transition: var(--transition);
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--primary-gradient);
+    }
+    
+    .card:hover {
+      box-shadow: var(--shadow-float);
+      transform: translateY(-8px);
+      border-color: rgba(80, 200, 120, 0.3);
+    }
+    
+    .card-header {
+      background: transparent;
+      border-bottom: 2px solid rgba(127, 219, 218, 0.2);
+      padding: 24px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .card-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-family: var(--font-secondary);
+      letter-spacing: -0.3px;
+    }
+    
+    .card-body {
+      padding: 28px;
+    }
+    
+    /* ===== STAT CARDS RENOVADAS ===== */
+    .stat-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border: 2px solid rgba(74, 144, 226, 0.1);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-card);
+      transition: var(--transition-bounce);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      right: -2px;
+      bottom: -2px;
+      background: var(--primary-gradient);
+      border-radius: var(--radius-lg);
+      z-index: -1;
+      opacity: 0;
+      transition: var(--transition);
+    }
+    
+    .stat-card:hover::before {
+      opacity: 1;
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-12px) scale(1.03);
+      box-shadow: var(--shadow-glow);
+      border-color: transparent;
+    }
+    
+    .stat-card.primary::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 80px;
+      height: 80px;
+      background: var(--primary-gradient);
+      border-radius: 50%;
+      transform: translate(30px, -30px);
+      opacity: 0.1;
+    }
+    
+    .stat-card.success::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 80px;
+      height: 80px;
+      background: var(--accent-gradient);
+      border-radius: 50%;
+      transform: translate(30px, -30px);
+      opacity: 0.1;
+    }
+    
+    .stat-card.warning::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 80px;
+      height: 80px;
+      background: var(--warm-gradient);
+      border-radius: 50%;
+      transform: translate(30px, -30px);
+      opacity: 0.1;
+    }
+    
+    .stat-card.info::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 80px;
+      height: 80px;
+      background: var(--cool-gradient);
+      border-radius: 50%;
+      transform: translate(30px, -30px);
+      opacity: 0.1;
+    }
+    
+    .stat-card h3 {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+      font-family: var(--font-primary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    .stat-card .stat-value {
+      font-size: 42px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-family: var(--font-secondary);
+      line-height: 1;
+      letter-spacing: -1px;
+    }
+    
+    .stat-card .stat-desc {
+      font-size: 15px;
+      color: var(--text-secondary);
+      font-family: var(--font-primary);
+      font-weight: 500;
+    }
+    
+    .stat-card .stat-icon {
+      position: absolute;
+      right: 24px;
+      top: 24px;
+      font-size: 36px;
+      opacity: 0.2;
+      transition: var(--transition-bounce);
+    }
+    
+    .stat-card:hover .stat-icon {
+      opacity: 0.4;
+      transform: scale(1.2) rotate(10deg);
+    }
+    
+    .stat-card.primary .stat-icon {
+      color: var(--primary-blue);
+    }
+    
+    .stat-card.success .stat-icon {
+      color: var(--success-color);
+    }
+    
+    .stat-card.warning .stat-icon {
+      color: var(--warning-color);
+    }
+    
+    .stat-card.info .stat-icon {
+      color: var(--info-color);
+    }
+    
+    /* ===== BOTONES JUVENILES ===== */
+    .btn {
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      padding: 14px 24px;
+      transition: var(--transition-bounce);
+      border: 2px solid transparent;
+      font-family: var(--font-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      transition: var(--transition);
+      transform: translate(-50%, -50%);
+    }
+    
+    .btn:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+    
+    .btn-primary {
+      background: var(--primary-gradient);
+      color: var(--text-white);
+      box-shadow: var(--shadow-soft);
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: var(--shadow-float);
+      color: var(--text-white);
+    }
+    
+    .btn-success {
+      background: var(--accent-gradient);
+      color: var(--text-white);
+      box-shadow: var(--shadow-soft);
+    }
+    
+    .btn-success:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: var(--shadow-float);
+      color: var(--text-white);
+    }
+    
+    .btn-warning {
+      background: var(--warm-gradient);
+      color: var(--text-white);
+      box-shadow: var(--shadow-soft);
+    }
+    
+    .btn-warning:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: var(--shadow-float);
+      color: var(--text-white);
+    }
+    
+    .btn-info {
+      background: var(--cool-gradient);
+      color: var(--text-white);
+      box-shadow: var(--shadow-soft);
+    }
+    
+    .btn-info:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: var(--shadow-float);
+      color: var(--text-white);
+    }
+    
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border-color: var(--gentle-gray);
+      box-shadow: var(--shadow-soft);
+    }
+    
+    .btn-secondary:hover {
+      background: var(--secondary-gradient);
+      color: var(--text-white);
+      border-color: transparent;
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: var(--shadow-float);
+    }
+    
+    /* ===== TABLES MEJORADAS ===== */
+    .datatable {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+    
+    .datatable th {
+      background: var(--primary-gradient);
+      color: var(--text-white);
+      padding: 20px 24px;
+      font-weight: 700;
+      text-align: left;
+      font-family: var(--font-secondary);
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .datatable td {
+      padding: 20px 24px;
+      border-bottom: 1px solid rgba(74, 144, 226, 0.1);
+      color: var(--text-primary);
+      font-size: 15px;
+      font-family: var(--font-primary);
+      font-weight: 500;
+    }
+    
+    .datatable tr:hover td {
+      background: var(--bg-hover);
+    }
+    
+    /* ===== CHARTS MODERNOS ===== */
+    .chart-container {
+      position: relative;
+      height: 350px;
+      margin-bottom: 20px;
+      background: var(--bg-surface);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+    
+    /* ===== FOOTER AMIGABLE ===== */
+    .footer-copyright-area {
+      background: var(--bg-card);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 32px 0;
+      text-align: center;
+      border-top: 2px solid rgba(127, 219, 218, 0.2);
+      margin-top: 40px;
+    }
+    
+    .footer-copy-right p {
+      margin: 0;
+      font-size: 15px;
+      color: var(--text-muted);
+      font-family: var(--font-primary);
+      font-weight: 500;
+    }
+    
+    /* ===== ANIMACIONES NATURALES ===== */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .card, .stat-card {
+      animation: fadeInUp 0.6s ease-out;
+    }
+    
+    /* ===== RESPONSIVE DESIGN ===== */
+    @media (max-width: 991px) {
+      .left-sidebar-pro {
+        transform: translateX(-280px);
+      }
+      
+      .left-sidebar-pro.active {
+        transform: translateX(0);
+      }
+      
+      .header-top-area {
+        left: 0;
+      }
+      
+      .all-content-wrapper {
+        margin-left: 0;
+      }
+      
+      .page-title {
+        font-size: 22px;
+      }
+      
+      .stat-card .stat-value {
+        font-size: 32px;
+      }
+      
+      .container-fluid {
+        padding: 20px;
+      }
+    }
+    
+    @media (max-width: 576px) {
+      .nav-header {
+        padding: 0 16px;
+      }
+      
+      .btn-logout span {
+        display: none;
+      }
+      
+      .stat-card {
+        padding: 20px;
+      }
+      
+      .stat-card .stat-value {
+        font-size: 28px;
+      }
+    }
+    
+    /* ===== BADGES COLORIDOS ===== */
+    .badge {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .badge-primary {
+      background: var(--primary-gradient);
+      color: var(--text-white);
+    }
+    
+    .badge-success {
+      background: var(--accent-gradient);
+      color: var(--text-white);
+    }
+    
+    .badge-warning {
+      background: var(--warm-gradient);
+      color: var(--text-white);
+    }
+    
+    .badge-danger {
+      background: linear-gradient(135deg, #F56565 0%, #FC8181 100%);
+      color: var(--text-white);
+    }
+    
+    .badge-light {
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border: 2px solid var(--gentle-gray);
+    }
+    
+    /* ===== MODALS MEJORADOS ===== */
+    .modal-content {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      color: var(--text-primary);
+      border: none;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-float);
+    }
+    
+    .modal-header {
+      background: var(--primary-gradient);
+      color: var(--text-white);
+      border-bottom: none;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      padding: 24px 28px;
+    }
+    
+    .modal-footer {
+      border-top: 2px solid rgba(127, 219, 218, 0.2);
+      background: transparent;
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+      padding: 24px 28px;
+    }
+    
+    /* ===== FORMS AMIGABLES ===== */
+    .form-control {
+      background: var(--bg-surface);
+      border: 2px solid var(--gentle-gray);
+      color: var(--text-primary);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      font-size: 15px;
+      font-family: var(--font-primary);
+      font-weight: 500;
+      transition: var(--transition);
+    }
+    
+    .form-control:focus {
+      background: var(--bg-surface);
+      border-color: var(--primary-blue);
+      color: var(--text-primary);
+      box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.15);
+      transform: translateY(-2px);
+    }
+    
+    .form-control::placeholder {
+      color: var(--text-light);
+      font-weight: 400;
+    }
+    
+    .form-group label {
+      color: var(--text-primary);
+      font-weight: 600;
+      margin-bottom: 12px;
+      font-size: 15px;
+      font-family: var(--font-secondary);
+    }
+    
+    /* ===== SCROLLBAR PERSONALIZADA ===== */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: var(--gentle-gray);
+      border-radius: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: var(--primary-gradient);
+      border-radius: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--secondary-gradient);
+    }
+    
+    /* ===== LOADING STATES ===== */
+    .loading {
+      opacity: 0.6;
+      position: relative;
+      pointer-events: none;
+    }
+    
+    .loading::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 32px;
+      height: 32px;
+      border: 4px solid var(--gentle-gray);
+      border-top: 4px solid var(--primary-blue);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      transform: translate(-50%, -50%);
+      z-index: 999;
+    }
+    
+    @keyframes spin {
+      0% { transform: translate(-50%, -50%) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+    
+    /* ===== SWEETALERT PERSONALIZADO ===== */
+    .swal2-popup {
+      background: var(--bg-card) !important;
+      backdrop-filter: blur(20px) !important;
+      -webkit-backdrop-filter: blur(20px) !important;
+      border-radius: var(--radius-lg) !important;
+      box-shadow: var(--shadow-float) !important;
+    }
+    
+    .swal2-title {
+      color: var(--text-primary) !important;
+      font-family: var(--font-secondary) !important;
+      font-weight: 700 !important;
+    }
+    
+    .swal2-content {
+      color: var(--text-secondary) !important;
+      font-family: var(--font-primary) !important;
+    }
+    
+    /* ===== UTILIDADES ADICIONALES ===== */
+    .text-gradient {
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .bg-gradient-primary {
+      background: var(--primary-gradient);
+    }
+    
+    .bg-gradient-secondary {
+      background: var(--secondary-gradient);
+    }
+    
+    .bg-gradient-accent {
+      background: var(--accent-gradient);
+    }
+    
+    .shadow-float {
+      box-shadow: var(--shadow-float);
+    }
+    
+    .border-gradient {
+      border: 2px solid;
+      border-image: var(--primary-gradient) 1;
+      border-radius: var(--radius-md);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Start Left menu area -->
+  <div class="left-sidebar-pro" id="leftSidebar">
+    <div class="logo-wrap">
+      <a href="{% url 'admin_dashboard' %}">
+        <img src="{% static 'images/ver1.png' %}" alt="Libres Pensadores" />
+      </a>
+    </div>
+    
+    <div class="left-custom-menu-adp-wrap">
+      <ul class="sidebar-nav">
+        <li>
+          <a href="{% url 'admin_dashboard' %}" data-tooltip="Dashboard" class="{% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+            <i class="fas fa-home"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'manage_users' %}" data-tooltip="Usuarios" class="{% if request.resolver_match.url_name == 'manage_users' %}active{% endif %}">
+            <i class="fas fa-users"></i>
+            <span>Usuarios</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'manage_students' %}" data-tooltip="Estudiantes" class="{% if request.resolver_match.url_name == 'manage_students' %}active{% endif %}">
+            <i class="fas fa-user-graduate"></i>
+            <span>Estudiantes</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'manage_scales' %}" data-tooltip="Escalas" class="{% if request.resolver_match.url_name == 'manage_scales' %}active{% endif %}">
+            <i class="fas fa-chart-bar"></i>
+            <span>Escalas</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'manage_institutions' %}" data-tooltip="Instituciones" class="{% if request.resolver_match.url_name == 'manage_institutions' %}active{% endif %}">
+            <i class="fas fa-school"></i>
+            <span>Instituciones</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'stats' %}" data-tooltip="Estadísticas" class="{% if request.resolver_match.url_name == 'stats' %}active{% endif %}">
+            <i class="fas fa-chart-pie"></i>
+            <span>Estadísticas</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'reports' %}" data-tooltip="Reportes" class="{% if request.resolver_match.url_name == 'reports' %}active{% endif %}">
+            <i class="fas fa-file-alt"></i>
+            <span>Reportes</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'adminViewResults' %}" data-tooltip="Resultados" class="{% if request.resolver_match.url_name == 'adminViewResults' %}active{% endif %}">
+            <i class="fas fa-poll-h"></i>
+            <span>Resultados</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'pending_surveys' %}" data-tooltip="Encuestas Pendientes" class="{% if request.resolver_match.url_name == 'pending_surveys' %}active{% endif %}">
+            <i class="fas fa-clock"></i>
+            <span>Encuestas Pendientes</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'manage_factors' %}" data-tooltip="Factores" class="{% if request.resolver_match.url_name == 'manage_factors' %}active{% endif %}">
+            <i class="fas fa-cogs"></i>
+            <span>Factores</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'manage_questions' %}" data-tooltip="Preguntas" class="{% if request.resolver_match.url_name == 'manage_questions' %}active{% endif %}">
+            <i class="fas fa-question-circle"></i>
+            <span>Preguntas</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'manage_answer_types' %}" data-tooltip="Tipos de Respuesta" class="{% if request.resolver_match.url_name == 'manage_answer_types' %}active{% endif %}">
+            <i class="fas fa-check-square"></i>
+            <span>Tipos de Respuesta</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'manage_news' %}" data-tooltip="Noticias" class="{% if request.resolver_match.url_name == 'manage_news' %}active{% endif %}">
+            <i class="fas fa-newspaper"></i>
+            <span>Noticias</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+  
+  <!-- Start Header area -->
+  <div class="header-top-area" id="headerTop">
+    <div class="nav-header">
+      <div class="d-flex align-items-center">
+        <div class="menu-switcher-pro">
+          <button id="sidebarToggle" aria-label="Alternar menú" type="button">
+            <i class="fas fa-bars"></i>
+          </button>
+        </div>
+        <h4 class="page-title">{% block page_title %}Dashboard{% endblock %}</h4>
+      </div>
+      <div class="header-right-info">
+        <button id="notificationsBtn" class="btn-icon" title="Notificaciones" type="button">
+          <i class="fas fa-bell"></i>
+        </button>
+        <a href="{% url 'user_admin_settings' %}" class="btn-icon" title="Configuración">
+          <i class="fas fa-cog"></i>
+        </a>
+        <a href="{% url 'logout' %}" class="btn-logout" title="Cerrar Sesión">
+          <i class="fas fa-sign-out-alt"></i> 
+          <span>Cerrar Sesión</span>
+        </a>
+      </div>
+    </div>
+  </div>
+  <!-- End Header area -->
+  
+  <!-- Main Content area -->
+  <div class="all-content-wrapper" id="mainContent">
+    <div class="container-fluid">
+      {% block maincontent %}
+      <!-- Dashboard Content -->
+      <div class="row">
+        <!-- Stat Cards -->
+        <div class="col-lg-3 col-md-6">
+          <div class="stat-card primary">
+            <div class="stat-icon">
+              <i class="fas fa-users"></i>
+            </div>
+            <h3>Total Usuarios</h3>
+            <div class="stat-value" id="totalUsers">{{ users_count|default:"--" }}</div>
+            <div class="stat-desc">Registrados en el sistema</div>
+          </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+          <div class="stat-card success">
+            <div class="stat-icon">
+              <i class="fas fa-school"></i>
+            </div>
+            <h3>Instituciones</h3>
+            <div class="stat-value" id="totalInstitutions">{{ institutions_count|default:"--" }}</div>
+            <div class="stat-desc">Activas en la plataforma</div>
+          </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+          <div class="stat-card info">
+            <div class="stat-icon">
+              <i class="fas fa-chart-bar"></i>
+            </div>
+            <h3>Escalas</h3>
+            <div class="stat-value" id="totalScales">{{ scales_count|default:"--" }}</div>
+            <div class="stat-desc">DisponiblAes para evaluación</div>
+          </div>
+        </div>
+        
+
+      {% endblock %}
+    </div>
+    
+    <!-- Footer area -->
+    <div class="footer-copyright-area">
+      <div class="container-fluid">
+        <div class="row">
+          <div class="col-12">
+            <div class="footer-copy-right">
+              <p>© 2024-2025 - Libres Pensadores | Ceyfoce </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- JS Dependencies -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.1/umd/popper.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.0/js/bootstrap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  
+  <script>
+    // Inicialización mejorada con efectos visuales
+    $(document).ready(function() {
+      try {
+        // Estado inicial de sidebar (comprimido por defecto)
+        const sidebarState = localStorage.getItem('sidebarCollapsed');
+        const leftSidebar = $('#leftSidebar');
+        const headerTop = $('#headerTop');
+        const mainContent = $('#mainContent');
+        
+        if (sidebarState === null) {
+          localStorage.setItem('sidebarCollapsed', 'true');
+        }
+        
+        if (sidebarState === 'false') {
+          leftSidebar.removeClass('nav-small');
+          headerTop.removeClass('nav-small');
+          mainContent.removeClass('nav-small');
+        } else {
+          leftSidebar.addClass('nav-small');
+          headerTop.addClass('nav-small');
+          mainContent.addClass('nav-small');
+        }
+
+        // Sidebar toggle con animaciones
+        $('#sidebarToggle').on('click', function() {
+          leftSidebar.toggleClass('nav-small');
+          headerTop.toggleClass('nav-small');
+          mainContent.toggleClass('nav-small');
+          
+          const isCollapsed = leftSidebar.hasClass('nav-small');
+          localStorage.setItem('sidebarCollapsed', isCollapsed.toString());
+        });
+      
+        // Inicializar gráficos solo si existe Chart.js
+        if (typeof Chart !== 'undefined') {
+          initCharts();
+        }
+        
+        // Cargar datos del dashboard
+        fetchDashboardData();
+        
+        // Efectos de hover para cards
+        $('.card, .stat-card').hover(
+          function() {
+            $(this).addClass('shadow-float');
+          },
+          function() {
+            $(this).removeClass('shadow-float');
+          }
+        );
+        
+        // Notificaciones mejoradas
+        $('#notificationsBtn').on('click', function() {
+          Swal.fire({
+            title: '🔔 Notificaciones',
+            html: `
+              <div class="list-group">
+                <div class="list-group-item border-0 d-flex align-items-center py-3">
+                  <div class="mr-3">
+                    <i class="fas fa-user-plus text-primary fa-lg"></i>
+                  </div>
+                  <div class="text-left">
+                    <h6 class="mb-1">Nuevo estudiante registrado</h6>
+                    <p class="text-muted small mb-0">María González se ha unido a la plataforma.</p>
+                    <span class="text-muted smaller">Hace 2 horas</span>
+                  </div>
+                </div>
+                <div class="list-group-item border-0 d-flex align-items-center py-3">
+                  <div class="mr-3">
+                    <i class="fas fa-heart text-success fa-lg"></i>
+                  </div>
+                  <div class="text-left">
+                    <h6 class="mb-1">Evaluación de bienestar completada</h6>
+                    <p class="text-muted small mb-0">Pedro López completó su evaluación de estrés.</p>
+                    <span class="text-muted smaller">Hace 5 horas</span>
+                  </div>
+                </div>
+                <div class="list-group-item border-0 d-flex align-items-center py-3">
+                  <div class="mr-3">
+                    <i class="fas fa-star text-warning fa-lg"></i>
+                  </div>
+                  <div class="text-left">
+                    <h6 class="mb-1">Nuevo contenido disponible</h6>
+                    <p class="text-muted small mb-0">Se agregaron nuevos recursos de bienestar.</p>
+                    <span class="text-muted smaller">Hace 1 día</span>
+                  </div>
+                </div>
+              </div>
+            `,
+            showConfirmButton: true,
+            confirmButtonText: '✨ Entendido',
+            confirmButtonColor: '#4A90E2',
+            showCloseButton: true,
+            customClass: {
+              container: 'notifications-modal',
+              popup: 'border-gradient'
+            }
+          });
+        });
+        
+      } catch (error) {
+        console.error('Error en la inicialización:', error);
+      }
+    });
+    
+    // Inicializar gráficos con colores del tema
+    function initCharts() {
+      const ctx1 = document.getElementById('institutionsChart');
+      const ctx2 = document.getElementById('scalesChart');
+      
+      if (ctx1 && ctx1.getContext) {
+        try {
+          window.institutionsChart = new Chart(ctx1, {
+            type: 'bar',
+            data: {
+              labels: ['Colegio Aurora', 'Liceo Esperanza', 'Instituto Juventud', 'Escuela Futuro'],
+              datasets: [{
+                label: 'Evaluaciones de Bienestar',
+                data: [65, 59, 80, 81],
+                backgroundColor: 'rgba(74, 144, 226, 0.8)',
+                borderColor: '#4A90E2',
+                borderWidth: 2,
+                borderRadius: 8
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false }
+              },
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  grid: { color: 'rgba(74, 144, 226, 0.1)' }
+                },
+                x: {
+                  grid: { display: false }
+                }
+              }
+            }
+          });
+        } catch (error) {
+          console.error('Error inicializando gráfico de barras:', error);
+        }
+      }
+      
+      if (ctx2 && ctx2.getContext) {
+        try {
+          window.scalesChart = new Chart(ctx2, {
+            type: 'doughnut',
+            data: {
+              labels: ['Estrés Académico', 'Ansiedad Social', 'Autoestima', 'Bienestar General'],
+              datasets: [{
+                data: [30, 25, 25, 20],
+                backgroundColor: [
+                  '#4A90E2',
+                  '#50C878', 
+                  '#7FDBDA',
+                  '#63B3ED'
+                ],
+                borderWidth: 3,
+                borderColor: '#ffffff'
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '60%',
+              plugins: {
+                legend: {
+                  position: 'bottom',
+                  labels: {
+                    padding: 20,
+                    usePointStyle: true,
+                    font: { family: 'DM Sans', size: 12 }
+                  }
+                }
+              }
+            }
+          });
+        } catch (error) {
+          console.error('Error inicializando gráfico de dona:', error);
+        }
+      }
+    }
+    
+    // Cargar datos del dashboard
+    function fetchDashboardData() {
+      setTimeout(() => {
+        const tableData = [
+          {name: 'María González', email: 'maria@estudiante.com', institution: 'Colegio Aurora', role: 'Estudiante', date: '2024-03-28', status: 'Activo'},
+          {name: 'Pedro López', email: 'pedro@estudiante.com', institution: 'Liceo Esperanza', role: 'Estudiante', date: '2024-03-26', status: 'Activo'},
+          {name: 'Ana Martínez', email: 'ana@docente.com', institution: 'Instituto Juventud', role: 'Docente', date: '2024-03-25', status: 'Activo'}
+        ];
+        
+        let tableHTML = '';
+        tableData.forEach(user => {
+          const statusClass = user.status === 'Activo' ? 'badge-success' : 'badge-danger';
+          tableHTML += `
+            <tr>
+              <td><strong>${user.name}</strong></td>
+              <td>${user.email}</td>
+              <td>${user.institution}</td>
+              <td>${user.role}</td>
+              <td>${user.date}</td>
+              <td><span class="badge ${statusClass}">${user.status}</span></td>
+            </tr>
+          `;
+        });
+        
+        $('#recentUsersTable').html(tableHTML);
+        
+        // Actualizar contadores con animación
+        updateCounterIfEmpty('totalUsers', '156');
+        updateCounterIfEmpty('totalInstitutions', '8');
+        updateCounterIfEmpty('totalScales', '5');
+        updateCounterIfEmpty('totalEvaluations', '243');
+      }, 800);
+    }
+    
+    function updateCounterIfEmpty(id, value) {
+      const element = document.getElementById(id);
+      if (element && element.innerText === '--') {
+        element.innerText = value;
+        element.style.animation = 'pulse 0.6s ease-out';
+      }
+    }
+    
+    {% block extra_js %}
+    // Block para scripts adicionales
+    {% endblock %}
+  </script>
+</body>
+</html>
+

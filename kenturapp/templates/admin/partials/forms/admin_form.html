@@ -1,0 +1,162 @@
+<!-- Formulario específico para Administradores -->
+<div class="alert alert-warning mb-3">
+    <i class="fas fa-exclamation-triangle me-2"></i>
+    <strong>Atención:</strong> Los administradores tendrán acceso completo al sistema.
+</div>
+
+<form method="post" action="{% url 'admin_register_user' %}" class="user-form needs-validation" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="rol" value="admin">
+
+    <!-- Información Personal -->
+    <div class="form-section">
+        <h6 class="section-title">
+            <i class="fas fa-user me-2"></i>Información Personal
+        </h6>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Nombres *</label>
+                <input type="text" 
+                       class="form-control" 
+                       name="nombres" 
+                       required 
+                       pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+"
+                       placeholder="Nombres completos">
+                <div class="invalid-feedback">Solo letras permitidas</div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Apellidos *</label>
+                <input type="text" 
+                       class="form-control" 
+                       name="apellidos" 
+                       required 
+                       pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+"
+                       placeholder="Apellidos completos">
+                <div class="invalid-feedback">Solo letras permitidas</div>
+            </div>
+            <div class="col-md-8">
+                <label class="form-label">Correo Electrónico *</label>
+                <input type="email" 
+                       class="form-control" 
+                       name="email" 
+                       required
+                       placeholder="admin@kentur.edu.co">
+                <div class="invalid-feedback">Ingresa un correo válido</div>
+                <div class="form-text">
+                    <i class="fas fa-at me-1"></i>Usar correo institucional oficial
+                </div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Departamento</label>
+                <select class="form-select" name="departamento">
+                    <option value="">Selecciona departamento</option>
+                    <option value="sistemas">Sistemas</option>
+                    <option value="academico">Académico</option>
+                    <option value="administrativo">Administrativo</option>
+                    <option value="financiero">Financiero</option>
+                    <option value="general">General</option>
+                </select>
+                <div class="form-text">Campo opcional</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Permisos y Rol -->
+    <div class="form-section">
+        <h6 class="section-title">
+            <i class="fas fa-user-shield me-2"></i>Configuración de Permisos
+        </h6>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Nivel de Acceso</label>
+                <select class="form-select" name="nivel_acceso">
+                    <option value="">Selecciona nivel</option>
+                    <option value="super">Super Administrador</option>
+                    <option value="full">Administrador Completo</option>
+                    <option value="limited">Administrador Limitado</option>
+                    <option value="support">Soporte Técnico</option>
+                </select>
+                <div class="form-text">Campo opcional</div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Áreas de Responsabilidad</label>
+                <div class="mt-2">
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" name="permisos[]" value="usuarios" id="permUsuarios">
+                        <label class="form-check-label" for="permUsuarios">Usuarios</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" name="permisos[]" value="cursos" id="permCursos">
+                        <label class="form-check-label" for="permCursos">Cursos</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" name="permisos[]" value="creditos" id="permCreditos">
+                        <label class="form-check-label" for="permCreditos">Créditos</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" name="permisos[]" value="reportes" id="permReportes">
+                        <label class="form-check-label" for="permReportes">Reportes</label>
+                    </div>
+                </div>
+                <div class="form-text">Campo opcional</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seguridad Avanzada -->
+    <div class="form-section">
+        <h6 class="section-title">
+            <i class="fas fa-lock me-2"></i>Seguridad Avanzada
+        </h6>
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label class="form-label">Contraseña *</label>
+                <div class="input-group">
+                    <input type="password" 
+                           class="form-control" 
+                           name="password" 
+                           minlength="8" 
+                           required
+                           placeholder="Mínimo 8 caracteres">
+                    <button class="btn btn-outline-secondary toggle-password" type="button">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                <div class="form-text">
+                    <i class="fas fa-shield-alt me-1"></i>Para administradores: mínimo 8 caracteres, incluye mayúsculas y números
+                </div>
+                <div class="invalid-feedback">Mínimo 8 caracteres</div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Estado de la Cuenta</label>
+                <div class="form-check form-switch mt-2">
+                    <input class="form-check-input" type="checkbox" name="is_active" checked>
+                    <label class="form-check-label">
+                        <span class="switch-text">Activo</span>
+                    </label>
+                </div>
+                <div class="form-text">
+                    <i class="fas fa-user-shield me-1"></i>Acceso administrativo
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="requiere_2fa" id="requiere2FA">
+                    <label class="form-check-label" for="requiere2FA">
+                        Requerir autenticación de dos factores (recomendado)
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer del Modal -->
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+            <i class="fas fa-times me-2"></i>Cancelar
+        </button>
+        <button type="submit" class="btn btn-danger">
+            <i class="fas fa-user-shield me-2"></i>Crear Administrador
+        </button>
+    </div>
+</form>

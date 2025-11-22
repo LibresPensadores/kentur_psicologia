@@ -1,0 +1,497 @@
+{% extends "baseAdmin.html" %}
+
+{% block page_title %}Gestión de Investigaciones - Admin Kentur{% endblock %}
+
+{% block nav_investigaciones %}active{% endblock %}
+
+{% block breadcrumb %}Investigaciones{% endblock %}
+
+{% block admin_content %}
+<!-- Page Header -->
+<div class="page-header fade-in">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="page-title">
+                <i class="fas fa-microscope text-primary me-3"></i>
+                Gestión de Investigaciones
+            </h1>
+            <p class="page-subtitle text-muted">Administra todas las investigaciones del sistema</p>
+        </div>
+        <div>
+            <button class="btn btn-primary" onclick="createInvestigation()">
+                <i class="fas fa-plus me-2"></i>
+                Nueva Investigación
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Total Investigaciones</h6>
+                        <h3 class="mb-0">{{ total_investigaciones|default:0 }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-file-alt fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Publicadas</h6>
+                        <!-- 🔧 CORREGIR: Usar contadores desde el backend -->
+                        <h3 class="mb-0">{{ stats.published_investigations|default:0 }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-eye fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Borradores</h6>
+                        <!-- 🔧 CORREGIR: Usar contadores desde el backend -->
+                        <h3 class="mb-0">{{ stats.draft_investigations|default:0 }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-edit fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters and Search -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-filter me-2"></i>
+            Filtros y Búsqueda
+        </h5>
+    </div>
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Buscar investigaciones</label>
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="fas fa-search"></i>
+                    </span>
+                    <input type="text" class="form-control" name="search" 
+                           value="{{ search }}" placeholder="Título, resumen, autor...">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Estado</label>
+                <select class="form-select" name="status">
+                    <option value="">Todos los estados</option>
+                    <option value="published" {% if status_filter == 'published' %}selected{% endif %}>Publicadas</option>
+                    <option value="draft" {% if status_filter == 'draft' %}selected{% endif %}>Borradores</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="fas fa-search me-1"></i>
+                    Buscar
+                </button>
+                <a href="/admin-panel/investigations/" class="btn btn-outline-secondary">
+                    <i class="fas fa-times"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Investigations Grid -->
+<div class="row g-4">
+    {% for investigacion in investigaciones %}
+    <div class="col-lg-6 col-xl-4">
+        <div class="card h-100 investigation-card">
+            <div class="card-header d-flex justify-content-between align-items-start">
+                <div class="d-flex align-items-center">
+                    <div class="avatar avatar-sm me-2" style="background: linear-gradient(135deg, #4285f4 0%, #34a853 100%); color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px;">
+                        {{ investigacion.autor.nombres|slice:":1"|upper }}{{ investigacion.autor.apellidos|slice:":1"|upper }}
+                    </div>
+                    <div>
+                        <small class="text-muted">{{ investigacion.autor.nombres }} {{ investigacion.autor.apellidos }}</small>
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li>
+                            <a class="dropdown-item" href="#" onclick="viewInvestigation({{ investigacion.id }})">
+                                <i class="fas fa-eye me-2"></i>
+                                Ver Detalles
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="#" onclick="editInvestigation({{ investigacion.id }})">
+                                <i class="fas fa-edit me-2"></i>
+                                Editar
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item {% if investigacion.publicada %}text-warning{% else %}text-success{% endif %}" 
+                               href="#" onclick="togglePublication({{ investigacion.id }}, {{ investigacion.publicada|yesno:'false,true' }})">
+                                <i class="fas fa-{% if investigacion.publicada %}eye-slash{% else %}eye{% endif %} me-2"></i>
+                                {% if investigacion.publicada %}Despublicar{% else %}Publicar{% endif %}
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item text-danger" href="#" onclick="deleteInvestigation({{ investigacion.id }})">
+                                <i class="fas fa-trash me-2"></i>
+                                Eliminar
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge bg-secondary">#{{ investigacion.id }}</span>
+                    {% if investigacion.publicada %}
+                        <span class="badge bg-success">
+                            <i class="fas fa-eye me-1"></i>
+                            Publicada
+                        </span>
+                    {% else %}
+                        <span class="badge bg-warning">
+                            <i class="fas fa-edit me-1"></i>
+                            Borrador
+                        </span>
+                    {% endif %}
+                </div>
+                
+                <h6 class="card-title mb-2">
+                    <a href="#" onclick="viewInvestigation({{ investigacion.id }})" class="text-decoration-none">
+                        {{ investigacion.titulo|truncatechars:60 }}
+                    </a>
+                </h6>
+                
+                <p class="card-text text-muted small mb-3">
+                    {{ investigacion.resumen|truncatechars:120 }}
+                </p>
+                
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">
+                        <i class="fas fa-calendar-alt me-1"></i>
+                        ID: {{ investigacion.id }}
+                    </small>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn btn-outline-primary" onclick="viewInvestigation({{ investigacion.id }})">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button type="button" class="btn btn-outline-success" onclick="editInvestigation({{ investigacion.id }})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button type="button" class="btn btn-outline-{% if investigacion.publicada %}warning{% else %}info{% endif %}" 
+                                onclick="togglePublication({{ investigacion.id }}, {{ investigacion.publicada|yesno:'false,true' }})">
+                            <i class="fas fa-{% if investigacion.publicada %}eye-slash{% else %}eye{% endif %}"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <div class="empty-state">
+                    <i class="fas fa-microscope text-muted mb-3" style="font-size: 4rem;"></i>
+                    <h4 class="text-muted mb-2">No hay investigaciones</h4>
+                    <p class="text-muted mb-4">Las investigaciones que se creen aparecerán aquí</p>
+                    <button class="btn btn-primary" onclick="createInvestigation()">
+                        <i class="fas fa-plus me-2"></i>
+                        Crear Primera Investigación
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Paginación (si implementas paginación más adelante) -->
+{% if investigaciones|length > 12 %}
+<div class="d-flex justify-content-center mt-4">
+    <nav aria-label="Navegación de investigaciones">
+        <ul class="pagination">
+            <li class="page-item disabled">
+                <a class="page-link" href="#" tabindex="-1">Anterior</a>
+            </li>
+            <li class="page-item active">
+                <a class="page-link" href="#">1</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="#">Siguiente</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+{% endif %}
+
+<!-- Modal para ver detalles de la investigación -->
+<div class="modal fade" id="investigationModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-microscope me-2"></i>
+                    Detalles de la Investigación #<span id="investigationId"></span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="investigationDetails">
+                <!-- Contenido cargado dinámicamente -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-primary" onclick="editCurrentInvestigation()">
+                    <i class="fas fa-edit me-1"></i>
+                    Editar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para crear/editar investigación -->
+<div class="modal fade" id="investigationFormModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-plus me-2"></i>
+                    <span id="formModalTitle">Nueva Investigación</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="investigationForm">
+                    <div class="mb-3">
+                        <label class="form-label">Título <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="titulo" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Resumen <span class="text-danger">*</span></label>
+                        <textarea class="form-control" name="resumen" rows="4" required></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Contenido</label>
+                        <textarea class="form-control" name="contenido" rows="8" placeholder="Contenido completo de la investigación..."></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Autor <span class="text-danger">*</span></label>
+                        <select class="form-select" name="autor" required>
+                            <option value="">Seleccionar autor...</option>
+                            <!-- Aquí cargarías los autores disponibles -->
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="publicada" id="publicada">
+                            <label class="form-check-label" for="publicada">
+                                Publicar inmediatamente
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="saveInvestigation()">
+                    <i class="fas fa-save me-1"></i>
+                    Guardar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.investigation-card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    border: 1px solid #e3e6f0;
+}
+
+.investigation-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.1);
+}
+
+.empty-state {
+    padding: 3rem 1rem;
+}
+
+.avatar {
+    font-size: 11px;
+}
+
+.page-header {
+    margin-bottom: 2rem;
+}
+
+.card-title a {
+    color: inherit;
+}
+
+.card-title a:hover {
+    color: #5a67d8;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentInvestigationId = null;
+
+function viewInvestigation(investigationId) {
+    currentInvestigationId = investigationId;
+    
+    // Mostrar detalles de la investigación en modal
+    document.getElementById('investigationId').textContent = investigationId;
+    document.getElementById('investigationDetails').innerHTML = `
+        <div class="text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Cargando...</span>
+            </div>
+            <p class="mt-2">Cargando detalles de la investigación...</p>
+        </div>
+    `;
+    
+    var modal = new bootstrap.Modal(document.getElementById('investigationModal'));
+    modal.show();
+    
+    // Simular carga de detalles
+    setTimeout(() => {
+        document.getElementById('investigationDetails').innerHTML = `
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                Vista de detalles en desarrollo. Investigación ID: ${investigationId}
+            </div>
+        `;
+    }, 1000);
+}
+
+function editInvestigation(investigationId) {
+    document.getElementById('formModalTitle').textContent = 'Editar Investigación #' + investigationId;
+    
+    // Aquí cargarías los datos de la investigación para editar
+    var modal = new bootstrap.Modal(document.getElementById('investigationFormModal'));
+    modal.show();
+    
+    // Simular carga de datos
+    alert(`Editar investigación #${investigationId} (Funcionalidad en desarrollo)`);
+}
+
+function editCurrentInvestigation() {
+    if (currentInvestigationId) {
+        // Cerrar modal de detalles
+        bootstrap.Modal.getInstance(document.getElementById('investigationModal')).hide();
+        
+        // Abrir modal de edición
+        setTimeout(() => {
+            editInvestigation(currentInvestigationId);
+        }, 300);
+    }
+}
+
+function createInvestigation() {
+    document.getElementById('formModalTitle').textContent = 'Nueva Investigación';
+    document.getElementById('investigationForm').reset();
+    
+    var modal = new bootstrap.Modal(document.getElementById('investigationFormModal'));
+    modal.show();
+}
+
+function saveInvestigation() {
+    const form = document.getElementById('investigationForm');
+    const formData = new FormData(form);
+    
+    // Aquí implementarías el guardado via AJAX
+    alert('Investigación guardada (Funcionalidad en desarrollo)');
+    
+    // Cerrar modal y recargar página
+    bootstrap.Modal.getInstance(document.getElementById('investigationFormModal')).hide();
+    setTimeout(() => location.reload(), 500);
+}
+
+function togglePublication(investigationId, shouldPublish) {
+    const action = shouldPublish ? 'publicar' : 'despublicar';
+    
+    if (confirm(`¿Estás seguro de ${action} la investigación #${investigationId}?`)) {
+        // Aquí implementarías la llamada AJAX
+        alert(`Investigación ${action}da exitosamente (Funcionalidad en desarrollo)`);
+        
+        // Recargar página para mostrar cambios
+        setTimeout(() => location.reload(), 500);
+        
+        /* Implementación futura:
+        fetch(`/admin-panel/investigations/${investigationId}/toggle-publication/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        });
+        */
+    }
+}
+
+function deleteInvestigation(investigationId) {
+    if (confirm(`¿Estás seguro de eliminar la investigación #${investigationId}? Esta acción no se puede deshacer.`)) {
+        // Aquí implementarías la eliminación via AJAX
+        alert(`Investigación #${investigationId} eliminada (Funcionalidad en desarrollo)`);
+        
+        // Recargar página
+        setTimeout(() => location.reload(), 500);
+    }
+}
+
+// Auto-refresh cada 10 minutos
+setInterval(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has('no_refresh')) {
+        location.reload();
+    }
+}, 600000); // 10 minutos
+</script>
+{% endblock %}

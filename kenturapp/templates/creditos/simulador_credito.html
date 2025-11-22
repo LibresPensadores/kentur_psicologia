@@ -1,0 +1,426 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="Simulador de Créditos Educativos - Kentur">
+    <meta name="author" content="Kentur Team">
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:100,200,300,400,500,600,700,800,900" rel="stylesheet">
+
+    <title>Simulador de Créditos - CEIFOCE KENTUR</title>
+    
+    <!-- Bootstrap core CSS -->
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
+
+    <!-- Additional CSS Files -->
+    <link rel="stylesheet" href="{% static 'css/fontawesome.css' %}">
+    <link rel="stylesheet" href="{% static 'css/templatemo-grad-school.css' %}">
+    <link rel="stylesheet" href="{% static 'css/owl.css' %}">
+    <link rel="stylesheet" href="{% static 'css/lightbox.css' %}">
+
+    <style>
+        /* Mantener exactamente los mismos estilos del index.html */
+        
+        /* Simulador específico usando las clases existentes */
+        .simulator-section {
+            padding: 100px 0;
+            background: #f7f7f7;
+        }
+
+        .simulator-card {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .result-card {
+            background: #232323;
+            color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 15px rgba(0,0,0,0.1);
+        }
+
+        .result-item {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .result-item h3, .result-item h5 {
+            margin-bottom: 5px;
+            color: #f5a425;
+        }
+
+        .form-control, .form-select {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #232323;
+        }
+
+        .btn-primary {
+            background: #f5a425;
+            border: 2px solid #f5a425;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary:hover {
+            background: #232323;
+            border-color: #232323;
+        }
+
+        .btn-outline-primary {
+            background: transparent;
+            border: 2px solid #f5a425;
+            color: #f5a425;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-outline-primary:hover {
+            background: #f5a425;
+            color: white;
+        }
+
+        .info-item {
+            background: #f9f9f9;
+            border-left: 4px solid #f5a425;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .details-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .details-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .details-list li:last-child {
+            border-bottom: none;
+        }
+
+        .details-list i {
+            margin-right: 10px;
+            color: #f5a425;
+        }
+    </style>
+</head>
+
+<body>
+    <!--header-->
+    <header class="main-header clearfix" role="header">
+        <div class="logo">
+            <a href="{% url 'home_view' %}"><em>CEIFOCE</em> KENTUR</a>
+        </div>
+        <a href="#menu" class="menu-link"><i class="fa fa-bars"></i></a>
+        <nav id="menu" class="main-nav" role="navigation">
+            <ul class="main-menu">
+
+                <li><a href="{% url 'lista_cursos' %}">Cursos</a></li>
+                <li><a href="{% url 'simulador_credito' %}" class="active">Simulador</a></li>
+                <li><a href="https://www.ceifoce.org/" class="external">CONOCE CEIFOCE SCALES</a></li>
+                {% if user.is_authenticated %}
+                    <li><a href="{% url 'dashboard_view' %}">Mi Panel</a></li>
+                    <li><a href="{% url 'logout_view' %}">Cerrar Sesión</a></li>
+                {% else %}
+                    <li><a href="{% url 'login_view' %}">Iniciar Sesión</a></li>
+                    <li><a href="{% url 'register_view' %}">Registro</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </header>
+
+    <!-- SIMULADOR SECTION -->
+    <section class="simulator-section" data-section="section2" style="padding-top: 150px;">
+        <div class="container">
+            <div class="row">
+                <!-- FORMULARIO -->
+                <div class="col-lg-6 col-12 mb-4">
+                    <div class="simulator-card">
+                        <h4 style="color: #232323; margin-bottom: 30px;">
+                            <i class="fa fa-calculator" style="color: #f5a425; margin-right: 15px;"></i>
+                            Configura tu Simulación
+                        </h4>
+
+                        <form method="get" action="{% url 'simulador_credito' %}">
+                            <div class="mb-4">
+                                <label for="monto" class="form-label">
+                                    <i class="fa fa-money" style="margin-right: 10px; color: #f5a425;"></i>
+                                    Monto del Crédito (COP)
+                                </label>
+                                <input type="number" 
+                                       class="form-control" 
+                                       id="monto" 
+                                       name="monto" 
+                                       value="{{ monto|default:1000000 }}" 
+                                       min="100000" 
+                                       max="50000000" 
+                                       step="100000" 
+                                       required>
+                                <div class="form-text" style="color: #666;">Monto mínimo: $100,000 - Máximo: $50,000,000</div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="plazo" class="form-label">
+                                    <i class="fa fa-calendar" style="margin-right: 10px; color: #f5a425;"></i>
+                                    Plazo (Meses)
+                                </label>
+                                <select class="form-select" id="plazo" name="plazo" required>
+                                    <option value="">Selecciona el plazo</option>
+                                    <option value="6" {% if plazo == 6 %}selected{% endif %}>6 meses</option>
+                                    <option value="12" {% if plazo == 12 %}selected{% endif %}>12 meses</option>
+                                    <option value="18" {% if plazo == 18 %}selected{% endif %}>18 meses</option>
+                                    <option value="24" {% if plazo == 24 %}selected{% endif %}>24 meses</option>
+                                    <option value="36" {% if plazo == 36 %}selected{% endif %}>36 meses</option>
+                                    <option value="48" {% if plazo == 48 %}selected{% endif %}>48 meses</option>
+                                </select>
+                            </div>
+
+                            <div class="info-item mb-4">
+                                <i class="fa fa-info-circle" style="margin-right: 10px; color: #f5a425;"></i>
+                                <strong>Tasa de Interés:</strong> {{ tasa_interes|default:12 }}% anual fija
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fa fa-calculator" style="margin-right: 10px;"></i>
+                                Calcular Crédito
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- RESULTADOS -->
+                <div class="col-lg-6 col-12">
+                    {% if monto and plazo %}
+                    <div class="result-card">
+                        <h4 style="margin-bottom: 30px;">
+                            <i class="fa fa-bar-chart" style="color: #f5a425; margin-right: 15px;"></i>
+                            Resumen del Crédito
+                        </h4>
+
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <div class="result-item">
+                                    <h3>${{ cuota_mensual|floatformat:0 }}</h3>
+                                    <small style="color: #ccc;">Cuota mensual</small>
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="result-item">
+                                    <h5>${{ monto|floatformat:0 }}</h5>
+                                    <small style="color: #ccc;">Capital</small>
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="result-item">
+                                    <h5>{{ plazo }} meses</h5>
+                                    <small style="color: #ccc;">Plazo</small>
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="result-item">
+                                    <h5>${{ interes_total|floatformat:0 }}</h5>
+                                    <small style="color: #ccc;">Intereses</small>
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="result-item">
+                                    <h5>${{ monto_total|floatformat:0 }}</h5>
+                                    <small style="color: #ccc;">Total a Pagar</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <h6 style="color: #f5a425; margin-bottom: 20px;">Detalles del Crédito:</h6>
+                            <ul class="details-list">
+                                <li><i class="fa fa-check-circle"></i>Tasa fija del {{ tasa_interes }}% anual</li>
+                                <li><i class="fa fa-check-circle"></i>Sin penalidad por pago anticipado</li>
+                                <li><i class="fa fa-check-circle"></i>Aprobación en 48 horas</li>
+                                <li><i class="fa fa-check-circle"></i>Desembolso inmediato</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-grid gap-3 mt-4">
+                            <a href="{% url 'register_view' %}" class="btn btn-primary">
+                                <i class="fa fa-file-text" style="margin-right: 10px;"></i>
+                                Solicitar Crédito
+                            </a>
+                            <button class="btn btn-outline-primary" onclick="window.print()">
+                                <i class="fa fa-print" style="margin-right: 10px;"></i>
+                                Imprimir Simulación
+                            </button>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="result-card">
+                        <div class="text-center">
+                            <i class="fa fa-calculator" style="font-size: 4rem; color: #f5a425; margin-bottom: 20px;"></i>
+                            <h5 style="color: #f5a425; margin-bottom: 15px;">Ingresa los datos para simular tu crédito</h5>
+                            <p style="color: #ccc;">Completa el formulario de la izquierda para ver los resultados de tu simulación.</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES COMO EN INDEX.HTML -->
+    <section class="features">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 col-12">
+                    <div class="features-post">
+                        <div class="features-content">
+                            <div class="content-show">
+                                <h4><i class="fa fa-shield"></i>Seguridad Garantizada</h4>
+                            </div>
+                            <div class="content-hide">
+                                <p>Plataforma 100% segura con encriptación de datos y respaldo institucional. Tu información está protegida con los más altos estándares de seguridad.</p>
+                                <p class="hidden-sm">Cumplimos con todas las normativas financieras y de protección de datos.</p>
+                                <div class="scroll-to-section"><a href="{% url 'register_view' %}">Registrarse</a></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-12">
+                    <div class="features-post second-features">
+                        <div class="features-content">
+                            <div class="content-show">
+                                <h4><i class="fa fa-bolt"></i>Aprobación Rápida</h4>
+                            </div>
+                            <div class="content-hide">
+                                <p>Respuesta en menos de 48 horas y desembolso inmediato una vez aprobado. Proceso 100% digital y sin papeleos.</p>
+                                <p class="hidden-sm">Tecnología de vanguardia para evaluar tu solicitud de manera eficiente.</p>
+                                <div class="scroll-to-section"><a href="{% url 'simulador_credito' %}">Simular</a></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-12">
+                    <div class="features-post third-features">
+                        <div class="features-content">
+                            <div class="content-show">
+                                <div class="scroll-to-section"><a href="{% url 'home_view' %}"><i class="fa fa-heart"></i>Acompañamiento Total</a></div>
+                            </div>
+                            <div class="content-hide">
+                                <p>Te acompañamos en todo el proceso educativo y financiero. Asesoría personalizada y seguimiento continuo.</p>
+                                <p class="hidden-sm">Equipo de expertos disponible para resolver todas tus dudas.</p>
+                                <div class="scroll-to-section"><a href="{% url 'home_view' %}">Conocer más</a></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12">
+                    <p><i class="fa fa-copyright"></i> Copyright 2025 by Programa de Psicologia - Universidad de Nariño.
+                    Desarrollado por: <a href="https://github.com/ZKLuisinhoDev" rel="sponsored" target="_parent">Luisinho_Dev.</a> | 
+                    Programa de Psicologia <strong>Universidad de Nariño</strong></p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="{% static 'js/jquery.min.js' %}"></script>
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/isotope.min.js' %}"></script>
+    <script src="{% static 'js/owl-carousel.js' %}"></script>
+    <script src="{% static 'js/lightbox.js' %}"></script>
+    <script src="{% static 'js/tabs.js' %}"></script>
+    <script src="{% static 'js/video.js' %}"></script>
+    <script src="{% static 'js/slick-slider.js' %}"></script>
+    <script src="{% static 'js/custom.js' %}"></script>
+
+    <script>
+        $('.nav li:first').addClass('active');
+
+        var showSection = function showSection(section, isAnimate) {
+            var direction = section.replace(/#/, ''),
+                reqSection = $('.section').filter('[data-section="' + direction + '"]'),
+                reqSectionPos = reqSection.offset().top - 0;
+
+            if (isAnimate) {
+                $('body, html').animate({
+                    scrollTop: reqSectionPos
+                }, 800);
+            } else {
+                $('body, html').scrollTop(reqSectionPos);
+            }
+        };
+
+        $('.main-menu, .scroll-to-section').on('click', 'a', function (e) {
+            if ($(e.target).hasClass('external')) {
+                return;
+            }
+            e.preventDefault();
+            $('#menu').removeClass('active');
+            showSection($(this).attr('href'), true);
+        });
+
+        // Formatear números en tiempo real
+        $('#monto').on('input', function() {
+            let value = $(this).val();
+            if (value) {
+                let formattedValue = parseInt(value).toLocaleString('es-CO');
+                $(this).next('.form-text').html(
+                    `Valor ingresado: <strong>$${formattedValue} COP</strong><br>Monto mínimo: $100.000 - Máximo: $50.000.000`
+                );
+            }
+        });
+
+        // Validaciones
+        $('#monto').on('blur', function() {
+            let value = parseInt($(this).val());
+            if (value < 100000) {
+                $(this).val(100000);
+                alert('El monto mínimo es $100.000 COP');
+            } else if (value > 50000000) {
+                $(this).val(50000000);
+                alert('El monto máximo es $50.000.000 COP');
+            }
+        });
+
+        $(window).scroll(function () {
+            // Mantener funcionalidad de scroll del template original
+        });
+    </script>
+</body>
+</html>

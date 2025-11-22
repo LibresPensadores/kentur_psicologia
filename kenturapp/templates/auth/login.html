@@ -1,0 +1,771 @@
+{% extends "baseAuth.html" %}
+
+{% block page_title %}Iniciar Sesión - Kentur{% endblock %}
+{% block page_description %}Accede a tu cuenta Kentur y continúa tu camino de aprendizaje{% endblock %}
+
+{% block auth_title %}Bienvenido de nuevo{% endblock %}
+{% block auth_subtitle %}Inicia sesión para acceder a tu dashboard personalizado{% endblock %}
+
+{% block auth_content %}
+<form method="post" id="loginForm" class="login-form">
+    {% csrf_token %}
+    
+    <!-- Email Input -->
+    <div class="form-group">
+        <label for="email" class="form-label">
+            <i class="fas fa-envelope"></i>
+            Correo Electrónico
+        </label>
+        <div class="input-container">
+            <input 
+                type="email" 
+                id="email" 
+                name="email" 
+                class="form-control" 
+                placeholder="tu@correo.com"
+                required 
+                autofocus
+                autocomplete="email"
+                value="{{ request.POST.email|default:'' }}"
+            >
+            <div class="input-icon">
+                <i class="fas fa-envelope"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Password Input -->
+    <div class="form-group">
+        <label for="password" class="form-label">
+            <i class="fas fa-lock"></i>
+            Contraseña
+        </label>
+        <div class="password-input-container">
+            <input 
+                type="password" 
+                id="password" 
+                name="password" 
+                class="form-control" 
+                placeholder="Tu contraseña"
+                required
+                autocomplete="current-password"
+                minlength="6"
+            >
+            <button 
+                type="button" 
+                class="password-toggle" 
+                id="togglePassword"
+            >
+                <i class="fas fa-eye" id="eyeIcon"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Remember Me & Forgot Password -->
+    <div class="form-options">
+        <div class="remember-me">
+            <label class="custom-checkbox">
+                <input type="checkbox" id="remember_me" name="remember_me">
+                <span class="checkmark"></span>
+                <span class="checkbox-text">Recordarme</span>
+            </label>
+        </div>
+        <a href="{% url 'password_reset_request' %}" class="forgot-password">
+            <i class="fas fa-key"></i>
+            ¿Olvidaste tu contraseña?
+        </a>
+    </div>
+
+    <!-- Login Button -->
+    <button type="submit" class="btn btn-primary w-100 mb-3" id="loginBtn">
+        <i class="fas fa-sign-in-alt"></i>
+        <span id="btnText">Iniciar Sesión</span>
+    </button>
+
+    <!-- Quick Access Info -->
+    <div class="quick-access-info">
+        <div class="info-content">
+            <i class="fas fa-bolt"></i>
+            <div>
+                <strong>Acceso Rápido</strong>
+                <p>Inicia sesión y accede directamente a tu dashboard personalizado según tu rol.</p>
+            </div>
+        </div>
+    </div>
+</form>
+
+<!-- Auth Actions -->
+<div class="auth-actions">
+    <span class="text-muted">¿No tienes cuenta?</span>
+    <a href="{% url 'registro' %}" class="auth-link">
+        <i class="fas fa-user-plus"></i>
+        Crear cuenta nueva
+    </a>
+</div>
+{% endblock %}
+
+{% block auth_extra %}
+<!-- Benefits Section -->
+<div class="benefits-section">
+    <h6 class="mb-2">
+        <i class="fas fa-rocket"></i>
+        ¿Por qué elegir Kentur?
+    </h6>
+    <ul class="benefits-list">
+        <li><i class="fas fa-check"></i> Plataforma educativa integral</li>
+        <li><i class="fas fa-check"></i> Dashboards personalizados por rol</li>
+        <li><i class="fas fa-check"></i> Sistema de créditos educativos</li>
+        <li><i class="fas fa-check"></i> Interfaz moderna y intuitiva</li>
+        <li><i class="fas fa-check"></i> Soporte técnico 24/7</li>
+    </ul>
+</div>
+
+<!-- Feature Cards -->
+<div class="features-grid">
+    <div class="feature-card">
+        <div class="feature-icon">
+            <i class="fas fa-shield-alt"></i>
+        </div>
+        <div class="feature-info">
+            <h6>Seguro</h6>
+            <p>Protección avanzada de datos</p>
+        </div>
+    </div>
+    
+    <div class="feature-card">
+        <div class="feature-icon">
+            <i class="fas fa-zap"></i>
+        </div>
+        <div class="feature-info">
+            <h6>Rápido</h6>
+            <p>Carga instantánea</p>
+        </div>
+    </div>
+    
+    <div class="feature-card">
+        <div class="feature-icon">
+            <i class="fas fa-graduation-cap"></i>
+        </div>
+        <div class="feature-info">
+            <h6>Educativo</h6>
+            <p>Contenido de calidad</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ===== LOGIN FORM STYLES ===== */
+.login-form {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+/* ===== INPUT CONTAINERS ===== */
+.input-container {
+    position: relative;
+}
+
+.input-icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gray-400);
+    font-size: 1rem;
+    z-index: 2;
+    transition: var(--transition);
+}
+
+.form-control {
+    padding-left: 3rem;
+    transition: var(--transition);
+}
+
+.form-control:focus + .input-icon {
+    color: var(--primary-color);
+}
+
+/* ===== PASSWORD CONTAINER ===== */
+.password-input-container {
+    position: relative;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--gray-500);
+    cursor: pointer;
+    padding: 0.5rem;
+    transition: var(--transition);
+    z-index: 10;
+    border-radius: 50%;
+}
+
+.password-toggle:hover {
+    color: var(--primary-color);
+    background: rgba(16, 185, 129, 0.1);
+}
+
+/* ===== FORM OPTIONS ===== */
+.form-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 1.5rem 0;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+/* ===== CUSTOM CHECKBOX ===== */
+.custom-checkbox {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+    user-select: none;
+}
+
+.custom-checkbox input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+}
+
+.checkmark {
+    height: 20px;
+    width: 20px;
+    background: var(--white);
+    border: 2px solid var(--gray-300);
+    border-radius: 4px;
+    position: relative;
+    transition: var(--transition);
+    margin-right: 0.75rem;
+}
+
+.custom-checkbox:hover .checkmark {
+    border-color: var(--primary-color);
+}
+
+.custom-checkbox input:checked ~ .checkmark {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.checkmark:after {
+    content: "";
+    position: absolute;
+    display: none;
+    left: 6px;
+    top: 2px;
+    width: 6px;
+    height: 10px;
+    border: solid var(--white);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.custom-checkbox input:checked ~ .checkmark:after {
+    display: block;
+}
+
+.checkbox-text {
+    font-size: 0.9rem;
+    color: var(--gray-700);
+    font-weight: 500;
+}
+
+/* ===== FORGOT PASSWORD LINK ===== */
+.forgot-password {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: var(--transition);
+}
+
+.forgot-password:hover {
+    color: var(--primary-dark);
+    text-decoration: underline;
+}
+
+/* ===== QUICK ACCESS INFO ===== */
+.quick-access-info {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: var(--radius);
+    padding: 1rem;
+    margin: 1.5rem 0;
+}
+
+.info-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.info-content i {
+    color: var(--primary-color);
+    font-size: 1.2rem;
+    margin-top: 0.25rem;
+}
+
+.info-content strong {
+    color: var(--primary-dark);
+    font-size: 0.9rem;
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.info-content p {
+    color: var(--gray-600);
+    font-size: 0.8rem;
+    margin: 0;
+    line-height: 1.4;
+}
+
+/* ===== BENEFITS SECTION ===== */
+.benefits-section {
+    background: linear-gradient(135deg, var(--gray-50), rgba(16, 185, 129, 0.05));
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    border-left: 4px solid var(--primary-color);
+    margin-bottom: 2rem;
+}
+
+.benefits-section h6 {
+    color: var(--primary-color);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.benefits-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.benefits-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0;
+    font-size: 0.85rem;
+    color: var(--gray-700);
+}
+
+.benefits-list i {
+    color: var(--success);
+    font-size: 0.75rem;
+}
+
+/* ===== FEATURES GRID ===== */
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.feature-card {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    padding: 1rem;
+    text-align: center;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+.feature-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+    border-color: var(--primary-color);
+}
+
+.feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+}
+
+.feature-card:hover::before {
+    transform: scaleX(1);
+}
+
+.feature-icon {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 0.75rem;
+    transition: var(--transition);
+}
+
+.feature-icon i {
+    font-size: 1.5rem;
+    color: var(--white);
+}
+
+.feature-card:hover .feature-icon {
+    transform: scale(1.1);
+}
+
+.feature-info h6 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    margin-bottom: 0.25rem;
+}
+
+.feature-info p {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    margin: 0;
+}
+
+/* ===== LOADING ANIMATION ===== */
+.loading-spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 1s ease-in-out infinite;
+    margin-right: 0.5rem;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.form-group {
+    animation: slideInUp 0.4s ease-out;
+    animation-fill-mode: both;
+}
+
+.form-group:nth-child(1) { animation-delay: 0.1s; }
+.form-group:nth-child(2) { animation-delay: 0.2s; }
+.form-options { animation: slideInUp 0.4s ease-out 0.3s both; }
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .form-options {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+    }
+    
+    .remember-me {
+        justify-content: center;
+    }
+    
+    .forgot-password {
+        text-align: center;
+        justify-content: center;
+    }
+    
+    .features-grid {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+    
+    .feature-card {
+        display: flex;
+        align-items: center;
+        text-align: left;
+        padding: 0.75rem;
+    }
+    
+    .feature-icon {
+        margin: 0 1rem 0 0;
+        width: 40px;
+        height: 40px;
+    }
+    
+    .feature-icon i {
+        font-size: 1.2rem;
+    }
+    
+    .info-content {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+/* ===== ENHANCED HOVER EFFECTS ===== */
+.form-control:focus {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+}
+
+.btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+}
+
+.btn-primary:disabled {
+    opacity: 0.8;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.auth-link:hover {
+    text-decoration: underline;
+    color: var(--primary-dark);
+}
+
+/* ===== ERROR STATES ===== */
+.form-control.is-invalid {
+    border-color: var(--danger);
+    animation: shake 0.5s ease-in-out;
+}
+
+.form-control.is-valid {
+    border-color: var(--success);
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+/* ===== FOCUS STATES ===== */
+.form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(16, 185, 129, 0.25);
+}
+
+.custom-checkbox:focus-within .checkmark {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(16, 185, 129, 0.25);
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('loginForm');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const toggleBtn = document.getElementById('togglePassword');
+    const eyeIcon = document.getElementById('eyeIcon');
+    const loginBtn = document.getElementById('loginBtn');
+    const btnText = document.getElementById('btnText');
+    const rememberMe = document.getElementById('remember_me');
+    
+    // Toggle password visibility
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', function() {
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.className = 'fas fa-eye-slash';
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.className = 'fas fa-eye';
+            }
+        });
+    }
+    
+    // Form validation
+    function validateForm() {
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+        
+        let isValid = true;
+        
+        // Email validation
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            emailInput.classList.add('is-invalid');
+            emailInput.classList.remove('is-valid');
+            isValid = false;
+        } else {
+            emailInput.classList.remove('is-invalid');
+            emailInput.classList.add('is-valid');
+        }
+        
+        // Password validation
+        if (!password || password.length < 6) {
+            passwordInput.classList.add('is-invalid');
+            passwordInput.classList.remove('is-valid');
+            isValid = false;
+        } else {
+            passwordInput.classList.remove('is-invalid');
+            passwordInput.classList.add('is-valid');
+        }
+        
+        return isValid;
+    }
+    
+    // Real-time validation
+    emailInput.addEventListener('blur', function() {
+        const email = this.value.trim();
+        if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            this.classList.remove('is-invalid');
+            this.classList.add('is-valid');
+        } else if (email) {
+            this.classList.remove('is-valid');
+            this.classList.add('is-invalid');
+        }
+    });
+    
+    passwordInput.addEventListener('blur', function() {
+        const password = this.value;
+        if (password && password.length >= 6) {
+            this.classList.remove('is-invalid');
+            this.classList.add('is-valid');
+        } else if (password) {
+            this.classList.remove('is-valid');
+            this.classList.add('is-invalid');
+        }
+    });
+    
+    // Clear validation on focus
+    [emailInput, passwordInput].forEach(input => {
+        input.addEventListener('focus', function() {
+            this.classList.remove('is-invalid', 'is-valid');
+        });
+    });
+    
+    // Form submission
+    form.addEventListener('submit', function(e) {
+        if (!validateForm()) {
+            e.preventDefault();
+            
+            // Focus on first invalid field
+            const firstInvalid = form.querySelector('.is-invalid');
+            if (firstInvalid) {
+                firstInvalid.focus();
+            }
+            
+            return false;
+        }
+        
+        // Loading state
+        loginBtn.innerHTML = '<span class="loading-spinner"></span> Iniciando sesión...';
+        loginBtn.disabled = true;
+        
+        // Re-enable after timeout as fallback
+        setTimeout(function() {
+            if (loginBtn.disabled) {
+                loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> <span id="btnText">Iniciar Sesión</span>';
+                loginBtn.disabled = false;
+            }
+        }, 15000);
+    });
+    
+    // Remember me functionality
+    if (localStorage.getItem('kentur_remember_email')) {
+        emailInput.value = localStorage.getItem('kentur_remember_email');
+        rememberMe.checked = true;
+    }
+    
+    rememberMe.addEventListener('change', function() {
+        if (this.checked && emailInput.value) {
+            localStorage.setItem('kentur_remember_email', emailInput.value);
+        } else {
+            localStorage.removeItem('kentur_remember_email');
+        }
+    });
+    
+    // Auto-save email if remember me is checked
+    emailInput.addEventListener('blur', function() {
+        if (rememberMe.checked && this.value) {
+            localStorage.setItem('kentur_remember_email', this.value);
+        }
+    });
+    
+    // Enhanced keyboard navigation
+    emailInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            passwordInput.focus();
+        }
+    });
+    
+    passwordInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            form.submit();
+        }
+    });
+    
+    // Auto-focus on email if empty
+    setTimeout(function() {
+        if (!emailInput.value) {
+            emailInput.focus();
+        }
+    }, 500);
+    
+    // Add floating label effect
+    function addFloatingLabelEffect(input) {
+        const label = input.previousElementSibling;
+        if (label && label.tagName === 'LABEL') {
+            function checkValue() {
+                if (input.value || input === document.activeElement) {
+                    label.classList.add('float');
+                } else {
+                    label.classList.remove('float');
+                }
+            }
+            
+            input.addEventListener('focus', checkValue);
+            input.addEventListener('blur', checkValue);
+            input.addEventListener('input', checkValue);
+            
+            // Check initial state
+            checkValue();
+        }
+    }
+    
+    // Initialize floating labels
+    [emailInput, passwordInput].forEach(addFloatingLabelEffect);
+});
+</script>
+{% endblock %}

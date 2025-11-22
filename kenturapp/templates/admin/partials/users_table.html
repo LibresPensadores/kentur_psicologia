@@ -1,0 +1,210 @@
+{% if usuarios.count > 0 %}
+<div class="table-responsive">
+    <table class="table table-hover modern-table">
+        <thead>
+            <tr>
+                <th width="40">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="selectAll{{ rol_filter }}">
+                    </div>
+                </th>
+                <th>Usuario</th>
+                <th>Email</th>
+                <th>Rol</th>
+                <th>Estado</th>
+                <th>Registro</th>
+                <th width="120" class="text-end">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for usuario in usuarios %}
+            <tr>
+                <td>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" value="{{ usuario.id }}">
+                    </div>
+                </td>
+                <td>
+                    <div class="user-info">
+                        <div class="user-avatar">
+                            {{ usuario.nombres.0 }}{{ usuario.apellidos.0 }}
+                        </div>
+                        <div>
+                            <strong>{{ usuario.nombres }} {{ usuario.apellidos }}</strong>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <span class="text-muted">{{ usuario.email }}</span>
+                </td>
+                <td>
+                    {% if usuario.rol == 'docente' %}
+                        <span class="badge badge-info"><i class="fas fa-chalkboard-teacher me-1"></i>Docente</span>
+                    {% elif usuario.rol == 'estudiante' %}
+                        <span class="badge badge-success"><i class="fas fa-user-graduate me-1"></i>Estudiante</span>
+                    {% elif usuario.rol == 'aliado' %}
+                        <span class="badge badge-purple"><i class="fas fa-handshake me-1"></i>Aliado</span>
+                    {% elif usuario.rol == 'cliente' %}
+                        <span class="badge badge-warning"><i class="fas fa-credit-card me-1"></i>Cliente</span>
+                    {% elif usuario.rol == 'admin' %}
+                        <span class="badge badge-danger"><i class="fas fa-user-shield me-1"></i>Admin</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" {% if usuario.is_active %}checked{% endif %} disabled>
+                        <label class="form-check-label">
+                            {% if usuario.is_active %}
+                                <span class="text-success">Activo</span>
+                            {% else %}
+                                <span class="text-danger">Inactivo</span>
+                            {% endif %}
+                        </label>
+                    </div>
+                </td>
+                <td>
+                    <small class="text-muted">{{ usuario.date_joined|date:"d/m/Y" }}</small>
+                </td>
+                <td class="text-end">
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-sm btn-outline-secondary coming-soon" title="Editar">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger coming-soon" title="Eliminar">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">
+        <i class="fas fa-users-slash"></i>
+    </div>
+    <h5>No hay usuarios en esta categoría</h5>
+    <p class="text-muted">Usa el botón flotante para agregar nuevos usuarios</p>
+</div>
+{% endif %}
+
+<style>
+/* ===== MODERN TABLE ===== */
+.modern-table {
+    margin: 0;
+}
+
+.modern-table thead {
+    background: var(--bg-secondary);
+    border-bottom: 2px solid var(--border-color);
+}
+
+.modern-table thead th {
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-secondary);
+    padding: 16px 12px;
+    border: none;
+}
+
+.modern-table tbody tr {
+    border-bottom: 1px solid var(--border-color);
+    transition: var(--transition-base);
+}
+
+.modern-table tbody tr:hover {
+    background: var(--bg-secondary);
+}
+
+.modern-table tbody td {
+    padding: 16px 12px;
+    vertical-align: middle;
+    border: none;
+}
+
+/* ===== USER INFO ===== */
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-600), var(--accent-600));
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+/* ===== BADGES ===== */
+.badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 6px;
+}
+
+.badge-info { background: #3B82F6; }
+.badge-success { background: #10B981; }
+.badge-purple { background: #8B5CF6; }
+.badge-warning { background: #F59E0B; }
+.badge-danger { background: #EF4444; }
+
+/* ===== EMPTY STATE ===== */
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.empty-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--bg-secondary);
+    color: var(--text-tertiary);
+    font-size: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+}
+
+.empty-state h5 {
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+/* ===== COMING SOON TOOLTIP ===== */
+.coming-soon {
+    position: relative;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.coming-soon:hover::after {
+    content: 'Próximamente';
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--text-primary);
+    color: var(--bg-primary);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    white-space: nowrap;
+    margin-bottom: 8px;
+    z-index: 1000;
+}
+</style>

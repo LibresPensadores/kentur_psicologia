@@ -1,0 +1,523 @@
+{% extends "baseAdmin.html" %}
+
+{% block page_title %}Gestión de Alianzas - Admin Kentur{% endblock %}
+
+{% block nav_alianzas %}active{% endblock %}
+
+{% block breadcrumb %}Alianzas Estratégicas{% endblock %}
+
+{% block admin_content %}
+<!-- Page Header -->
+<div class="page-header fade-in">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="page-title">
+                <i class="fas fa-handshake text-primary me-3"></i>
+                Gestión de Alianzas Estratégicas
+            </h1>
+            <p class="page-subtitle text-muted">Administra todas las alianzas con instituciones y empresas</p>
+        </div>
+        <div>
+            <button class="btn btn-primary" onclick="createAlliance()">
+                <i class="fas fa-plus me-2"></i>
+                Nueva Alianza
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Total Alianzas</h6>
+                        <h3 class="mb-0">{{ total_alianzas|default:0 }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-handshake fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Activas</h6>
+                        <h3 class="mb-0">{{ stats.active_alliances|default:0 }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-check-circle fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">En Proceso</h6>
+                        <h3 class="mb-0">{{ stats.pending_alliances|default:0 }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-clock fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Este Año</h6>
+                        <h3 class="mb-0">{{ stats.this_year_alliances|default:0 }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-calendar-alt fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters and Search -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-filter me-2"></i>
+            Filtros y Búsqueda
+        </h5>
+    </div>
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-8">
+                <label class="form-label">Buscar alianzas</label>
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="fas fa-search"></i>
+                    </span>
+                    <input type="text" class="form-control" name="search" 
+                           value="{{ search }}" placeholder="Nombre de institución, descripción...">
+                </div>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="fas fa-search me-1"></i>
+                    Buscar
+                </button>
+                <a href="/admin-panel/alliances/" class="btn btn-outline-secondary">
+                    <i class="fas fa-times"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Alliances Table -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-list me-2"></i>
+            Lista de Alianzas Estratégicas ({{ alianzas|length }} alianzas)
+        </h5>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary btn-sm" onclick="location.reload()">
+                <i class="fas fa-sync-alt"></i>
+            </button>
+            <button class="btn btn-outline-success btn-sm" onclick="exportAlliances()">
+                <i class="fas fa-download me-1"></i>
+                Exportar
+            </button>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th width="80">ID</th>
+                        <th>Institución/Empresa</th>
+                        <th>Descripción</th>
+                        <th>Fecha de Inicio</th>
+                        <th>Fecha de Fin</th>
+                        <th>Estado</th>
+                        <th width="120">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for alianza in alianzas %}
+                    <tr>
+                        <td>
+                            <span class="badge bg-secondary">#{{ alianza.id }}</span>
+                        </td>
+                        <td>
+                            <div>
+                                <div class="fw-medium">{{ alianza.institucion }}</div>
+                                {% if alianza.contacto %}
+                                <small class="text-muted">
+                                    <i class="fas fa-user me-1"></i>
+                                    {{ alianza.contacto }}
+                                </small>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="text-wrap" style="max-width: 300px;">
+                                {{ alianza.descripcion|truncatechars:100 }}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-column">
+                                <span class="small">{{ alianza.fecha_inicio|date:"d/m/Y" }}</span>
+                                <small class="text-muted">{{ alianza.fecha_inicio|timesince }} atrás</small>
+                            </div>
+                        </td>
+                        <td>
+                            {% if alianza.fecha_fin %}
+                                <div class="d-flex flex-column">
+                                    <span class="small">{{ alianza.fecha_fin|date:"d/m/Y" }}</span>
+                                    {% if alianza.fecha_fin|date:"Y-m-d" < today|date:"Y-m-d" %}
+                                        <small class="text-danger">Expirada</small>
+                                    {% else %}
+                                        <small class="text-success">{{ alianza.fecha_fin|timeuntil }} restantes</small>
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                <span class="text-muted">
+                                    <i class="fas fa-infinity me-1"></i>
+                                    Indefinida
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if alianza.activa %}
+                                <span class="badge bg-success">
+                                    <i class="fas fa-check-circle me-1"></i>
+                                    Activa
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary">
+                                    <i class="fas fa-pause-circle me-1"></i>
+                                    Inactiva
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li>
+                                        <a class="dropdown-item" href="#" onclick="viewAlliance({{ alianza.id }})">
+                                            <i class="fas fa-eye me-2"></i>
+                                            Ver Detalles
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="#" onclick="editAlliance({{ alianza.id }})">
+                                            <i class="fas fa-edit me-2"></i>
+                                            Editar
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item {% if alianza.activa %}text-warning{% else %}text-success{% endif %}" 
+                                           href="#" onclick="toggleAllianceStatus({{ alianza.id }}, {{ alianza.activa|yesno:'false,true' }})">
+                                            <i class="fas fa-{% if alianza.activa %}pause{% else %}play{% endif %} me-2"></i>
+                                            {% if alianza.activa %}Desactivar{% else %}Activar{% endif %}
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item" href="#" onclick="downloadContract({{ alianza.id }})">
+                                            <i class="fas fa-file-contract me-2"></i>
+                                            Ver Contrato
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item text-danger" href="#" onclick="deleteAlliance({{ alianza.id }})">
+                                            <i class="fas fa-trash me-2"></i>
+                                            Eliminar
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <div class="empty-state">
+                                <i class="fas fa-handshake text-muted mb-3" style="font-size: 3rem;"></i>
+                                <h5 class="text-muted">No hay alianzas registradas</h5>
+                                <p class="text-muted">Las alianzas estratégicas aparecerán aquí</p>
+                                <button class="btn btn-primary" onclick="createAlliance()">
+                                    <i class="fas fa-plus me-2"></i>
+                                    Crear Primera Alianza
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para ver detalles de la alianza -->
+<div class="modal fade" id="allianceModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-handshake me-2"></i>
+                    Detalles de la Alianza #<span id="allianceId"></span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="allianceDetails">
+                <!-- Contenido cargado dinámicamente -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-primary" onclick="editCurrentAlliance()">
+                    <i class="fas fa-edit me-1"></i>
+                    Editar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para crear/editar alianza -->
+<div class="modal fade" id="allianceFormModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-plus me-2"></i>
+                    <span id="formModalTitle">Nueva Alianza</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="allianceForm">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Institución/Empresa <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="institucion" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Persona de Contacto</label>
+                            <input type="text" class="form-control" name="contacto">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Descripción <span class="text-danger">*</span></label>
+                            <textarea class="form-control" name="descripcion" rows="4" required 
+                                      placeholder="Describe los objetivos y beneficios de esta alianza..."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Fecha de Inicio <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" name="fecha_inicio" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Fecha de Fin</label>
+                            <input type="date" class="form-control" name="fecha_fin">
+                            <small class="form-text text-muted">Dejar vacío para alianza indefinida</small>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="activa" id="activa" checked>
+                                <label class="form-check-label" for="activa">
+                                    Alianza activa
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="saveAlliance()">
+                    <i class="fas fa-save me-1"></i>
+                    Guardar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.empty-state {
+    padding: 3rem 1rem;
+}
+
+.page-header {
+    margin-bottom: 2rem;
+}
+
+.text-wrap {
+    word-wrap: break-word;
+    white-space: normal;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+.badge {
+    font-size: 0.75em;
+}
+
+.dropdown-menu {
+    min-width: 180px;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentAllianceId = null;
+
+function viewAlliance(allianceId) {
+    currentAllianceId = allianceId;
+    
+    // Mostrar detalles de la alianza en modal
+    document.getElementById('allianceId').textContent = allianceId;
+    document.getElementById('allianceDetails').innerHTML = `
+        <div class="text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Cargando...</span>
+            </div>
+            <p class="mt-2">Cargando detalles de la alianza...</p>
+        </div>
+    `;
+    
+    var modal = new bootstrap.Modal(document.getElementById('allianceModal'));
+    modal.show();
+    
+    // Simular carga de detalles
+    setTimeout(() => {
+        document.getElementById('allianceDetails').innerHTML = `
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                Vista de detalles en desarrollo. Alianza ID: ${allianceId}
+            </div>
+        `;
+    }, 1000);
+}
+
+function editAlliance(allianceId) {
+    document.getElementById('formModalTitle').textContent = 'Editar Alianza #' + allianceId;
+    
+    // Aquí cargarías los datos de la alianza para editar
+    var modal = new bootstrap.Modal(document.getElementById('allianceFormModal'));
+    modal.show();
+    
+    // Simular carga de datos
+    alert(`Editar alianza #${allianceId} (Funcionalidad en desarrollo)`);
+}
+
+function editCurrentAlliance() {
+    if (currentAllianceId) {
+        // Cerrar modal de detalles
+        bootstrap.Modal.getInstance(document.getElementById('allianceModal')).hide();
+        
+        // Abrir modal de edición
+        setTimeout(() => {
+            editAlliance(currentAllianceId);
+        }, 300);
+    }
+}
+
+function createAlliance() {
+    document.getElementById('formModalTitle').textContent = 'Nueva Alianza';
+    document.getElementById('allianceForm').reset();
+    
+    // Establecer fecha de inicio como hoy
+    const today = new Date().toISOString().split('T')[0];
+    document.querySelector('input[name="fecha_inicio"]').value = today;
+    
+    var modal = new bootstrap.Modal(document.getElementById('allianceFormModal'));
+    modal.show();
+}
+
+function saveAlliance() {
+    const form = document.getElementById('allianceForm');
+    const formData = new FormData(form);
+    
+    // Validación básica
+    if (!formData.get('institucion') || !formData.get('descripcion') || !formData.get('fecha_inicio')) {
+        alert('Por favor completa todos los campos obligatorios');
+        return;
+    }
+    
+    // Aquí implementarías el guardado via AJAX
+    alert('Alianza guardada exitosamente (Funcionalidad en desarrollo)');
+    
+    // Cerrar modal y recargar página
+    bootstrap.Modal.getInstance(document.getElementById('allianceFormModal')).hide();
+    setTimeout(() => location.reload(), 500);
+}
+
+function toggleAllianceStatus(allianceId, shouldActivate) {
+    const action = shouldActivate ? 'activar' : 'desactivar';
+    
+    if (confirm(`¿Estás seguro de ${action} la alianza #${allianceId}?`)) {
+        // Aquí implementarías la llamada AJAX
+        alert(`Alianza ${action}da exitosamente (Funcionalidad en desarrollo)`);
+        
+        // Recargar página para mostrar cambios
+        setTimeout(() => location.reload(), 500);
+    }
+}
+
+function deleteAlliance(allianceId) {
+    if (confirm(`¿Estás seguro de eliminar la alianza #${allianceId}? Esta acción no se puede deshacer.`)) {
+        // Aquí implementarías la eliminación via AJAX
+        alert(`Alianza #${allianceId} eliminada (Funcionalidad en desarrollo)`);
+        
+        // Recargar página
+        setTimeout(() => location.reload(), 500);
+    }
+}
+
+function downloadContract(allianceId) {
+    alert(`Descargar contrato de la alianza #${allianceId} (Funcionalidad en desarrollo)`);
+    
+    // Implementación futura:
+    // window.open(`/admin-panel/alliances/${allianceId}/contract/`, '_blank');
+}
+
+function exportAlliances() {
+    alert('Exportar alianzas a Excel (Funcionalidad en desarrollo)');
+    
+    // Implementación futura:
+    // window.location.href = '/admin-panel/alliances/export/';
+}
+
+// Auto-refresh cada 15 minutos
+setInterval(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has('no_refresh')) {
+        location.reload();
+    }
+}, 900000); // 15 minutos
+</script>
+{% endblock %}

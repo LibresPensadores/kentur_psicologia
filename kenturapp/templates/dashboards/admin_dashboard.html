@@ -1,0 +1,505 @@
+{% extends "baseAdmin.html" %}
+
+{% block page_title %}Dashboard Admin - Kentur{% endblock %}
+
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block nav_dashboard %}active{% endblock %}
+
+{% block admin_content %}
+
+<!-- Stats Grid Principal -->
+<div class="stats-grid fade-in">
+    {% if not stats or stats.total_usuarios == 0 %}
+        <div class="card" style="grid-column: 1 / -1;">
+            <div class="card-body" style="text-align: center; padding: 60px 40px;">
+                <i class="fas fa-ghost" style="font-size: 4rem; color: var(--primary-400); margin-bottom: 24px; opacity: 0.6;"></i>
+                <h3 style="color: var(--text-primary); font-family: var(--font-secondary); margin-bottom: 16px;">
+                    Aun no hay datos disponibles
+                </h3>
+                <p style="color: var(--text-secondary); font-size: 1.1rem; max-width: 600px; margin: 0 auto;">
+                    Cuando se registren usuarios, cursos o creditos, veras aqui las estadisticas clave de la plataforma.
+                </p>
+            </div>
+        </div>
+    {% else %}
+        <!-- Stat Card: Usuarios -->
+        <div class="stat-card">
+            <div class="stat-header">
+                <span class="stat-label">Usuarios</span>
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+            </div>
+            <div class="stat-value">{{ stats.total_usuarios }}</div>
+            <div class="stat-change positive">
+                <i class="fas fa-arrow-up"></i>
+                <span>Activos en plataforma</span>
+            </div>
+        </div>
+
+        <!-- Stat Card: Cursos -->
+        <div class="stat-card">
+            <div class="stat-header">
+                <span class="stat-label">Cursos</span>
+                <div class="stat-icon" style="background: linear-gradient(135deg, var(--accent-500), var(--accent-600));">
+                    <i class="fas fa-book-open"></i>
+                </div>
+            </div>
+            <div class="stat-value">{{ stats.total_cursos }}</div>
+            <div class="stat-change positive">
+                <i class="fas fa-arrow-up"></i>
+                <span>Disponibles</span>
+            </div>
+        </div>
+
+        <!-- Stat Card: Creditos -->
+        <div class="stat-card">
+            <div class="stat-header">
+                <span class="stat-label">Creditos</span>
+                <div class="stat-icon" style="background: linear-gradient(135deg, var(--warning), #F97316);">
+                    <i class="fas fa-credit-card"></i>
+                </div>
+            </div>
+            <div class="stat-value">{{ stats.total_creditos }}</div>
+            <div class="stat-change positive">
+                <i class="fas fa-arrow-up"></i>
+                <span>En proceso</span>
+            </div>
+        </div>
+
+        <!-- Stat Card: Investigaciones -->
+        <div class="stat-card">
+            <div class="stat-header">
+                <span class="stat-label">Investigaciones</span>
+                <div class="stat-icon" style="background: linear-gradient(135deg, var(--success), #059669);">
+                    <i class="fas fa-microscope"></i>
+                </div>
+            </div>
+            <div class="stat-value">{{ stats.total_investigaciones }}</div>
+            <div class="stat-change positive">
+                <i class="fas fa-arrow-up"></i>
+                <span>Proyectos activos</span>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Accesos Rapidos -->
+<div class="card fade-in">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-bolt me-2" style="color: var(--primary-500);"></i>
+            Accesos Rapidos
+        </h3>
+    </div>
+    <div class="card-body">
+        <div class="quick-access-grid">
+            <a href="{% url 'admin_register_user' %}" class="quick-access-item">
+                <div class="quick-icon-wrapper" style="background: linear-gradient(135deg, var(--primary-500), var(--primary-600));">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <div class="quick-info">
+                    <h5>Registrar Usuario</h5>
+                    <p>Crear nuevo usuario en el sistema</p>
+                </div>
+                <i class="fas fa-arrow-right quick-arrow"></i>
+            </a>
+
+            <a href="{% url 'admin_courses_list' %}" class="quick-access-item">
+                <div class="quick-icon-wrapper" style="background: linear-gradient(135deg, var(--accent-500), var(--accent-600));">
+                    <i class="fas fa-book-open"></i>
+                </div>
+                <div class="quick-info">
+                    <h5>Gestionar Cursos</h5>
+                    <p>Administrar catalogo de cursos</p>
+                </div>
+                <i class="fas fa-arrow-right quick-arrow"></i>
+            </a>
+
+            <a href="{% url 'admin_credits_list' %}" class="quick-access-item">
+                <div class="quick-icon-wrapper" style="background: linear-gradient(135deg, var(--warning), #F97316);">
+                    <i class="fas fa-credit-card"></i>
+                </div>
+                <div class="quick-info">
+                    <h5>Creditos Educativos</h5>
+                    <p>Revisar solicitudes de creditos</p>
+                </div>
+                <i class="fas fa-arrow-right quick-arrow"></i>
+            </a>
+
+            <a href="{% url 'admin_investigations_list' %}" class="quick-access-item">
+                <div class="quick-icon-wrapper" style="background: linear-gradient(135deg, var(--success), #059669);">
+                    <i class="fas fa-microscope"></i>
+                </div>
+                <div class="quick-info">
+                    <h5>Investigacion</h5>
+                    <p>Proyectos de investigacion</p>
+                </div>
+                <i class="fas fa-arrow-right quick-arrow"></i>
+            </a>
+
+            <a href="{% url 'admin_tools_list' %}" class="quick-access-item">
+                <div class="quick-icon-wrapper" style="background: linear-gradient(135deg, #8B5CF6, #7C3AED);">
+                    <i class="fas fa-tools"></i>
+                </div>
+                <div class="quick-info">
+                    <h5>Herramientas</h5>
+                    <p>Recursos y utilidades</p>
+                </div>
+                <i class="fas fa-arrow-right quick-arrow"></i>
+            </a>
+
+            <a href="{% url 'admin_alliances_list' %}" class="quick-access-item">
+                <div class="quick-icon-wrapper" style="background: linear-gradient(135deg, #EC4899, #DB2777);">
+                    <i class="fas fa-handshake"></i>
+                </div>
+                <div class="quick-info">
+                    <h5>Alianzas</h5>
+                    <p>Gestionar convenios institucionales</p>
+                </div>
+                <i class="fas fa-arrow-right quick-arrow"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Actividad Reciente -->
+<div class="row" style="margin-top: 32px;">
+    <div class="col-lg-8">
+        <div class="card fade-in">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-chart-line me-2" style="color: var(--primary-500);"></i>
+                    Actividad Reciente
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="activity-timeline">
+                    {% if stats and stats.total_usuarios > 0 %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker" style="background: var(--success);"></div>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <strong>Usuarios registrados</strong>
+                                    <span class="timeline-time">Hoy</span>
+                                </div>
+                                <p class="timeline-text">{{ stats.total_usuarios }} usuarios activos en la plataforma</p>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-marker" style="background: var(--accent-500);"></div>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <strong>Cursos disponibles</strong>
+                                    <span class="timeline-time">Esta semana</span>
+                                </div>
+                                <p class="timeline-text">{{ stats.total_cursos }} cursos en el catalogo</p>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-marker" style="background: var(--warning);"></div>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <strong>Creditos solicitados</strong>
+                                    <span class="timeline-time">Este mes</span>
+                                </div>
+                                <p class="timeline-text">{{ stats.total_creditos }} solicitudes en proceso</p>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="text-center" style="padding: 40px; color: var(--text-secondary);">
+                            <i class="fas fa-clock" style="font-size: 3rem; margin-bottom: 16px; opacity: 0.5;"></i>
+                            <p>No hay actividad reciente para mostrar</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card fade-in">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-info-circle me-2" style="color: var(--info);"></i>
+                    Sistema
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="system-info">
+                    <div class="info-item">
+                        <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                        <div>
+                            <strong>Estado del Sistema</strong>
+                            <p>Operativo</p>
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <i class="fas fa-server" style="color: var(--accent-500);"></i>
+                        <div>
+                            <strong>Version</strong>
+                            <p>Kentur Admin v1.0</p>
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <i class="fas fa-clock" style="color: var(--primary-500);"></i>
+                        <div>
+                            <strong>Ultima actualizacion</strong>
+                            <p>Hoy</p>
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <i class="fas fa-shield-alt" style="color: var(--success);"></i>
+                        <div>
+                            <strong>Seguridad</strong>
+                            <p>Activa y protegida</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Quick Access Grid */
+.quick-access-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+}
+
+.quick-access-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    transition: var(--transition-base);
+    position: relative;
+    overflow: hidden;
+}
+
+.quick-access-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 4px;
+    height: 100%;
+    background: linear-gradient(180deg, var(--primary-500), var(--accent-500));
+    transform: scaleY(0);
+    transition: var(--transition-base);
+}
+
+.quick-access-item:hover {
+    background: var(--bg-primary);
+    border-color: var(--primary-500);
+    transform: translateX(4px);
+    box-shadow: var(--shadow-md);
+}
+
+.quick-access-item:hover::before {
+    transform: scaleY(1);
+}
+
+.quick-icon-wrapper {
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    font-size: 24px;
+    flex-shrink: 0;
+    transition: var(--transition-bounce);
+}
+
+.quick-access-item:hover .quick-icon-wrapper {
+    transform: scale(1.1) rotate(5deg);
+}
+
+.quick-info {
+    flex: 1;
+}
+
+.quick-info h5 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+    font-family: var(--font-secondary);
+}
+
+.quick-info p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.quick-arrow {
+    color: var(--text-tertiary);
+    transition: var(--transition-base);
+    font-size: 18px;
+}
+
+.quick-access-item:hover .quick-arrow {
+    color: var(--primary-500);
+    transform: translateX(4px);
+}
+
+/* Activity Timeline */
+.activity-timeline {
+    position: relative;
+    padding-left: 32px;
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 24px;
+    margin-bottom: 24px;
+    border-left: 2px solid var(--border-color);
+}
+
+.timeline-item:last-child {
+    border-left: 2px solid transparent;
+    margin-bottom: 0;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -7px;
+    top: 4px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--bg-primary);
+}
+
+.timeline-content {
+    padding-left: 20px;
+}
+
+.timeline-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.timeline-header strong {
+    color: var(--text-primary);
+    font-size: 15px;
+    font-family: var(--font-secondary);
+}
+
+.timeline-time {
+    font-size: 13px;
+    color: var(--text-tertiary);
+}
+
+.timeline-text {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin: 0;
+}
+
+/* System Info */
+.system-info {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.info-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px;
+    background: var(--bg-secondary);
+    border-radius: var(--radius-sm);
+    transition: var(--transition-base);
+}
+
+.info-item:hover {
+    background: var(--bg-tertiary);
+}
+
+.info-item i {
+    font-size: 20px;
+    margin-top: 2px;
+}
+
+.info-item strong {
+    display: block;
+    font-size: 13px;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+    font-family: var(--font-secondary);
+}
+
+.info-item p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .quick-access-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .quick-access-item {
+        padding: 16px;
+    }
+    
+    .quick-icon-wrapper {
+        width: 48px;
+        height: 48px;
+        font-size: 20px;
+    }
+}
+</style>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Animaciones adicionales para el dashboard
+document.addEventListener('DOMContentLoaded', function() {
+    // Animar estadisticas
+    const statValues = document.querySelectorAll('.stat-value');
+    statValues.forEach(stat => {
+        const finalValue = parseInt(stat.textContent);
+        if (finalValue > 0) {
+            animateValue(stat, 0, finalValue, 1500);
+        }
+    });
+});
+
+function animateValue(element, start, end, duration) {
+    let startTimestamp = null;
+    const step = (timestamp) => {
+        if (!startTimestamp) startTimestamp = timestamp;
+        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+        const value = Math.floor(progress * (end - start) + start);
+        element.textContent = value;
+        if (progress < 1) {
+            window.requestAnimationFrame(step);
+        }
+    };
+    window.requestAnimationFrame(step);
+}
+</script>
+{% endblock %}

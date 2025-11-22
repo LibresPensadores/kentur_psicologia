@@ -1,0 +1,145 @@
+<!-- Formulario específico para Estudiantes -->
+<form method="post" action="{% url 'admin_register_user' %}" class="user-form needs-validation" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="rol" value="estudiante">
+
+    <!-- Información Personal -->
+    <div class="form-section">
+        <h6 class="section-title">
+            <i class="fas fa-user me-2"></i>Información Personal
+        </h6>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Nombres *</label>
+                <input type="text" 
+                       class="form-control" 
+                       name="nombres" 
+                       required 
+                       pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+"
+                       placeholder="Ingresa los nombres">
+                <div class="invalid-feedback">Solo letras permitidas</div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Apellidos *</label>
+                <input type="text" 
+                       class="form-control" 
+                       name="apellidos" 
+                       required 
+                       pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+"
+                       placeholder="Ingresa los apellidos">
+                <div class="invalid-feedback">Solo letras permitidas</div>
+            </div>
+            <div class="col-md-8">
+                <label class="form-label">Correo Electrónico *</label>
+                <input type="email" 
+                       class="form-control" 
+                       name="email" 
+                       required
+                       placeholder="estudiante@email.com">
+                <div class="invalid-feedback">Ingresa un correo válido</div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Edad</label>
+                <input type="number" 
+                       class="form-control" 
+                       name="edad" 
+                       min="16" 
+                       max="100"
+                       placeholder="18">
+                <div class="form-text">Campo opcional</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Información Académica -->
+    <div class="form-section">
+        <h6 class="section-title">
+            <i class="fas fa-book me-2"></i>Información Académica
+        </h6>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Nivel Educativo</label>
+                <select class="form-select" name="nivel_educativo">
+                    <option value="">Selecciona nivel</option>
+                    <option value="bachillerato">Bachillerato</option>
+                    <option value="tecnico">Técnico</option>
+                    <option value="tecnologo">Tecnólogo</option>
+                    <option value="universitario">Universitario</option>
+                    <option value="posgrado">Posgrado</option>
+                </select>
+                <div class="form-text">Campo opcional</div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Área de Interés</label>
+                <select class="form-select" name="area_interes">
+                    <option value="">Selecciona área</option>
+                    <option value="tecnologia">Tecnología</option>
+                    <option value="negocios">Negocios</option>
+                    <option value="arte">Arte y Diseño</option>
+                    <option value="ciencias">Ciencias</option>
+                    <option value="idiomas">Idiomas</option>
+                    <option value="salud">Salud</option>
+                    <option value="otros">Otros</option>
+                </select>
+                <div class="form-text">Campo opcional</div>
+            </div>
+            <div class="col-12">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="acepta_comunicaciones" id="aceptaComunicaciones">
+                    <label class="form-check-label" for="aceptaComunicaciones">
+                        Acepto recibir información sobre nuevos cursos y promociones
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seguridad -->
+    <div class="form-section">
+        <h6 class="section-title">
+            <i class="fas fa-lock me-2"></i>Configuración de Acceso
+        </h6>
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label class="form-label">Contraseña *</label>
+                <div class="input-group">
+                    <input type="password" 
+                           class="form-control" 
+                           name="password" 
+                           minlength="6" 
+                           required
+                           placeholder="Mínimo 6 caracteres">
+                    <button class="btn btn-outline-secondary toggle-password" type="button">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                <div class="form-text">
+                    <i class="fas fa-key me-1"></i>Usa una contraseña segura y fácil de recordar
+                </div>
+                <div class="invalid-feedback">Mínimo 6 caracteres</div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Estado de la Cuenta</label>
+                <div class="form-check form-switch mt-2">
+                    <input class="form-check-input" type="checkbox" name="is_active" checked>
+                    <label class="form-check-label">
+                        <span class="switch-text">Activo</span>
+                    </label>
+                </div>
+                <div class="form-text">
+                    <i class="fas fa-user-check me-1"></i>Acceso inmediato
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer del Modal -->
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+            <i class="fas fa-times me-2"></i>Cancelar
+        </button>
+        <button type="submit" class="btn btn-success">
+            <i class="fas fa-user-graduate me-2"></i>Crear Estudiante
+        </button>
+    </div>
+</form>

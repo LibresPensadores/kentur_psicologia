@@ -1,0 +1,360 @@
+{% extends "baseStudent.html" %}
+
+{% block page_title %}Simulador de Credito - Kentur{% endblock %}
+
+{% block student_hero %}
+<div class="text-center">
+    <h1>Simulador de Credito Educativo</h1>
+    <p class="lead">Calcula tu cuota y planifica tu inversion educativa</p>
+</div>
+{% endblock %}
+
+{% block student_content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <!-- FORMULARIO DE SIMULACION -->
+        <div class="student-card mb-4">
+            <h5 class="mb-4">
+                <i class="bi bi-calculator"></i> 
+                Configura tu Simulacion
+            </h5>
+
+            <form method="POST" action="{% url 'simulador_credito' %}">
+                {% csrf_token %}
+                
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="monto" class="form-label">Monto del Credito (COP)</label>
+                        <input type="number" 
+                               class="form-control" 
+                               id="monto" 
+                               name="monto" 
+                               value="{{ resultado.monto_solicitado|default:1000000 }}"
+                               min="100000" 
+                               max="50000000" 
+                               step="100000" 
+                               required>
+                        <small class="text-muted">Minimo: $100.000 - Maximo: $50.000.000</small>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="plazo_meses" class="form-label">Plazo (Meses)</label>
+                        <select class="form-select" id="plazo_meses" name="plazo_meses" required>
+                            <option value="6" {% if resultado.plazo_meses == 6 %}selected{% endif %}>6 meses</option>
+                            <option value="12" {% if resultado.plazo_meses == 12 %}selected{% endif %}>12 meses</option>
+                            <option value="18" {% if resultado.plazo_meses == 18 %}selected{% endif %}>18 meses</option>
+                            <option value="24" {% if resultado.plazo_meses == 24 %}selected{% endif %}>24 meses</option>
+                            <option value="36" {% if resultado.plazo_meses == 36 %}selected{% endif %}>36 meses</option>
+                            <option value="48" {% if resultado.plazo_meses == 48 %}selected{% endif %}>48 meses</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="tasa_interes" class="form-label">Tasa de Interes Anual (%)</label>
+                        <input type="number" 
+                               class="form-control" 
+                               id="tasa_interes" 
+                               name="tasa_interes" 
+                               value="{{ resultado.tasa_interes_anual|default:12 }}"
+                               min="1" 
+                               max="30" 
+                               step="0.1"
+                               readonly>
+                        <small class="text-muted">Tasa fija del 12% anual</small>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="bi bi-calculator"></i> Calcular Mi Cuota
+                </button>
+            </form>
+        </div>
+
+        <!-- RESULTADOS CON CTA MEJORADO -->
+        {% if resultado %}
+        <div class="student-card mb-4" style="background: linear-gradient(135deg, var(--primary-600), var(--accent-600)); color: white;">
+            <h5 class="mb-4 text-white">
+                <i class="bi bi-bar-chart-fill"></i> 
+                Resultados de tu Simulacion
+            </h5>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <div class="p-3 rounded" style="background: rgba(255,255,255,0.15);">
+                        <h2 class="mb-1">${{ resultado.cuota_mensual|floatformat:0 }}</h2>
+                        <small class="opacity-75">Cuota Mensual</small>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="p-3 rounded" style="background: rgba(255,255,255,0.15);">
+                        <h2 class="mb-1">${{ resultado.total_a_pagar|floatformat:0 }}</h2>
+                        <small class="opacity-75">Total a Pagar</small>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="p-3 rounded" style="background: rgba(255,255,255,0.1);">
+                        <h5 class="mb-1">${{ resultado.monto_solicitado|floatformat:0 }}</h5>
+                        <small class="opacity-75">Capital Solicitado</small>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="p-3 rounded" style="background: rgba(255,255,255,0.1);">
+                        <h5 class="mb-1">${{ resultado.total_intereses|floatformat:0 }}</h5>
+                        <small class="opacity-75">Total Intereses</small>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="p-3 rounded" style="background: rgba(255,255,255,0.1);">
+                        <h5 class="mb-1">{{ resultado.plazo_meses }} meses</h5>
+                        <small class="opacity-75">Plazo</small>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4" style="border-color: rgba(255,255,255,0.3);">
+
+            <div class="row">
+                <div class="col-md-6">
+                    <h6 class="text-white mb-3">✨ Beneficios Exclusivos Kentur:</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="bi bi-check-circle-fill me-2"></i>Tasa fija del {{ resultado.tasa_interes_anual }}% anual (la mas baja del mercado)</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill me-2"></i>Sin penalidad por pago anticipado</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill me-2"></i>Aprobacion en menos de 48 horas</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill me-2"></i>Desembolso inmediato tras aprobacion</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill me-2"></i>Asesoria financiera gratuita</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill me-2"></i>Primer mes de gracia (opcional)</li>
+                    </ul>
+                </div>
+
+                <div class="col-md-6 d-flex align-items-center">
+                    <div class="w-100">
+                        <div class="p-4 rounded text-center" style="background: rgba(255,255,255,0.2);">
+                            <h5 class="text-white mb-3">Listo para dar el siguiente paso?</h5>
+                            <p class="mb-4 opacity-90">
+                                Tu educacion es tu mejor inversion. Con esta cuota mensual de 
+                                <strong>${{ resultado.cuota_mensual|floatformat:0 }}</strong>, 
+                                estas a un clic de hacer realidad tus metas academicas.
+                            </p>
+                            <a href="{% url 'solicitar_credito' %}" class="btn btn-light btn-lg w-100 mb-3 pulse-button">
+                                <i class="bi bi-rocket-takeoff-fill"></i> Solicitar Ahora!
+                            </a>
+                            <button class="btn btn-outline-light w-100" onclick="window.print()">
+                                <i class="bi bi-printer"></i> Guardar Simulacion
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCION MOTIVACIONAL -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="student-card text-center h-100">
+                    <div class="mb-3">
+                        <i class="bi bi-lightning-charge-fill" style="font-size: 3rem; color: var(--warning);"></i>
+                    </div>
+                    <h6>Aprobacion Express</h6>
+                    <p class="text-muted mb-0 small">
+                        Respuesta en maximo 48 horas. No esperes semanas para cumplir tus suenos.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="student-card text-center h-100">
+                    <div class="mb-3">
+                        <i class="bi bi-shield-fill-check" style="font-size: 3rem; color: var(--success);"></i>
+                    </div>
+                    <h6>100% Confiable</h6>
+                    <p class="text-muted mb-0 small">
+                        Mas de 5,000 estudiantes ya confiaron en nosotros. Tu tambien puedes.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="student-card text-center h-100">
+                    <div class="mb-3">
+                        <i class="bi bi-cash-coin" style="font-size: 3rem; color: var(--accent-500);"></i>
+                    </div>
+                    <h6>Tasa Competitiva</h6>
+                    <p class="text-muted mb-0 small">
+                        Ofrecemos las tasas mas bajas del mercado educativo colombiano.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA FINAL PERSUASIVO -->
+        <div class="student-card text-center" style="background: linear-gradient(135deg, #10b981, #059669); color: white;">
+            <i class="bi bi-trophy-fill mb-3" style="font-size: 4rem; opacity: 0.9;"></i>
+            <h3 class="mb-3 text-white">Tu futuro comienza con una decision</h3>
+            <p class="lead mb-4 opacity-90" style="max-width: 700px; margin: 0 auto;">
+                Cada dia que pasa sin educacion es una oportunidad perdida. 
+                <strong>Invierte en ti mismo hoy</strong> y manana cosecharas los frutos.
+            </p>
+            <div class="d-flex gap-3 justify-content-center flex-wrap">
+                <a href="{% url 'solicitar_credito' %}" class="btn btn-light btn-lg">
+                    <i class="bi bi-arrow-right-circle-fill"></i> Solicitar Mi Credito
+                </a>
+                <a href="{% url 'lista_cursos' %}" class="btn btn-outline-light btn-lg">
+                    <i class="bi bi-book"></i> Ver Cursos Disponibles
+                </a>
+            </div>
+            <p class="mt-4 mb-0 small opacity-75">
+                <i class="bi bi-info-circle"></i> 
+                Sin costos ocultos • Sin letra pequena • Sin sorpresas
+            </p>
+        </div>
+
+        {% else %}
+        <!-- MENSAJE INICIAL SIN SIMULACION -->
+        <div class="student-card text-center py-5">
+            <i class="bi bi-calculator" style="font-size: 5rem; color: var(--primary-500); opacity: 0.3;"></i>
+            <h4 class="mt-4 mb-3">Descubre cuanto puedes financiar</h4>
+            <p class="text-muted mb-4" style="max-width: 600px; margin: 0 auto;">
+                Completa el formulario arriba para simular tu credito educativo. 
+                Es rapido, gratis y sin compromiso. Empieza ahora!
+            </p>
+            <div class="row g-3 mt-4" style="max-width: 500px; margin: 0 auto;">
+                <div class="col-6">
+                    <div class="p-3 border rounded">
+                        <h6 class="text-primary mb-1">Desde</h6>
+                        <h5 class="mb-0">$100.000</h5>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-3 border rounded">
+                        <h6 class="text-primary mb-1">Hasta</h6>
+                        <h5 class="mb-0">$50.000.000</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- PREGUNTAS FRECUENTES -->
+        <div class="student-card mt-4">
+            <h5 class="mb-4">
+                <i class="bi bi-question-circle"></i> 
+                Preguntas Frecuentes
+            </h5>
+            <div class="accordion" id="faqAccordion">
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                            Cuanto tiempo tarda la aprobacion?
+                        </button>
+                    </h2>
+                    <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            En Kentur valoramos tu tiempo. Nuestro equipo revisa cada solicitud en menos de 48 horas 
+                            y recibiras una respuesta clara y directa por correo electronico.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                            Que documentos necesito?
+                        </button>
+                    </h2>
+                    <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            Solo necesitas cedula, comprobante de ingresos (si aplica) y estar inscrito en un programa educativo. 
+                            Es mas simple de lo que piensas!
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                            Puedo pagar antes de tiempo?
+                        </button>
+                    </h2>
+                    <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            Por supuesto! Sin penalidades ni cargos extra. Si tu situacion mejora, puedes liquidar tu 
+                            credito anticipadamente sin costos adicionales.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Animacion para el boton principal */
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 4px 15px rgba(255,255,255,0.3);
+    }
+    50% {
+        transform: scale(1.05);
+        box-shadow: 0 6px 25px rgba(255,255,255,0.5);
+    }
+}
+
+.pulse-button {
+    animation: pulse 2s infinite;
+    transition: all 0.3s ease;
+}
+
+.pulse-button:hover {
+    transform: scale(1.08) !important;
+    animation: none;
+}
+
+/* Mejora visual de las cards de beneficios */
+.student-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Formatear monto en tiempo real
+document.getElementById('monto').addEventListener('input', function(e) {
+    let value = parseInt(this.value);
+    if (value) {
+        let formatted = value.toLocaleString('es-CO');
+        this.nextElementSibling.innerHTML = `Valor: <strong>$${formatted} COP</strong> | Minimo: $100.000 - Maximo: $50.000.000`;
+    }
+});
+
+// Validar rangos
+document.getElementById('monto').addEventListener('blur', function() {
+    let value = parseInt(this.value);
+    if (value < 100000) {
+        this.value = 100000;
+        alert('El monto minimo es $100.000 COP');
+    } else if (value > 50000000) {
+        this.value = 50000000;
+        alert('El monto maximo es $50.000.000 COP');
+    }
+});
+
+// Scroll suave al resultado
+{% if resultado %}
+setTimeout(() => {
+    document.querySelector('.student-card[style*="gradient"]').scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+    });
+}, 300);
+{% endif %}
+</script>
+{% endblock %}

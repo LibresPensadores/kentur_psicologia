@@ -1,0 +1,505 @@
+<!-- Course Modal -->
+<div class="modal fade" id="courseModal" tabindex="-1" aria-labelledby="courseModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title d-flex align-items-center" id="courseModalTitle">
+                    <i class="fas fa-book-open me-2"></i>
+                    Crear Nuevo Curso
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+
+            <form id="courseForm" class="needs-validation" novalidate>
+                {% csrf_token %}
+                <input type="hidden" id="courseId" name="course_id">
+                
+                <div class="modal-body">
+                    <!-- Progress Steps -->
+                    <div class="mb-4">
+                        <div class="progress" style="height: 4px;">
+                            <div class="progress-bar bg-primary" id="formProgress" role="progressbar" style="width: 33%"></div>
+                        </div>
+                        <div class="d-flex justify-content-between mt-2">
+                            <small class="text-primary fw-medium step-label active" data-step="1">
+                                <i class="fas fa-info-circle me-1"></i>Información Básica
+                            </small>
+                            <small class="text-muted step-label" data-step="2">
+                                <i class="fas fa-book me-1"></i>Contenido
+                            </small>
+                            <small class="text-muted step-label" data-step="3">
+                                <i class="fas fa-cog me-1"></i>Configuración
+                            </small>
+                        </div>
+                    </div>
+
+                    <!-- Step 1: Basic Information -->
+                    <div class="step-content" data-step="1">
+                        <div class="row g-4">
+                            <!-- Course Title -->
+                            <div class="col-md-8">
+                                <label for="courseTitle" class="form-label fw-medium required">
+                                    <i class="fas fa-heading me-2 text-primary"></i>Título del Curso
+                                </label>
+                                <input type="text" class="form-control" id="courseTitle" name="titulo" required maxlength="200">
+                                <div class="invalid-feedback">El título del curso es obligatorio.</div>
+                                <div class="form-text">Máximo 200 caracteres</div>
+                            </div>
+
+                            <!-- Course Status -->
+                            <div class="col-md-4">
+                                <label for="courseStatus" class="form-label fw-medium">
+                                    <i class="fas fa-toggle-on me-2 text-success"></i>Estado
+                                </label>
+                                <select class="form-select" id="courseStatus" name="activo">
+                                    <option value="1">Activo</option>
+                                    <option value="0">Inactivo</option>
+                                </select>
+                            </div>
+
+                            <!-- Course Description -->
+                            <div class="col-12">
+                                <label for="courseDescription" class="form-label fw-medium required">
+                                    <i class="fas fa-align-left me-2 text-primary"></i>Descripción
+                                </label>
+                                <textarea class="form-control" id="courseDescription" name="descripcion" rows="4" required maxlength="1000"></textarea>
+                                <div class="invalid-feedback">La descripción es obligatoria.</div>
+                                <div class="form-text">Máximo 1000 caracteres</div>
+                            </div>
+
+                            <!-- Category and Price -->
+                            <div class="col-md-6">
+                                <label for="courseCategory" class="form-label fw-medium">
+                                    <i class="fas fa-tags me-2 text-info"></i>Categoría
+                                </label>
+                                <select class="form-select" id="courseCategory" name="categoria">
+                                    <option value="">Seleccionar categoría</option>
+                                    <option value="tecnologia">Tecnología</option>
+                                    <option value="negocios">Negocios</option>
+                                    <option value="diseno">Diseño</option>
+                                    <option value="marketing">Marketing</option>
+                                    <option value="desarrollo-personal">Desarrollo Personal</option>
+                                    <option value="idiomas">Idiomas</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="coursePrice" class="form-label fw-medium required">
+                                    <i class="fas fa-dollar-sign me-2 text-success"></i>Precio (USD)
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" class="form-control" id="coursePrice" name="precio" min="0" step="0.01" required>
+                                    <div class="invalid-feedback">El precio es obligatorio y debe ser mayor a 0.</div>
+                                </div>
+                            </div>
+
+                            <!-- Duration and Level -->
+                            <div class="col-md-6">
+                                <label for="courseDuration" class="form-label fw-medium">
+                                    <i class="fas fa-clock me-2 text-warning"></i>Duración (horas)
+                                </label>
+                                <input type="number" class="form-control" id="courseDuration" name="duracion" min="1" max="500">
+                                <div class="form-text">Duración estimada en horas</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="courseLevel" class="form-label fw-medium">
+                                    <i class="fas fa-layer-group me-2 text-purple"></i>Nivel
+                                </label>
+                                <select class="form-select" id="courseLevel" name="nivel">
+                                    <option value="principiante">Principiante</option>
+                                    <option value="intermedio">Intermedio</option>
+                                    <option value="avanzado">Avanzado</option>
+                                    <option value="todos">Todos los niveles</option>
+                                </select>
+                            </div>
+
+                            <!-- Course Image -->
+                            <div class="col-12">
+                                <label for="courseImage" class="form-label fw-medium">
+                                    <i class="fas fa-image me-2 text-info"></i>Imagen del Curso
+                                </label>
+                                <div class="image-upload-container">
+                                    <input type="file" class="form-control" id="courseImage" name="imagen" accept="image/*">
+                                    <div class="image-preview mt-3" id="imagePreview" style="display: none;">
+                                        <img src="" alt="Preview" class="img-thumbnail" style="max-height: 200px;">
+                                        <button type="button" class="btn btn-sm btn-outline-danger mt-2" onclick="removeImagePreview()">
+                                            <i class="fas fa-trash"></i> Remover
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="form-text">Formatos soportados: JPG, PNG, GIF. Tamaño máximo: 5MB</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Course Content -->
+                    <div class="step-content" data-step="2" style="display: none;">
+                        <div class="row g-4">
+                            <!-- Learning Objectives -->
+                            <div class="col-12">
+                                <label class="form-label fw-medium">
+                                    <i class="fas fa-bullseye me-2 text-primary"></i>Objetivos de Aprendizaje
+                                </label>
+                                <div id="learningObjectives">
+                                    <div class="objective-item mb-2">
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" name="objetivos[]" placeholder="¿Qué aprenderá el estudiante?">
+                                            <button type="button" class="btn btn-outline-danger" onclick="removeObjective(this)">
+                                                <i class="fas fa-minus"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-outline-primary btn-sm mt-2" onclick="addObjective()">
+                                    <i class="fas fa-plus me-1"></i>Agregar Objetivo
+                                </button>
+                            </div>
+
+                            <!-- Prerequisites -->
+                            <div class="col-12">
+                                <label for="coursePrerequisites" class="form-label fw-medium">
+                                    <i class="fas fa-list-check me-2 text-warning"></i>Prerrequisitos
+                                </label>
+                                <textarea class="form-control" id="coursePrerequisites" name="prerrequisitos" rows="3" placeholder="¿Qué necesitan saber los estudiantes antes de tomar este curso?"></textarea>
+                            </div>
+
+                            <!-- Course Modules -->
+                            <div class="col-12">
+                                <label class="form-label fw-medium">
+                                    <i class="fas fa-sitemap me-2 text-info"></i>Módulos del Curso
+                                </label>
+                                <div id="courseModules">
+                                    <div class="module-item card mb-3">
+                                        <div class="card-header d-flex justify-content-between align-items-center">
+                                            <input type="text" class="form-control form-control-sm border-0" name="modulos[]" placeholder="Nombre del módulo" style="background: transparent;">
+                                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeModule(this)">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                        <div class="card-body">
+                                            <textarea class="form-control form-control-sm" name="contenido_modulos[]" rows="2" placeholder="Descripción del contenido del módulo"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="addModule()">
+                                    <i class="fas fa-plus me-1"></i>Agregar Módulo
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Configuration -->
+                    <div class="step-content" data-step="3" style="display: none;">
+                        <div class="row g-4">
+                            <!-- Instructor Selection -->
+                            <div class="col-md-6">
+                                <label for="courseInstructor" class="form-label fw-medium required">
+                                    <i class="fas fa-chalkboard-teacher me-2 text-primary"></i>Instructor
+                                </label>
+                                <select class="form-select" id="courseInstructor" name="instructor" required>
+                                    <option value="">Seleccionar instructor</option>
+                                    <!-- Opciones se cargarán dinámicamente -->
+                                </select>
+                                <div class="invalid-feedback">Debe seleccionar un instructor.</div>
+                            </div>
+
+                            <!-- Max Students -->
+                            <div class="col-md-6">
+                                <label for="maxStudents" class="form-label fw-medium">
+                                    <i class="fas fa-users me-2 text-info"></i>Máximo de Estudiantes
+                                </label>
+                                <input type="number" class="form-control" id="maxStudents" name="max_estudiantes" min="1" max="1000" placeholder="Sin límite">
+                                <div class="form-text">Dejar vacío para sin límite</div>
+                            </div>
+
+                            <!-- Certification -->
+                            <div class="col-md-6">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="courseWithCertificate" name="con_certificado">
+                                    <label class="form-check-label fw-medium" for="courseWithCertificate">
+                                        <i class="fas fa-certificate me-2 text-warning"></i>Incluye Certificación
+                                    </label>
+                                </div>
+                                <div class="form-text">Los estudiantes recibirán un certificado al completar el curso</div>
+                            </div>
+
+                            <!-- Course Tags -->
+                            <div class="col-12">
+                                <label for="courseTags" class="form-label fw-medium">
+                                    <i class="fas fa-hashtag me-2 text-secondary"></i>Etiquetas del Curso
+                                </label>
+                                <input type="text" class="form-control" id="courseTags" name="etiquetas" placeholder="Separar con comas: javascript, programación, web">
+                                <div class="form-text">Ayuda a los estudiantes a encontrar tu curso</div>
+                            </div>
+
+                            <!-- Additional Notes -->
+                            <div class="col-12">
+                                <label for="courseNotes" class="form-label fw-medium">
+                                    <i class="fas fa-sticky-note me-2 text-warning"></i>Notas Adicionales
+                                </label>
+                                <textarea class="form-control" id="courseNotes" name="notas" rows="3" placeholder="Información adicional sobre el curso"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer bg-light">
+                    <div class="d-flex justify-content-between w-100">
+                        <button type="button" class="btn btn-outline-secondary" id="prevStepBtn" style="display: none;">
+                            <i class="fas fa-arrow-left me-2"></i>Anterior
+                        </button>
+                        <div class="ms-auto d-flex gap-2">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                <i class="fas fa-times me-2"></i>Cancelar
+                            </button>
+                            <button type="button" class="btn btn-primary" id="nextStepBtn">
+                                Siguiente<i class="fas fa-arrow-right ms-2"></i>
+                            </button>
+                            <button type="submit" class="btn btn-success" id="submitCourseBtn" style="display: none;">
+                                <i class="fas fa-save me-2"></i>Guardar Curso
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.required::after {
+    content: " *";
+    color: #dc3545;
+}
+
+.step-label.active {
+    color: var(--primary-600) !important;
+    font-weight: 600;
+}
+
+.image-upload-container {
+    border: 2px dashed #e9ecef;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+    transition: border-color 0.3s ease;
+}
+
+.image-upload-container:hover {
+    border-color: var(--primary-500);
+}
+
+.objective-item, .module-item {
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const courseModal = document.getElementById('courseModal');
+    const courseForm = document.getElementById('courseForm');
+    let currentStep = 1;
+    const totalSteps = 3;
+
+    // Modal step navigation
+    const nextStepBtn = document.getElementById('nextStepBtn');
+    const prevStepBtn = document.getElementById('prevStepBtn');
+    const submitBtn = document.getElementById('submitCourseBtn');
+
+    nextStepBtn.addEventListener('click', function() {
+        if (validateCurrentStep()) {
+            if (currentStep < totalSteps) {
+                showStep(currentStep + 1);
+            }
+        }
+    });
+
+    prevStepBtn.addEventListener('click', function() {
+        if (currentStep > 1) {
+            showStep(currentStep - 1);
+        }
+    });
+
+    function showStep(step) {
+        // Hide all steps
+        document.querySelectorAll('.step-content').forEach(content => {
+            content.style.display = 'none';
+        });
+
+        // Show current step
+        document.querySelector(`[data-step="${step}"]`).style.display = 'block';
+        
+        // Update step labels
+        document.querySelectorAll('.step-label').forEach(label => {
+            label.classList.remove('active');
+            if (parseInt(label.dataset.step) <= step) {
+                label.classList.add('active');
+            }
+        });
+
+        // Update progress bar
+        const progress = (step / totalSteps) * 100;
+        document.getElementById('formProgress').style.width = `${progress}%`;
+
+        // Update buttons
+        prevStepBtn.style.display = step > 1 ? 'block' : 'none';
+        nextStepBtn.style.display = step < totalSteps ? 'block' : 'none';
+        submitBtn.style.display = step === totalSteps ? 'block' : 'none';
+
+        currentStep = step;
+    }
+
+    function validateCurrentStep() {
+        const currentStepElement = document.querySelector(`[data-step="${currentStep}"]`);
+        const requiredFields = currentStepElement.querySelectorAll('[required]');
+        let isValid = true;
+
+        requiredFields.forEach(field => {
+            if (!field.checkValidity()) {
+                field.classList.add('is-invalid');
+                isValid = false;
+            } else {
+                field.classList.remove('is-invalid');
+                field.classList.add('is-valid');
+            }
+        });
+
+        return isValid;
+    }
+
+    // Image preview
+    document.getElementById('courseImage').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const preview = document.getElementById('imagePreview');
+                preview.querySelector('img').src = e.target.result;
+                preview.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Form submission
+    courseForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        if (!validateCurrentStep()) {
+            return;
+        }
+
+        const submitButton = document.getElementById('submitCourseBtn');
+        const originalText = submitButton.innerHTML;
+        
+        submitButton.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Guardando...';
+        submitButton.disabled = true;
+
+        // Simular envío del formulario
+        setTimeout(() => {
+            alert('Curso guardado exitosamente');
+            bootstrap.Modal.getInstance(courseModal).hide();
+            
+            // Restaurar botón
+            submitButton.innerHTML = originalText;
+            submitButton.disabled = false;
+        }, 2000);
+    });
+
+    // Reset modal on close
+    courseModal.addEventListener('hidden.bs.modal', function() {
+        courseForm.reset();
+        courseForm.classList.remove('was-validated');
+        document.querySelectorAll('.is-valid, .is-invalid').forEach(el => {
+            el.classList.remove('is-valid', 'is-invalid');
+        });
+        document.getElementById('imagePreview').style.display = 'none';
+        showStep(1);
+        
+        // Reset title
+        document.getElementById('courseModalTitle').innerHTML = '<i class="fas fa-book-open me-2"></i>Crear Nuevo Curso';
+    });
+
+    // Load instructors
+    loadInstructors();
+});
+
+// Dynamic content functions
+function addObjective() {
+    const container = document.getElementById('learningObjectives');
+    const objectiveHTML = `
+        <div class="objective-item mb-2">
+            <div class="input-group">
+                <input type="text" class="form-control" name="objetivos[]" placeholder="¿Qué aprenderá el estudiante?">
+                <button type="button" class="btn btn-outline-danger" onclick="removeObjective(this)">
+                    <i class="fas fa-minus"></i>
+                </button>
+            </div>
+        </div>
+    `;
+    container.insertAdjacentHTML('beforeend', objectiveHTML);
+}
+
+function removeObjective(button) {
+    const objectiveItem = button.closest('.objective-item');
+    objectiveItem.remove();
+}
+
+function addModule() {
+    const container = document.getElementById('courseModules');
+    const moduleHTML = `
+        <div class="module-item card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <input type="text" class="form-control form-control-sm border-0" name="modulos[]" placeholder="Nombre del módulo" style="background: transparent;">
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeModule(this)">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+            <div class="card-body">
+                <textarea class="form-control form-control-sm" name="contenido_modulos[]" rows="2" placeholder="Descripción del contenido del módulo"></textarea>
+            </div>
+        </div>
+    `;
+    container.insertAdjacentHTML('beforeend', moduleHTML);
+}
+
+function removeModule(button) {
+    const moduleItem = button.closest('.module-item');
+    moduleItem.remove();
+}
+
+function removeImagePreview() {
+    document.getElementById('courseImage').value = '';
+    document.getElementById('imagePreview').style.display = 'none';
+}
+
+function loadInstructors() {
+    // Simular carga de instructors
+    const instructorSelect = document.getElementById('courseInstructor');
+    const instructors = [
+        { id: 1, name: 'Dr. Juan Pérez', email: 'juan.perez@kentur.com' },
+        { id: 2, name: 'Ing. María García', email: 'maria.garcia@kentur.com' },
+        { id: 3, name: 'Lic. Carlos López', email: 'carlos.lopez@kentur.com' }
+    ];
+    
+    instructors.forEach(instructor => {
+        const option = document.createElement('option');
+        option.value = instructor.id;
+        option.textContent = `${instructor.name} (${instructor.email})`;
+        instructorSelect.appendChild(option);
+    });
+}
+</script>

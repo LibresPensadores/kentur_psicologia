@@ -1,0 +1,226 @@
+{% extends "baseDocente.html" %}
+
+{% block page_title %}{{ curso.nombre }} - Kentur{% endblock %}
+
+{% block breadcrumb %}
+<a href="{% url 'mis_cursos' %}">Mis Cursos</a> / {{ curso.nombre }}
+{% endblock %}
+
+{% block docente_content %}
+<!-- Header del Curso -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">{{ curso.nombre }}</h2>
+        <p class="text-muted mb-0">
+            <code>{{ curso.codigo }}</code> • 
+            {{ curso.creditos }} créditos • 
+            {{ curso.horas_semanales }} horas/semana •
+            <span class="badge bg-secondary">{{ curso.get_nivel_display }}</span>
+            {% if curso.activo %}
+            <span class="badge bg-success">Activo</span>
+            {% else %}
+            <span class="badge bg-danger">Inactivo</span>
+            {% endif %}
+        </p>
+    </div>
+    <div>
+        <a href="{% url 'mis_cursos' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>
+            Volver
+        </a>
+        <button type="button" class="btn btn-primary" 
+                data-bs-toggle="modal" 
+                data-bs-target="#cursoModal"
+                onclick="prepararEditarCurso(this)"
+                data-url="{% url 'editar_curso' curso.id %}"
+                data-nombre="{{ curso.nombre }}"
+                data-codigo="{{ curso.codigo }}"
+                data-descripcion="{{ curso.descripcion }}"
+                data-creditos="{{ curso.creditos }}"
+                data-horas="{{ curso.horas_semanales }}"
+                data-nivel="{{ curso.nivel }}">
+            <i class="fas fa-edit me-2"></i>
+            Editar
+        </button>
+    </div>
+</div>
+
+<!-- Estadísticas del Curso -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="docente-card text-center">
+            <i class="fas fa-users text-primary mb-3" style="font-size: 2.5rem;"></i>
+            <h3 class="mb-1">{{ total_estudiantes }}</h3>
+            <p class="text-muted mb-0">Estudiantes Inscritos</p>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="docente-card text-center">
+            <i class="fas fa-calendar-alt text-success mb-3" style="font-size: 2.5rem;"></i>
+            <h3 class="mb-1">{{ curso.fecha_creacion|date:"d" }}</h3>
+            <p class="text-muted mb-0">{{ curso.fecha_creacion|date:"M Y" }}</p>
+            <small class="text-muted">Fecha de Creación</small>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="docente-card text-center">
+            <i class="fas fa-clock text-info mb-3" style="font-size: 2.5rem;"></i>
+            <h3 class="mb-1">{{ curso.horas_semanales }}</h3>
+            <p class="text-muted mb-0">Horas por Semana</p>
+        </div>
+    </div>
+</div>
+
+<!-- Información del Curso -->
+<div class="row g-4">
+    <div class="col-md-8">
+        <div class="docente-card">
+            <h4 class="mb-3">
+                <i class="fas fa-info-circle me-2"></i>
+                Descripción del Curso
+            </h4>
+            {% if curso.descripcion %}
+            <p class="lead">{{ curso.descripcion }}</p>
+            {% else %}
+            <p class="text-muted fst-italic">No hay descripción disponible para este curso.</p>
+            <button type="button" class="btn btn-outline-primary btn-sm" 
+                    data-bs-toggle="modal" 
+                    data-bs-target="#cursoModal"
+                    onclick="prepararEditarCurso(this)"
+                    data-url="{% url 'editar_curso' curso.id %}"
+                    data-nombre="{{ curso.nombre }}"
+                    data-codigo="{{ curso.codigo }}"
+                    data-descripcion="{{ curso.descripcion }}"
+                    data-creditos="{{ curso.creditos }}"
+                    data-horas="{{ curso.horas_semanales }}"
+                    data-nivel="{{ curso.nivel }}">
+                <i class="fas fa-plus me-1"></i>
+                Agregar Descripción
+            </button>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="docente-card">
+            <h5 class="mb-3">
+                <i class="fas fa-cog me-2"></i>
+                Acciones Rápidas
+            </h5>
+            
+            <div class="d-grid gap-2">
+                <a href="{% url 'toggle_curso' curso.id %}" 
+                   class="btn btn-outline-{% if curso.activo %}warning{% else %}success{% endif %}">
+                    <i class="fas fa-toggle-{% if curso.activo %}on{% else %}off{% endif %} me-2"></i>
+                    {% if curso.activo %}Desactivar{% else %}Activar{% endif %} Curso
+                </a>
+                
+                <hr class="my-2">
+                
+                <button class="btn btn-outline-danger w-100" 
+                        data-bs-toggle="modal" 
+                        data-bs-target="#eliminarCursoModal"
+                        onclick="prepararEliminarCurso(this)"
+                        data-url="{% url 'eliminar_curso' curso.id %}"
+                        data-nombre="{{ curso.nombre }}"
+                        data-codigo="{{ curso.codigo }}"
+                        data-creditos="{{ curso.creditos }}"
+                        data-nivel="{{ curso.get_nivel_display }}">
+                    <i class="fas fa-trash me-2"></i>
+                    Eliminar Curso
+                </button>
+            </div>
+        </div>
+        
+        <!-- Información Técnica -->
+        <div class="docente-card mt-4">
+            <h6 class="mb-3">
+                <i class="fas fa-info me-2"></i>
+                Información Técnica
+            </h6>
+            
+            <table class="table table-sm table-borderless">
+                <tbody>
+                    <tr>
+                        <td class="text-muted">ID:</td>
+                        <td><code>#{{ curso.id }}</code></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Código:</td>
+                        <td><strong>{{ curso.codigo }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Créditos:</td>
+                        <td>{{ curso.creditos }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Nivel:</td>
+                        <td>{{ curso.get_nivel_display }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Estado:</td>
+                        <td>
+                            {% if curso.activo %}
+                            <span class="badge bg-success">Activo</span>
+                            {% else %}
+                            <span class="badge bg-danger">Inactivo</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Editar (Reutilizar el mismo componente) -->
+{% include "docentes/components/modal_curso.html" %}
+
+<!-- Modal para Eliminar -->
+{% include "docentes/components/modal_eliminar_curso.html" %}
+
+<script>
+// Reutilizar la función de edición
+function prepararEditarCurso(btn) {
+    const url = btn.getAttribute('data-url');
+    const nombre = btn.getAttribute('data-nombre');
+    const codigo = btn.getAttribute('data-codigo');
+    const descripcion = btn.getAttribute('data-descripcion');
+    const creditos = btn.getAttribute('data-creditos');
+    const horas = btn.getAttribute('data-horas');
+    const nivel = btn.getAttribute('data-nivel');
+    
+    // Llenar formulario
+    document.getElementById('cursoForm').action = url;
+    document.getElementById('nombre').value = nombre;
+    document.getElementById('codigo').value = codigo;
+    document.getElementById('descripcion').value = descripcion || '';
+    document.getElementById('creditos').value = creditos;
+    document.getElementById('horas_semanales').value = horas;
+    document.getElementById('nivel').value = nivel;
+    
+    // Cambiar títulos
+    document.getElementById('cursoModalLabel').innerText = "Editar Curso";
+    document.getElementById('btnGuardar').innerText = "Actualizar Curso";
+}
+
+function prepararEliminarCurso(btn) {
+    const url = btn.getAttribute('data-url');
+    const nombre = btn.getAttribute('data-nombre');
+    const codigo = btn.getAttribute('data-codigo');
+    const creditos = btn.getAttribute('data-creditos');
+    const nivel = btn.getAttribute('data-nivel');
+    
+    // Actualizar formulario
+    document.getElementById('eliminarCursoForm').action = url;
+    
+    // Actualizar información del curso
+    document.getElementById('eliminar_curso_nombre').innerText = nombre;
+    document.getElementById('eliminar_curso_codigo').innerText = codigo;
+    document.getElementById('eliminar_curso_creditos').innerText = creditos;
+    document.getElementById('eliminar_curso_nivel').innerText = nivel;
+}
+</script>
+{% endblock %}

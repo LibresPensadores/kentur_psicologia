@@ -1,0 +1,48 @@
+/* main.css - estilos base para ArchitectUI */
+body {
+    background: #f4f6fc;
+    color: #232946;
+    font-family: 'Montserrat', 'Open Sans', sans-serif;
+}
+
+.app-sidebar {
+    background: #fff;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+}
+
+.app-header,
+.app-footer {
+    background: #fff;
+    color: #232946;
+}
+
+.vertical-nav-menu {
+    list-style: none;
+    padding-left: 0;
+}
+
+.vertical-nav-menu li {
+    margin-bottom: 0.5rem;
+}
+
+.vertical-nav-menu a {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    color: #232946;
+    text-decoration: none;
+    border-radius: 6px;
+    transition: background 0.2s;
+}
+
+.vertical-nav-menu a.active,
+.vertical-nav-menu a:hover {
+    background: #005B96;
+    color: #FFD447;
+}
+
+.logo-src {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #005B96;
+}

@@ -1,0 +1,248 @@
+{% extends "baseDocente.html" %}
+
+{% block page_title %}Mis Cursos - Kentur{% endblock %}
+
+{% block nav_cursos %}active{% endblock %}
+
+{% block breadcrumb %}Mis Cursos{% endblock %}
+
+{% block docente_content %}
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">
+            <i class="fas fa-book-open text-primary me-2"></i>
+            Mis Cursos
+        </h2>
+        <p class="text-muted mb-0">Gestiona todos tus cursos desde aquí</p>
+    </div>
+    <button class="btn btn-success" 
+            data-bs-toggle="modal" 
+            data-bs-target="#cursoModal"
+            onclick="prepararCrearCurso()">
+        <i class="fas fa-plus-circle me-2"></i>
+        Crear Nuevo Curso
+    </button>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="docente-card text-center">
+            <i class="fas fa-book text-primary mb-3" style="font-size: 2.5rem;"></i>
+            <h3 class="mb-1">{{ total_cursos }}</h3>
+            <p class="text-muted mb-0">Total de Cursos</p>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="docente-card text-center">
+            <i class="fas fa-play-circle text-success mb-3" style="font-size: 2.5rem;"></i>
+            <h3 class="mb-1">{{ cursos_activos }}</h3>
+            <p class="text-muted mb-0">Cursos Activos</p>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="docente-card text-center">
+            <i class="fas fa-users text-info mb-3" style="font-size: 2.5rem;"></i>
+            <h3 class="mb-1">{{ total_estudiantes }}</h3>
+            <p class="text-muted mb-0">Total Estudiantes</p>
+        </div>
+    </div>
+</div>
+
+<!-- Cursos Grid -->
+<div class="row g-4">
+    {% for curso in cursos %}
+    <div class="col-lg-6 col-xl-4">
+        <div class="docente-card h-100">
+            <!-- Header del Curso -->
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <span class="badge bg-secondary">#{{ curso.id }}</span>
+                    {% if curso.activo %}
+                    <span class="badge bg-success">Activo</span>
+                    {% else %}
+                    <span class="badge bg-danger">Inactivo</span>
+                    {% endif %}
+                </div>
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" 
+                            type="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li>
+                            <a class="dropdown-item" href="{% url 'detalle_curso_docente' curso.id %}">
+                                <i class="fas fa-eye me-2"></i>Ver Detalles
+                            </a>
+                        </li>
+                        <li>
+                            <button class="dropdown-item" 
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#cursoModal"
+                                    onclick="prepararEditarCurso(this)"
+                                    data-url="{% url 'editar_curso' curso.id %}"
+                                    data-nombre="{{ curso.nombre }}"
+                                    data-codigo="{{ curso.codigo }}"
+                                    data-descripcion="{{ curso.descripcion }}"
+                                    data-creditos="{{ curso.creditos }}"
+                                    data-horas="{{ curso.horas_semanales }}"
+                                    data-nivel="{{ curso.nivel }}">
+                                <i class="fas fa-edit me-2"></i>Editar
+                            </button>
+                        </li>
+                        <li>
+                            <a class="dropdown-item {% if curso.activo %}text-warning{% else %}text-success{% endif %}" 
+                               href="{% url 'toggle_curso' curso.id %}">
+                                <i class="fas fa-toggle-{% if curso.activo %}on{% else %}off{% endif %} me-2"></i>
+                                {% if curso.activo %}Desactivar{% else %}Activar{% endif %}
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <button class="dropdown-item text-danger" 
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#eliminarCursoModal"
+                                    onclick="prepararEliminarCurso(this)"
+                                    data-url="{% url 'eliminar_curso' curso.id %}"
+                                    data-nombre="{{ curso.nombre }}"
+                                    data-codigo="{{ curso.codigo }}"
+                                    data-creditos="{{ curso.creditos }}"
+                                    data-nivel="{{ curso.get_nivel_display }}">
+                                <i class="fas fa-trash me-2"></i>Eliminar
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Info del Curso -->
+            <div class="mb-3">
+                <h5 class="mb-2">{{ curso.nombre }}</h5>
+                <p class="text-muted mb-2">
+                    <strong>Código:</strong> {{ curso.codigo }}
+                </p>
+                {% if curso.descripcion %}
+                <p class="text-muted small">{{ curso.descripcion|truncatechars:100 }}</p>
+                {% else %}
+                <p class="text-muted small fst-italic">Sin descripción</p>
+                {% endif %}
+            </div>
+            
+            <!-- Detalles del Curso -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="text-center">
+                    <div class="fw-bold">{{ curso.creditos }}</div>
+                    <small class="text-muted">Créditos</small>
+                </div>
+                <div class="text-center">
+                    <div class="fw-bold">{{ curso.horas_semanales }}</div>
+                    <small class="text-muted">Hrs/Sem</small>
+                </div>
+                <div class="text-center">
+                    <div class="fw-bold">{{ curso.get_nivel_display }}</div>
+                    <small class="text-muted">Nivel</small>
+                </div>
+            </div>
+            
+            <!-- Actions -->
+            <div class="d-grid gap-2">
+                <a href="{% url 'detalle_curso_docente' curso.id %}" 
+                   class="btn btn-primary btn-sm">
+                    <i class="fas fa-eye me-1"></i>
+                    Ver Curso
+                </a>
+            </div>
+            
+            <!-- Footer Info -->
+            <div class="mt-3 pt-3 border-top">
+                <small class="text-muted">
+                    <i class="fas fa-calendar-alt me-1"></i>
+                    Creado {{ curso.fecha_creacion|timesince }} atrás
+                </small>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <!-- Estado Vacío -->
+    <div class="col-12">
+        <div class="docente-card text-center py-5">
+            <i class="fas fa-book-open text-muted mb-4" style="font-size: 4rem;"></i>
+            <h4 class="text-muted mb-3">No tienes cursos aún</h4>
+            <p class="text-muted mb-4">Crea tu primer curso y comienza a enseñar</p>
+            <button class="btn btn-success btn-lg" 
+                    data-bs-toggle="modal" 
+                    data-bs-target="#cursoModal"
+                    onclick="prepararCrearCurso()">
+                <i class="fas fa-plus-circle me-2"></i>
+                Crear Mi Primer Curso
+            </button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Modal Crear/Editar Curso -->
+{% include "docentes/components/modal_curso.html" %}
+
+<!-- Modal Eliminar Curso -->
+{% include "docentes/components/modal_eliminar_curso.html" %}
+
+<script>
+function prepararCrearCurso() {
+    // Resetear formulario
+    document.getElementById('cursoForm').reset();
+    document.getElementById('cursoForm').action = "{% url 'crear_curso' %}";
+    
+    // Cambiar títulos
+    document.getElementById('cursoModalLabel').innerText = "Crear Nuevo Curso";
+    document.getElementById('btnGuardar').innerHTML = '<i class="fas fa-save me-1"></i> Guardar Curso';
+    
+    // Valores por defecto
+    document.getElementById('creditos').value = 3;
+    document.getElementById('horas_semanales').value = 4;
+}
+
+function prepararEditarCurso(btn) {
+    const url = btn.getAttribute('data-url');
+    const nombre = btn.getAttribute('data-nombre');
+    const codigo = btn.getAttribute('data-codigo');
+    const descripcion = btn.getAttribute('data-descripcion');
+    const creditos = btn.getAttribute('data-creditos');
+    const horas = btn.getAttribute('data-horas');
+    const nivel = btn.getAttribute('data-nivel');
+    
+    // Llenar formulario
+    document.getElementById('cursoForm').action = url;
+    document.getElementById('nombre').value = nombre;
+    document.getElementById('codigo').value = codigo;
+    document.getElementById('descripcion').value = descripcion || '';
+    document.getElementById('creditos').value = creditos;
+    document.getElementById('horas_semanales').value = horas;
+    document.getElementById('nivel').value = nivel;
+    
+    // Cambiar títulos
+    document.getElementById('cursoModalLabel').innerText = "Editar Curso";
+    document.getElementById('btnGuardar').innerHTML = '<i class="fas fa-save me-1"></i> Actualizar Curso';
+}
+
+function prepararEliminarCurso(btn) {
+    const url = btn.getAttribute('data-url');
+    const nombre = btn.getAttribute('data-nombre');
+    const codigo = btn.getAttribute('data-codigo');
+    const creditos = btn.getAttribute('data-creditos');
+    const nivel = btn.getAttribute('data-nivel');
+    
+    // Actualizar formulario
+    document.getElementById('eliminarCursoForm').action = url;
+    
+    // Actualizar información del curso
+    document.getElementById('eliminar_curso_nombre').innerText = nombre;
+    document.getElementById('eliminar_curso_codigo').innerText = codigo;
+    document.getElementById('eliminar_curso_creditos').innerText = creditos;
+    document.getElementById('eliminar_curso_nivel').innerText = nivel;
+}
+</script>
+{% endblock %}

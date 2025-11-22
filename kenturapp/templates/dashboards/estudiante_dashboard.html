@@ -1,0 +1,418 @@
+{% extends "baseStudent.html" %}
+
+{% block page_title %}Mi Dashboard - Kentur{% endblock %}
+
+{% block nav_dashboard_active %}active{% endblock %}
+
+{% block student_hero %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        {% if user.is_authenticated %}
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div>
+                <h1 class="mb-2">Hola, {{ user.nombres }} 👋</h1>
+                <p class="lead mb-0 opacity-90">{{ user.email }}</p>
+            </div>
+            <div class="text-end">
+                <small class="d-block opacity-75">Ultimo acceso</small>
+                <strong>Hoy, {{ user.last_login|date:"H:i" }}</strong>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block student_content %}
+
+<!-- Alertas y Mensajes del Sistema -->
+{% if mensajes_sistema or actividades_vencen_pronto %}
+<div class="row mb-4 fade-in-up">
+    <div class="col-12">
+        {% if mensajes_sistema %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            <strong>{{ mensajes_sistema }}</strong>
+        </div>
+        {% endif %}
+        
+        {% if actividades_vencen_pronto %}
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <strong>¡Atencion!</strong> Tienes {{ actividades_vencen_pronto }} actividades que vencen en las proximas 48 horas.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Tarjetas de Estadisticas Principales -->
+<div class="row mb-4">
+    <!-- Cursos Inscritos -->
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stat-card fade-in-up" style="animation-delay: 0.1s;">
+            <div class="stat-icon" style="background: linear-gradient(135deg, var(--primary-500), var(--primary-600));">
+                <i class="bi bi-book"></i>
+            </div>
+            <div class="stat-value">{{ stats.total_cursos_inscritos }}</div>
+            <div class="stat-label">Cursos Inscritos</div>
+            <hr style="margin: 1rem 0; opacity: 0.2;">
+            <a href="{% url 'lista_cursos' %}" class="btn btn-sm btn-outline-primary w-100">
+                <i class="bi bi-arrow-right-circle"></i> Ver todos
+            </a>
+        </div>
+    </div>
+
+    <!-- Actividades Pendientes -->
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stat-card fade-in-up" style="animation-delay: 0.2s;">
+            <div class="stat-icon" style="background: linear-gradient(135deg, var(--success), #059669);">
+                <i class="bi bi-check2-circle"></i>
+            </div>
+            <div class="stat-value">{{ stats.actividades_pendientes }}</div>
+            <div class="stat-label">Actividades Pendientes</div>
+            <hr style="margin: 1rem 0; opacity: 0.2;">
+            <a href="#actividades-section" class="btn btn-sm btn-outline-success w-100">
+                <i class="bi bi-list-check"></i> Ver lista
+            </a>
+        </div>
+    </div>
+
+    <!-- Creditos Activos -->
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stat-card fade-in-up" style="animation-delay: 0.3s;">
+            <div class="stat-icon" style="background: linear-gradient(135deg, var(--warning), #D97706);">
+                <i class="bi bi-credit-card"></i>
+            </div>
+            <div class="stat-value">{{ stats.creditos_activos }}</div>
+            <div class="stat-label">Creditos Activos</div>
+            <hr style="margin: 1rem 0; opacity: 0.2;">
+            <a href="{% url 'simulador_credito' %}" class="btn btn-sm btn-outline-warning w-100">
+                <i class="bi bi-calculator"></i> Simular
+            </a>
+        </div>
+    </div>
+
+    <!-- Progreso General -->
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stat-card fade-in-up" style="animation-delay: 0.4s;">
+            <div class="stat-icon" style="background: linear-gradient(135deg, var(--accent-500), var(--accent-600));">
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
+            <div class="stat-value">{{ stats.progreso_general }}%</div>
+            <div class="stat-label">Progreso General</div>
+            <div class="progress mt-3" style="height: 8px;">
+                <div class="progress-bar" role="progressbar" 
+                     style="width: {{ stats.progreso_general }}%;" 
+                     aria-valuenow="{{ stats.progreso_general }}" 
+                     aria-valuemin="0" 
+                     aria-valuemax="100">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Seccion Principal: Cursos y Actividades -->
+<div class="row">
+    <!-- Columna Izquierda: Mis Cursos -->
+    <div class="col-lg-8 mb-4">
+        <!-- Mis Cursos Activos -->
+        <div class="student-card fade-in-up">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-mortarboard-fill" style="color: var(--primary-500);"></i>
+                    Mis Cursos Activos
+                </h5>
+                <a href="{% url 'lista_cursos' %}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-plus-circle"></i> Explorar mas
+                </a>
+            </div>
+
+            {% if cursos_inscritos %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Curso</th>
+                                <th>Docente</th>
+                                <th>Progreso</th>
+                                <th class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for curso in cursos_inscritos %}
+                            <tr>
+                                <td>
+                                    <div>
+                                        <strong class="d-block">{{ curso.nombre }}</strong>
+                                        <small class="text-muted">
+                                            <i class="bi bi-tag"></i> {{ curso.codigo }}
+                                        </small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="user-avatar" style="width: 32px; height: 32px; font-size: 0.8rem;">
+                                            {% if curso.docente %}
+                                                {{ curso.docente.nombres|slice:":1"|upper }}
+                                            {% else %}
+                                                ?
+                                            {% endif %}
+                                        </div>
+                                        <span>{{ curso.docente.get_full_name|default:"Sin asignar" }}</span>
+                                    </div>
+                                </td>
+                                <td style="min-width: 150px;">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="progress flex-grow-1" style="height: 8px;">
+                                            <div class="progress-bar" 
+                                                 style="width: {{ curso.progreso|default:0 }}%">
+                                            </div>
+                                        </div>
+                                        <small class="text-muted fw-bold">{{ curso.progreso|default:0 }}%</small>
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <a href="#" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-box-arrow-in-right"></i> Entrar
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox" style="font-size: 4rem; color: var(--text-muted); opacity: 0.5;"></i>
+                    <h5 class="mt-3 text-muted">No estas inscrito en ningun curso</h5>
+                    <p class="text-muted">Explora el catalogo y comienza tu aprendizaje</p>
+                    <a href="{% url 'lista_cursos' %}" class="btn btn-primary mt-2">
+                        <i class="bi bi-search"></i> Explorar cursos
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Actividades Pendientes -->
+        <div class="student-card fade-in-up" id="actividades-section">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-list-check" style="color: var(--success);"></i>
+                    Actividades Pendientes
+                </h5>
+                <span class="badge bg-success">{{ stats.actividades_pendientes }} pendientes</span>
+            </div>
+
+            {% if actividades_pendientes %}
+                <div class="list-group">
+                    {% for actividad in actividades_pendientes %}
+                    <div class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between align-items-start">
+                            <div class="flex-grow-1">
+                                <h6 class="mb-2">{{ actividad.titulo }}</h6>
+                                <p class="mb-2 text-muted">
+                                    <i class="bi bi-book"></i> {{ actividad.curso.nombre }}
+                                </p>
+                                <div class="d-flex gap-3 flex-wrap">
+                                    <small class="text-muted">
+                                        <i class="bi bi-calendar-event"></i> 
+                                        Vence: {{ actividad.fecha_entrega|date:"d/m/Y H:i" }}
+                                    </small>
+                                    {% if actividad.dias_restantes <= 2 %}
+                                    <span class="badge bg-danger">
+                                        <i class="bi bi-exclamation-triangle"></i> Vence pronto
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div>
+                                <a href="#" class="btn btn-sm btn-success">
+                                    <i class="bi bi-upload"></i> Entregar
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-check-circle" style="font-size: 3.5rem; color: var(--success); opacity: 0.7;"></i>
+                    <h6 class="mt-3 text-muted">¡Genial! No tienes actividades pendientes</h6>
+                    <p class="text-muted small">Mantente al dia con tus entregas</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Columna Derecha: Sidebar -->
+    <div class="col-lg-4">
+        <!-- Mis Creditos Educativos -->
+        <div class="student-card fade-in-up">
+            <h5 class="mb-3">
+                <i class="bi bi-wallet2" style="color: var(--warning);"></i>
+                Mis Creditos
+            </h5>
+
+            {% if creditos_educativos %}
+                {% for credito in creditos_educativos %}
+                <div class="border rounded p-3 mb-3" style="background: var(--bg-body);">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <strong style="font-size: 1.3rem; color: var(--primary-600);">
+                            ${{ credito.monto_solicitado|floatformat:0 }}
+                        </strong>
+                        <span class="badge 
+                            {% if credito.estado == 'aprobado' %}bg-success
+                            {% elif credito.estado == 'en_estudio' %}bg-warning
+                            {% elif credito.estado == 'rechazado' %}bg-danger
+                            {% else %}bg-secondary{% endif %}">
+                            {{ credito.get_estado_display }}
+                        </span>
+                    </div>
+                    <small class="text-muted d-block mb-2">
+                        <i class="bi bi-calendar3"></i> Solicitado: {{ credito.fecha_solicitud|date:"d/m/Y" }}
+                    </small>
+                    
+                    {% if credito.estado == 'aprobado' %}
+                    <div class="mt-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <small class="text-muted">Progreso de pago</small>
+                            <small class="fw-bold">{{ credito.porcentaje_pagado }}%</small>
+                        </div>
+                        <div class="progress" style="height: 6px;">
+                            <div class="progress-bar bg-success" 
+                                 style="width: {{ credito.porcentaje_pagado }}%">
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between mt-2">
+                            <small class="text-muted">Pagado: ${{ credito.monto_pagado|floatformat:0 }}</small>
+                            <small class="text-muted">Resta: ${{ credito.saldo_pendiente|floatformat:0 }}</small>
+                        </div>
+                    </div>
+                    <a href="#" class="btn btn-sm btn-outline-success w-100 mt-3">
+                        <i class="bi bi-cash-coin"></i> Realizar pago
+                    </a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-credit-card" style="font-size: 3rem; color: var(--text-muted); opacity: 0.5;"></i>
+                    <p class="text-muted mt-2 mb-3">No tienes creditos registrados</p>
+                </div>
+            {% endif %}
+
+            <a href="{% url 'simulador_credito' %}" class="btn btn-warning w-100">
+                <i class="bi bi-calculator"></i> Simular nuevo credito
+            </a>
+        </div>
+
+        <!-- Recursos y Herramientas -->
+        <div class="student-card fade-in-up">
+            <h5 class="mb-3">
+                <i class="bi bi-tools" style="color: var(--accent-500);"></i>
+                Recursos
+            </h5>
+            <div class="list-group list-group-flush">
+                <a href="{% url 'lista_herramientas' %}" class="list-group-item list-group-item-action border-0 px-0">
+                    <i class="bi bi-journals me-2" style="color: var(--primary-500);"></i>
+                    Biblioteca Digital
+                </a>
+                <a href="{% url 'lista_investigaciones' %}" class="list-group-item list-group-item-action border-0 px-0">
+                    <i class="bi bi-lightbulb me-2" style="color: var(--accent-500);"></i>
+                    Investigacion y Proyectos
+                </a>
+                <a href="{% url 'lista_alianzas' %}" class="list-group-item list-group-item-action border-0 px-0">
+                    <i class="bi bi-building me-2" style="color: var(--success);"></i>
+                    Alianzas y Convenios
+                </a>
+                <a href="{% url 'lista_reportes' %}" class="list-group-item list-group-item-action border-0 px-0">
+                    <i class="bi bi-graph-up me-2" style="color: var(--warning);"></i>
+                    Mis Reportes
+                </a>
+            </div>
+        </div>
+
+        <!-- Notificaciones Recientes -->
+        <div class="student-card fade-in-up">
+            <h5 class="mb-3">
+                <i class="bi bi-bell" style="color: var(--danger);"></i>
+                Notificaciones
+            </h5>
+            
+            {% if notificaciones %}
+                <div class="list-group list-group-flush">
+                    {% for notif in notificaciones %}
+                    <div class="list-group-item px-0 py-2 border-0">
+                        <div class="d-flex gap-2">
+                            <i class="bi bi-dot" style="font-size: 1.5rem; color: var(--primary-500);"></i>
+                            <div class="flex-grow-1">
+                                <p class="mb-1" style="font-size: 0.9rem;">{{ notif.mensaje }}</p>
+                                <small class="text-muted">
+                                    <i class="bi bi-clock"></i> {{ notif.fecha|timesince }} atras
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-3">
+                    <i class="bi bi-check-circle" style="font-size: 2.5rem; color: var(--success); opacity: 0.5;"></i>
+                    <p class="text-muted mt-2 mb-0 small">No hay notificaciones nuevas</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Animaciones al cargar el dashboard
+document.addEventListener('DOMContentLoaded', function() {
+    // Animar barras de progreso
+    const progressBars = document.querySelectorAll('.progress-bar');
+    progressBars.forEach(bar => {
+        const width = bar.style.width;
+        bar.style.width = '0%';
+        setTimeout(() => {
+            bar.style.transition = 'width 1.5s cubic-bezier(0.4, 0, 0.2, 1)';
+            bar.style.width = width;
+        }, 200);
+    });
+
+    // Animar contadores de stats
+    const statValues = document.querySelectorAll('.stat-value');
+    statValues.forEach(stat => {
+        const finalValue = parseInt(stat.textContent);
+        if (!isNaN(finalValue) && finalValue > 0) {
+            animateCounter(stat, 0, finalValue, 1500);
+        }
+    });
+});
+
+function animateCounter(element, start, end, duration) {
+    let startTimestamp = null;
+    const step = (timestamp) => {
+        if (!startTimestamp) startTimestamp = timestamp;
+        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+        const value = Math.floor(progress * (end - start) + start);
+        element.textContent = value;
+        if (progress < 1) {
+            window.requestAnimationFrame(step);
+        } else {
+            element.textContent = end;
+        }
+    };
+    window.requestAnimationFrame(step);
+}
+
+// Efecto de entrada escalonada
+document.querySelectorAll('.fade-in-up').forEach((el, index) => {
+    el.style.animationDelay = `${index * 0.1}s`;
+});
+</script>
+{% endblock %}

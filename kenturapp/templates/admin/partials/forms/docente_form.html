@@ -1,0 +1,129 @@
+<!-- Formulario específico para Docentes -->
+<form method="post" action="{% url 'admin_register_user' %}" class="user-form needs-validation" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="rol" value="docente">
+
+    <!-- Información Personal -->
+    <div class="form-section">
+        <h6 class="section-title">
+            <i class="fas fa-user me-2"></i>Información Personal
+        </h6>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Nombres *</label>
+                <input type="text" 
+                       class="form-control" 
+                       name="nombres" 
+                       required 
+                       pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+"
+                       placeholder="Ingresa los nombres">
+                <div class="invalid-feedback">Solo letras permitidas</div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Apellidos *</label>
+                <input type="text" 
+                       class="form-control" 
+                       name="apellidos" 
+                       required 
+                       pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+"
+                       placeholder="Ingresa los apellidos">
+                <div class="invalid-feedback">Solo letras permitidas</div>
+            </div>
+            <div class="col-12">
+                <label class="form-label">Correo Electrónico *</label>
+                <input type="email" 
+                       class="form-control" 
+                       name="email" 
+                       required
+                       placeholder="profesor@kentur.edu.co">
+                <div class="invalid-feedback">Ingresa un correo válido</div>
+                <div class="form-text">
+                    <i class="fas fa-info-circle me-1"></i>Preferiblemente usar correo institucional
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Información Profesional -->
+    <div class="form-section">
+        <h6 class="section-title">
+            <i class="fas fa-graduation-cap me-2"></i>Información Profesional
+        </h6>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Especialidad</label>
+                <select class="form-select" name="especialidad">
+                    <option value="">Selecciona una especialidad</option>
+                    <option value="matematicas">Matemáticas</option>
+                    <option value="ciencias">Ciencias</option>
+                    <option value="tecnologia">Tecnología</option>
+                    <option value="idiomas">Idiomas</option>
+                    <option value="arte">Arte y Creatividad</option>
+                    <option value="negocios">Negocios</option>
+                    <option value="otros">Otros</option>
+                </select>
+                <div class="form-text">Campo opcional</div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Años de Experiencia</label>
+                <select class="form-select" name="experiencia">
+                    <option value="">Selecciona experiencia</option>
+                    <option value="0-2">0-2 años</option>
+                    <option value="3-5">3-5 años</option>
+                    <option value="6-10">6-10 años</option>
+                    <option value="10+">Más de 10 años</option>
+                </select>
+                <div class="form-text">Campo opcional</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seguridad -->
+    <div class="form-section">
+        <h6 class="section-title">
+            <i class="fas fa-lock me-2"></i>Configuración de Acceso
+        </h6>
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label class="form-label">Contraseña *</label>
+                <div class="input-group">
+                    <input type="password" 
+                           class="form-control" 
+                           name="password" 
+                           minlength="6" 
+                           required
+                           placeholder="Mínimo 6 caracteres">
+                    <button class="btn btn-outline-secondary toggle-password" type="button">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                <div class="form-text">
+                    <i class="fas fa-shield-alt me-1"></i>Recomienda usar mayúsculas, números y símbolos
+                </div>
+                <div class="invalid-feedback">Mínimo 6 caracteres</div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Estado de la Cuenta</label>
+                <div class="form-check form-switch mt-2">
+                    <input class="form-check-input" type="checkbox" name="is_active" checked>
+                    <label class="form-check-label">
+                        <span class="switch-text">Activo</span>
+                    </label>
+                </div>
+                <div class="form-text">
+                    <i class="fas fa-info-circle me-1"></i>Permite acceso inmediato
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer del Modal -->
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+            <i class="fas fa-times me-2"></i>Cancelar
+        </button>
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-chalkboard-teacher me-2"></i>Crear Docente
+        </button>
+    </div>
+</form>

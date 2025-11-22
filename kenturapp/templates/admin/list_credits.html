@@ -1,0 +1,416 @@
+{% extends "baseAdmin.html" %}
+
+{% block page_title %}Gestión de Créditos - Admin Kentur{% endblock %}
+
+{% block nav_creditos %}active{% endblock %}
+
+{% block breadcrumb %}Créditos Educativos{% endblock %}
+
+{% block admin_content %}
+<!-- Page Header -->
+<div class="page-header fade-in">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="page-title">
+                <i class="fas fa-credit-card text-primary me-3"></i>
+                Gestión de Créditos Educativos
+            </h1>
+            <p class="page-subtitle text-muted">Administra todas las solicitudes de créditos educativos</p>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Total Créditos</h6>
+                        <h3 class="mb-0">{{ stats.total_creditos|default:0 }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-file-alt fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Solicitados</h6>
+                        <h3 class="mb-0">{{ stats.solicitados|default:0 }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-clock fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Aprobados</h6>
+                        <h3 class="mb-0">{{ stats.aprobados|default:0 }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-check-circle fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Rechazados</h6>
+                        <h3 class="mb-0">{{ stats.rechazados|default:0 }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-times-circle fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters and Search -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-filter me-2"></i>
+            Filtros y Búsqueda
+        </h5>
+    </div>
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Buscar créditos</label>
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="fas fa-search"></i>
+                    </span>
+                    <input type="text" class="form-control" name="search" 
+                           value="{{ search }}" placeholder="Nombre, email del estudiante...">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Estado</label>
+                <select class="form-select" name="estado">
+                    <option value="">Todos los estados</option>
+                    <option value="solicitado" {% if estado_filter == 'solicitado' %}selected{% endif %}>Solicitado</option>
+                    <option value="en_estudio" {% if estado_filter == 'en_estudio' %}selected{% endif %}>En Estudio</option>
+                    <option value="aprobado" {% if estado_filter == 'aprobado' %}selected{% endif %}>Aprobado</option>
+                    <option value="rechazado" {% if estado_filter == 'rechazado' %}selected{% endif %}>Rechazado</option>
+                    <option value="legalizado" {% if estado_filter == 'legalizado' %}selected{% endif %}>Legalizado</option>
+                    <option value="desembolsado" {% if estado_filter == 'desembolsado' %}selected{% endif %}>Desembolsado</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="fas fa-search me-1"></i>
+                    Buscar
+                </button>
+                <!-- 🔧 CORREGIR URL -->
+                <a href="/admin-panel/credits/" class="btn btn-outline-secondary">
+                    <i class="fas fa-times"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Credits Table -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-list me-2"></i>
+            Lista de Créditos Educativos ({{ creditos|length }} créditos)
+        </h5>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary btn-sm" onclick="location.reload()">
+                <i class="fas fa-sync-alt"></i>
+            </button>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th width="80">ID</th>
+                        <th>Estudiante</th>
+                        <th>Monto Solicitado</th>
+                        <th>Capacidad de Pago</th>
+                        <th>Tasa de Interés</th>
+                        <th>Estado</th>
+                        <th>Fecha Solicitud</th>
+                        <th width="120">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for credito in creditos %}
+                    <tr>
+                        <td>
+                            <span class="badge bg-secondary">#{{ credito.id }}</span>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="avatar avatar-sm me-2" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px;">
+                                    {{ credito.usuario.nombres|slice:":1"|upper }}{{ credito.usuario.apellidos|slice:":1"|upper }}
+                                </div>
+                                <div>
+                                    <div class="fw-medium">{{ credito.usuario.nombres }} {{ credito.usuario.apellidos }}</div>
+                                    <small class="text-muted">{{ credito.usuario.email }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="fw-bold text-success">
+                                ${{ credito.monto_solicitado|floatformat:0 }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="text-info">
+                                ${{ credito.capacidad_pago|floatformat:0 }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-info-subtle text-info">
+                                {{ credito.tasa_interes }}%
+                            </span>
+                        </td>
+                        <td>
+                            {% if credito.estado == 'solicitado' %}
+                                <span class="badge bg-warning">
+                                    <i class="fas fa-clock me-1"></i>
+                                    Solicitado
+                                </span>
+                            {% elif credito.estado == 'en_estudio' %}
+                                <span class="badge bg-info">
+                                    <i class="fas fa-search me-1"></i>
+                                    En Estudio
+                                </span>
+                            {% elif credito.estado == 'aprobado' %}
+                                <span class="badge bg-success">
+                                    <i class="fas fa-check-circle me-1"></i>
+                                    Aprobado
+                                </span>
+                            {% elif credito.estado == 'rechazado' %}
+                                <span class="badge bg-danger">
+                                    <i class="fas fa-times-circle me-1"></i>
+                                    Rechazado
+                                </span>
+                            {% elif credito.estado == 'legalizado' %}
+                                <span class="badge bg-primary">
+                                    <i class="fas fa-gavel me-1"></i>
+                                    Legalizado
+                                </span>
+                            {% elif credito.estado == 'desembolsado' %}
+                                <span class="badge bg-success">
+                                    <i class="fas fa-money-bill-wave me-1"></i>
+                                    Desembolsado
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ credito.estado|capfirst }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex flex-column">
+                                <span class="small">{{ credito.fecha_solicitud|date:"d/m/Y" }}</span>
+                                <small class="text-muted">{{ credito.fecha_solicitud|time:"H:i" }}</small>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li>
+                                        <a class="dropdown-item" href="#" onclick="viewCredit({{ credito.id }})">
+                                            <i class="fas fa-eye me-2"></i>
+                                            Ver Detalles
+                                        </a>
+                                    </li>
+                                    {% if credito.estado == 'solicitado' %}
+                                    <li>
+                                        <a class="dropdown-item text-info" href="#" onclick="updateStatus({{ credito.id }}, 'en_estudio')">
+                                            <i class="fas fa-search me-2"></i>
+                                            Poner en Estudio
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item text-success" href="#" onclick="updateStatus({{ credito.id }}, 'aprobado')">
+                                            <i class="fas fa-check me-2"></i>
+                                            Aprobar Directo
+                                        </a>
+                                    </li>
+                                    {% elif credito.estado == 'en_estudio' %}
+                                    <li>
+                                        <a class="dropdown-item text-success" href="#" onclick="updateStatus({{ credito.id }}, 'aprobado')">
+                                            <i class="fas fa-check me-2"></i>
+                                            Aprobar
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item text-danger" href="#" onclick="updateStatus({{ credito.id }}, 'rechazado')">
+                                            <i class="fas fa-times me-2"></i>
+                                            Rechazar
+                                        </a>
+                                    </li>
+                                    {% elif credito.estado == 'aprobado' %}
+                                    <li>
+                                        <a class="dropdown-item text-primary" href="#" onclick="updateStatus({{ credito.id }}, 'legalizado')">
+                                            <i class="fas fa-gavel me-2"></i>
+                                            Legalizar
+                                        </a>
+                                    </li>
+                                    {% elif credito.estado == 'legalizado' %}
+                                    <li>
+                                        <a class="dropdown-item text-success" href="#" onclick="updateStatus({{ credito.id }}, 'desembolsado')">
+                                            <i class="fas fa-money-bill-wave me-2"></i>
+                                            Desembolsar
+                                        </a>
+                                    </li>
+                                    {% endif %}
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item" href="#" onclick="downloadReport({{ credito.id }})">
+                                            <i class="fas fa-download me-2"></i>
+                                            Descargar Reporte
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5">
+                            <div class="empty-state">
+                                <i class="fas fa-credit-card text-muted mb-3" style="font-size: 3rem;"></i>
+                                <h5 class="text-muted">No hay créditos educativos</h5>
+                                <p class="text-muted">Las solicitudes de créditos educativos aparecerán aquí</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para ver detalles del crédito -->
+<div class="modal fade" id="creditModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-credit-card me-2"></i>
+                    Detalles del Crédito #<span id="creditId"></span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="creditDetails">
+                <!-- Contenido cargado dinámicamente -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function viewCredit(creditId) {
+    // Mostrar detalles del crédito en modal
+    document.getElementById('creditId').textContent = creditId;
+    document.getElementById('creditDetails').innerHTML = `
+        <div class="text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Cargando...</span>
+            </div>
+            <p class="mt-2">Cargando detalles del crédito...</p>
+        </div>
+    `;
+    
+    var modal = new bootstrap.Modal(document.getElementById('creditModal'));
+    modal.show();
+    
+    // Aquí puedes hacer una petición AJAX para cargar los detalles
+    setTimeout(() => {
+        document.getElementById('creditDetails').innerHTML = `
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                Vista de detalles en desarrollo. Crédito ID: ${creditId}
+            </div>
+        `;
+    }, 1000);
+}
+
+function updateStatus(creditId, newStatus) {
+    const statusNames = {
+        'solicitado': 'Solicitado',
+        'en_estudio': 'En Estudio',
+        'aprobado': 'Aprobado',
+        'rechazado': 'Rechazado',
+        'legalizado': 'Legalizado',
+        'desembolsado': 'Desembolsado'
+    };
+    
+    if (confirm(`¿Cambiar el estado del crédito #${creditId} a "${statusNames[newStatus]}"?`)) {
+        // Aquí implementarías la llamada AJAX
+        alert(`Estado cambiado a: ${statusNames[newStatus]} (Funcionalidad en desarrollo)`);
+        
+        // Ejemplo de implementación futura:
+        /*
+        fetch(`/admin-panel/credits/${creditId}/update-status/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: `status=${newStatus}`
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        });
+        */
+    }
+}
+
+function downloadReport(creditId) {
+    alert(`Descargar reporte del crédito #${creditId} (Funcionalidad en desarrollo)`);
+}
+
+// Auto-refresh cada 5 minutos
+setInterval(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has('no_refresh')) {
+        location.reload();
+    }
+}, 300000); // 5 minutos
+</script>
+{% endblock %}

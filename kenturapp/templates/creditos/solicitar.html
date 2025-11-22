@@ -1,0 +1,167 @@
+{% extends "baseStudent.html" %}
+
+{% block page_title %}Solicitar Credito - Kentur{% endblock %}
+
+{% block student_hero %}
+<div class="text-center">
+    <h1>Solicitar Credito Educativo</h1>
+    <p class="lead">Completa el formulario para iniciar tu solicitud</p>
+</div>
+{% endblock %}
+
+{% block student_content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="student-card">
+            <h5 class="mb-4">
+                <i class="bi bi-file-earmark-text"></i> 
+                Formulario de Solicitud de Credito
+            </h5>
+
+            <form method="POST" action="{% url 'solicitar_credito' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <!-- SECCION 1: Informacion del Credito -->
+                <div class="mb-4">
+                    <h6 class="text-primary mb-3">1. Informacion del Credito</h6>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="monto" class="form-label">Monto Solicitado (COP) *</label>
+                            <input type="number" 
+                                   class="form-control" 
+                                   id="monto" 
+                                   name="monto" 
+                                   min="100000" 
+                                   max="50000000" 
+                                   step="100000" 
+                                   required>
+                            <small class="text-muted">Entre $100.000 y $50.000.000</small>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="plazo_meses" class="form-label">Plazo (Meses) *</label>
+                            <select class="form-select" id="plazo_meses" name="plazo_meses" required>
+                                <option value="">Selecciona el plazo</option>
+                                <option value="6">6 meses</option>
+                                <option value="12">12 meses</option>
+                                <option value="18">18 meses</option>
+                                <option value="24">24 meses</option>
+                                <option value="36">36 meses</option>
+                                <option value="48">48 meses</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12 mb-3">
+                            <label for="capacidad_pago" class="form-label">Capacidad de Pago Mensual (COP) *</label>
+                            <input type="number" 
+                                   class="form-control" 
+                                   id="capacidad_pago" 
+                                   name="capacidad_pago" 
+                                   min="50000" 
+                                   step="10000" 
+                                   required>
+                            <small class="text-muted">Cuanto puedes pagar mensualmente?</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECCION 2: Proposito del Credito -->
+                <div class="mb-4">
+                    <h6 class="text-primary mb-3">2. Proposito del Credito</h6>
+                    
+                    <div class="mb-3">
+                        <label for="proposito" class="form-label">Para que necesitas el credito? *</label>
+                        <select class="form-select" id="proposito" name="proposito" required>
+                            <option value="">Selecciona una opcion</option>
+                            <option value="matricula">Pago de matricula</option>
+                            <option value="curso">Curso de especializacion</option>
+                            <option value="materiales">Materiales educativos</option>
+                            <option value="tecnologia">Equipos tecnologicos</option>
+                            <option value="otro">Otro</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="descripcion" class="form-label">Descripcion Adicional</label>
+                        <textarea class="form-control" 
+                                  id="descripcion" 
+                                  name="descripcion" 
+                                  rows="4" 
+                                  placeholder="Cuentanos mas sobre tu necesidad educativa..."></textarea>
+                    </div>
+                </div>
+
+                <!-- SECCION 3: Informacion Laboral -->
+                <div class="mb-4">
+                    <h6 class="text-primary mb-3">3. Informacion Laboral (Opcional)</h6>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="ocupacion" class="form-label">Ocupacion Actual</label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="ocupacion" 
+                                   name="ocupacion" 
+                                   placeholder="Ej: Estudiante, Empleado, Independiente">
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="ingresos_mensuales" class="form-label">Ingresos Mensuales (COP)</label>
+                            <input type="number" 
+                                   class="form-control" 
+                                   id="ingresos_mensuales" 
+                                   name="ingresos_mensuales" 
+                                   step="10000">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TERMINOS Y CONDICIONES -->
+                <div class="mb-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="terminos" name="terminos" required>
+                        <label class="form-check-label" for="terminos">
+                            Acepto los <a href="#" target="_blank">terminos y condiciones</a> del credito educativo *
+                        </label>
+                    </div>
+                </div>
+
+                <!-- BOTONES -->
+                <div class="d-flex gap-3">
+                    <button type="submit" class="btn btn-primary flex-grow-1">
+                        <i class="bi bi-send"></i> Enviar Solicitud
+                    </button>
+                    <a href="{% url 'simulador_credito' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-calculator"></i> Volver al Simulador
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- INFORMACION ADICIONAL -->
+        <div class="student-card mt-4" style="background: #f8f9fa;">
+            <h6 class="mb-3">Que sigue despues de la solicitud?</h6>
+            <ol class="mb-0">
+                <li class="mb-2">Revisaremos tu solicitud en <strong>48 horas</strong></li>
+                <li class="mb-2">Te contactaremos para <strong>verificar informacion</strong></li>
+                <li class="mb-2">Si es aprobada, recibiras el <strong>contrato digital</strong></li>
+                <li class="mb-0">El desembolso se realiza <strong>inmediatamente</strong> tras la firma</li>
+            </ol>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-calcular cuota sugerida
+document.getElementById('capacidad_pago').addEventListener('input', function() {
+    let capacidad = parseInt(this.value);
+    if (capacidad > 0) {
+        let montoSugerido = capacidad * 12; // Ejemplo: 12 meses
+        console.log(`Con esa capacidad de pago, podrias solicitar hasta $${montoSugerido.toLocaleString('es-CO')}`);
+    }
+});
+</script>
+{% endblock %}

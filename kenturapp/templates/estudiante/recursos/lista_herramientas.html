@@ -1,0 +1,39 @@
+{% extends "baseStudent.html" %}
+
+{% block page_title %}Herramientas - Kentur{% endblock %}
+
+{% block student_hero %}
+<div class="text-center">
+    <h1>Herramientas y Recursos</h1>
+    <p class="lead">Accede a recursos pedagogicos de apoyo</p>
+</div>
+{% endblock %}
+
+{% block student_content %}
+<div class="student-card">
+    <h5 class="mb-3">
+        <i class="bi bi-tools"></i> 
+        Herramientas Disponibles
+    </h5>
+    
+    {% if herramientas %}
+        <div class="list-group">
+            {% for herramienta in herramientas %}
+            <div class="list-group-item">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6>{{ herramienta.nombre }}</h6>
+                        <p class="mb-0 text-muted">{{ herramienta.descripcion|truncatewords:15 }}</p>
+                    </div>
+                    <span class="badge bg-primary">{{ herramienta.tipo }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-4">
+            <p class="text-muted">No hay herramientas disponibles</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

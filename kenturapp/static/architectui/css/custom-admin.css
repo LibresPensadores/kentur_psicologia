@@ -1,0 +1,34 @@
+/* custom-admin.css - feedback y barra de progreso CRUD */
+.crud-progress-bar {
+    width: 100%;
+    height: 6px;
+    background: #e9ecef;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 1rem;
+    display: none;
+}
+.crud-progress-bar .progress {
+    height: 100%;
+    background: linear-gradient(90deg, #005B96 0%, #FFD447 100%);
+    width: 0%;
+    transition: width 0.4s;
+}
+
+.crud-feedback {
+    display: none;
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+.crud-feedback.success {
+    background: #d1e7dd;
+    color: #0f5132;
+    border: 1px solid #badbcc;
+}
+.crud-feedback.error {
+    background: #f8d7da;
+    color: #842029;
+    border: 1px solid #f5c2c7;
+}

@@ -1,0 +1,84 @@
+<!-- MODAL CREAR/EDITAR CURSO (COMPONENTE) -->
+<div class="modal fade" id="cursoModal" tabindex="-1" aria-labelledby="cursoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cursoModalLabel">Crear Nuevo Curso</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" id="cursoForm" action="{% url 'crear_curso' %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label for="nombre" class="form-label">Nombre del Curso *</label>
+                            <input type="text" class="form-control" id="nombre" name="nombre" required 
+                                   placeholder="Ej: Introduccion a la Programacion">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="codigo" class="form-label">Código *</label>
+                            <input type="text" class="form-control" id="codigo" name="codigo" required 
+                                   placeholder="Ej: PROG101" maxlength="10" style="text-transform: uppercase;">
+                            <div class="form-text" id="codigoFeedback"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="descripcion" class="form-label">Descripción</label>
+                        <textarea class="form-control" id="descripcion" name="descripcion" rows="4" 
+                                  placeholder="Describe de qué trata el curso, objetivos, temario general..."></textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="creditos" class="form-label">Créditos</label>
+                            <input type="number" class="form-control" id="creditos" name="creditos" 
+                                   min="1" max="10" value="3">
+                            <div class="form-text">Entre 1 y 10 créditos</div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="horas_semanales" class="form-label">Horas Semanales</label>
+                            <input type="number" class="form-control" id="horas_semanales" name="horas_semanales" 
+                                   min="1" max="20" value="4">
+                            <div class="form-text">Entre 1 y 20 horas</div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="nivel" class="form-label">Nivel</label>
+                            <select class="form-select" id="nivel" name="nivel">
+                                {% for value, label in niveles %}
+                                <option value="{{ value }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="btnGuardar">Guardar Curso</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Validación en tiempo real del código
+document.getElementById('codigo').addEventListener('input', function() {
+    const codigo = this.value.trim().toUpperCase();
+    const feedback = document.getElementById('codigoFeedback');
+    
+    if (codigo.length >= 3) {
+        // Aquí puedes hacer validación AJAX en el futuro
+        feedback.textContent = `Código: ${codigo}`;
+        feedback.className = 'form-text text-muted';
+    } else {
+        feedback.textContent = 'Mínimo 3 caracteres';
+        feedback.className = 'form-text text-warning';
+    }
+});
+
+// Convertir código a mayúsculas automáticamente
+document.getElementById('codigo').addEventListener('input', function() {
+    this.value = this.value.toUpperCase();
+});
+</script>

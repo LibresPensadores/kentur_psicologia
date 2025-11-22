@@ -1,0 +1,1626 @@
+{% extends "baseDocente.html" %}
+
+{% block page_title %}Dashboard Docente - Kentur{% endblock %}
+
+{% block nav_dashboard %}active{% endblock %}
+
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block docente_content %}
+<!-- Welcome Section -->
+<div class="welcome-section">
+    <div class="welcome-card">
+        <div class="welcome-content">
+            <div class="welcome-text">
+                <h1 class="welcome-title">
+                    ¡Hola, {{ user.nombres|default:user.email|truncatechars:15 }}! 👋
+                </h1>
+                <p class="welcome-subtitle">
+                    Bienvenido a tu portal docente. Aquí puedes gestionar tus cursos, actividades y estudiantes.
+                </p>
+                <div class="welcome-stats">
+                    <div class="stat-item">
+                        <i class="fas fa-clock"></i>
+                        <span>{{ "now"|date:"H:i" }}</span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-calendar"></i>
+                        <span>{{ "now"|date:"d M Y" }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="welcome-avatar">
+                <div class="avatar-circle">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                </div>
+                <div class="avatar-glow"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="stats-grid">
+    <div class="stat-card courses slide-in" data-delay="100">
+        <div class="stat-header">
+            <div class="stat-icon">
+                <i class="fas fa-book-open"></i>
+                <div class="icon-ripple"></div>
+            </div>
+            <div class="stat-trend up">
+                <i class="fas fa-arrow-up"></i>
+                <span>+12%</span>
+            </div>
+        </div>
+        <div class="stat-content">
+            <h3 class="stat-number">{{ total_cursos|default:0 }}</h3>
+            <p class="stat-label">Total Cursos</p>
+            <div class="stat-detail">
+                <small>{{ total_cursos_activos|default:0 }} activos</small>
+            </div>
+        </div>
+        <div class="stat-footer">
+            <a href="{% url 'mis_cursos' %}" class="stat-link">
+                Ver todos <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="stat-card students slide-in" data-delay="200">
+        <div class="stat-header">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+                <div class="icon-ripple"></div>
+            </div>
+            <div class="stat-trend up">
+                <i class="fas fa-arrow-up"></i>
+                <span>+8%</span>
+            </div>
+        </div>
+        <div class="stat-content">
+            <h3 class="stat-number">{{ total_estudiantes|default:0 }}</h3>
+            <p class="stat-label">Estudiantes</p>
+            <div class="stat-detail">
+                <small>En todos tus cursos</small>
+            </div>
+        </div>
+        <div class="stat-footer">
+            <a href="{% url 'list_users' %}" class="stat-link">
+                Ver detalles <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="stat-card activities slide-in" data-delay="300">
+        <div class="stat-header">
+            <div class="stat-icon">
+                <i class="fas fa-tasks"></i>
+                <div class="icon-ripple"></div>
+            </div>
+            <div class="stat-trend stable">
+                <i class="fas fa-minus"></i>
+                <span>0%</span>
+            </div>
+        </div>
+        <div class="stat-content">
+            <h3 class="stat-number">{{ total_actividades|default:0 }}</h3>
+            <p class="stat-label">Actividades</p>
+            <div class="stat-detail">
+                <small>Creadas este mes</small>
+            </div>
+        </div>
+        <div class="stat-footer">
+            <a href="#" class="stat-link" onclick="showComingSoon('Gestión de Actividades');">
+                Gestionar <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="stat-card performance slide-in" data-delay="400">
+        <div class="stat-header">
+            <div class="stat-icon">
+                <i class="fas fa-chart-line"></i>
+                <div class="icon-ripple"></div>
+            </div>
+            <div class="stat-trend up">
+                <i class="fas fa-arrow-up"></i>
+                <span>+15%</span>
+            </div>
+        </div>
+        <div class="stat-content">
+            <h3 class="stat-number">{{ promedio_rendimiento|default:94 }}</h3>
+            <p class="stat-label">Rendimiento %</p>
+            <div class="stat-detail">
+                <small>Promedio general</small>
+            </div>
+        </div>
+        <div class="stat-footer">
+            <a href="{% url 'admin_stats' %}" class="stat-link">
+                Ver reportes <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content Grid -->
+<div class="content-grid">
+    <!-- Recent Courses -->
+    <div class="content-section">
+        <div class="section-header">
+            <h2 class="section-title">
+                <i class="fas fa-book-open me-2"></i>
+                Cursos Recientes
+            </h2>
+            <a href="{% url 'mis_cursos' %}" class="section-action">
+                Ver todos <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        
+        <div class="courses-grid">
+            {% for curso in cursos_recientes %}
+            <div class="course-card slide-in" data-delay="{{ forloop.counter0 }}00">
+                <div class="course-header">
+                    <div class="course-icon">
+                        <i class="fas fa-laptop-code"></i>
+                    </div>
+                    <div class="course-status">
+                        {% if curso.activo %}
+                            <span class="status-badge active">Activo</span>
+                        {% else %}
+                            <span class="status-badge inactive">Inactivo</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="course-content">
+                    <h3 class="course-title">{{ curso.nombre }}</h3>
+                    <p class="course-description">{{ curso.descripcion|truncatechars:80 }}</p>
+                    
+                    <div class="course-stats">
+                        <div class="course-stat">
+                            <i class="fas fa-users"></i>
+                            <span>{{ curso.estudiantes_count|default:0 }} estudiantes</span>
+                        </div>
+                        <div class="course-stat">
+                            <i class="fas fa-calendar"></i>
+                            <span>{{ curso.fecha_creacion|date:"d M" }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="course-actions">
+                    <a href="{% url 'detalle_curso' curso.id %}" class="btn btn-primary-outline">
+                        <i class="fas fa-eye"></i>
+                        Ver curso
+                    </a>
+                    <a href="{% url 'editar_curso' curso.id %}" class="btn btn-success-outline">
+                        <i class="fas fa-edit"></i>
+                        Editar
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-book-open"></i>
+                </div>
+                <h4>No hay cursos creados</h4>
+                <p>Comienza creando tu primer curso para empezar a enseñar</p>
+                <a href="{% url 'crear_curso' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i>
+                    Crear primer curso
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Sidebar Content -->
+    <div class="sidebar-content">
+        <!-- User Info Widget -->
+        <div class="widget-card">
+            <div class="widget-header">
+                <h3 class="widget-title">
+                    <i class="fas fa-user me-2"></i>
+                    Mi Perfil
+                </h3>
+            </div>
+            
+            <div class="widget-content">
+                <div class="profile-info">
+                    <div class="profile-avatar">
+                        <div class="avatar-initials">
+                            {% if user.nombres %}
+                                {{ user.nombres|first|upper }}{% if user.apellidos %}{{ user.apellidos|first|upper }}{% endif %}
+                            {% else %}
+                                {{ user.email|first|upper }}{{ user.email|slice:"2:3"|upper }}
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="profile-details">
+                        <h4>
+                            {% if user.nombres %}
+                                {{ user.nombres }} {{ user.apellidos|default:"" }}
+                            {% else %}
+                                {{ user.email|truncatechars:20 }}
+                            {% endif %}
+                        </h4>
+                        <p class="profile-email">{{ user.email }}</p>
+                        <p class="profile-role">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                            Docente
+                        </p>
+                        <p class="profile-since">
+                            <i class="fas fa-calendar-alt"></i>
+                            Miembro desde {{ user.date_joined|date:"M Y" }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Tasks -->
+        <div class="widget-card">
+            <div class="widget-header">
+                <h3 class="widget-title">
+                    <i class="fas fa-clipboard-check me-2"></i>
+                    Tareas Pendientes
+                </h3>
+                <div class="task-counter">{{ tareas_pendientes|length|default:3 }}</div>
+            </div>
+            
+            <div class="widget-content">
+                {% for tarea in tareas_pendientes %}
+                <div class="task-item slide-in" data-delay="{{ forloop.counter0 }}50">
+                    <div class="task-priority {{ tarea.prioridad|default:'media' }}"></div>
+                    <div class="task-content">
+                        <h4 class="task-title">{{ tarea.titulo }}</h4>
+                        <p class="task-date">
+                            <i class="fas fa-clock"></i>
+                            {{ tarea.fecha|date:"d M Y" }}
+                        </p>
+                    </div>
+                    <div class="task-actions">
+                        <button class="task-btn complete" title="Marcar como completada">
+                            <i class="fas fa-check"></i>
+                        </button>
+                        <button class="task-btn postpone" title="Posponer">
+                            <i class="fas fa-clock"></i>
+                        </button>
+                    </div>
+                </div>
+                {% empty %}
+                <!-- Tareas de ejemplo basadas en cursos reales -->
+                {% if cursos_recientes %}
+                    <div class="task-item slide-in" data-delay="50">
+                        <div class="task-priority alta"></div>
+                        <div class="task-content">
+                            <h4 class="task-title">Revisar actividades del curso "{{ cursos_recientes.0.nombre }}"</h4>
+                            <p class="task-date">
+                                <i class="fas fa-clock"></i>
+                                Hoy
+                            </p>
+                        </div>
+                        <div class="task-actions">
+                            <button class="task-btn complete" title="Marcar como completada">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="task-btn postpone" title="Posponer">
+                                <i class="fas fa-clock"></i>
+                            </button>
+                        </div>
+                    </div>
+                {% endif %}
+                
+                <div class="task-item slide-in" data-delay="100">
+                    <div class="task-priority media"></div>
+                    <div class="task-content">
+                        <h4 class="task-title">Actualizar material de estudio</h4>
+                        <p class="task-date">
+                            <i class="fas fa-clock"></i>
+                            Mañana
+                        </p>
+                    </div>
+                    <div class="task-actions">
+                        <button class="task-btn complete" title="Marcar como completada">
+                            <i class="fas fa-check"></i>
+                        </button>
+                        <button class="task-btn postpone" title="Posponer">
+                            <i class="fas fa-clock"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="task-item slide-in" data-delay="150">
+                    <div class="task-priority baja"></div>
+                    <div class="task-content">
+                        <h4 class="task-title">Planificar próxima clase</h4>
+                        <p class="task-date">
+                            <i class="fas fa-clock"></i>
+                            Esta semana
+                        </p>
+                    </div>
+                    <div class="task-actions">
+                        <button class="task-btn complete" title="Marcar como completada">
+                            <i class="fas fa-check"></i>
+                        </button>
+                        <button class="task-btn postpone" title="Posponer">
+                            <i class="fas fa-clock"></i>
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+                
+                <div class="widget-footer">
+                    <a href="#" class="widget-action" onclick="showComingSoon('Agregar Tarea');">
+                        <i class="fas fa-plus"></i>
+                        Agregar tarea
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activities -->
+        <div class="widget-card">
+            <div class="widget-header">
+                <h3 class="widget-title">
+                    <i class="fas fa-history me-2"></i>
+                    Actividades Recientes
+                </h3>
+            </div>
+            
+            <div class="widget-content">
+                {% for actividad in actividades_recientes %}
+                <div class="activity-item slide-in" data-delay="{{ forloop.counter0 }}00">
+                    <div class="activity-icon">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <div class="activity-content">
+                        <h4 class="activity-title">{{ actividad.titulo }}</h4>
+                        <p class="activity-course">{{ actividad.curso.nombre }}</p>
+                        <p class="activity-date">{{ actividad.fecha_creacion|timesince }} atrás</p>
+                    </div>
+                </div>
+                {% empty %}
+                <!-- Mensaje cuando no hay actividades -->
+                <div class="empty-widget">
+                    <i class="fas fa-tasks"></i>
+                    <p>No hay actividades recientes</p>
+                    <small>Las actividades aparecerán aquí una vez que las crees</small>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="widget-card">
+            <div class="widget-header">
+                <h3 class="widget-title">
+                    <i class="fas fa-bolt me-2"></i>
+                    Acciones Rápidas
+                </h3>
+            </div>
+            
+            <div class="widget-content">
+                <div class="quick-actions">
+                    <a href="{% url 'crear_curso' %}" class="quick-action create-course">
+                        <div class="action-icon">
+                            <i class="fas fa-plus"></i>
+                        </div>
+                        <span>Crear Curso</span>
+                    </a>
+                    
+                    <a href="#" class="quick-action add-activity" onclick="showComingSoon('Nueva Actividad');">
+                        <div class="action-icon">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <span>Nueva Actividad</span>
+                    </a>
+                    
+                    <a href="{% url 'list_users' %}" class="quick-action view-students">
+                        <div class="action-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <span>Ver Estudiantes</span>
+                    </a>
+                    
+                    <a href="{% url 'admin_stats' %}" class="quick-action generate-report">
+                        <div class="action-icon">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <span>Generar Reporte</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Performance Chart Section -->
+<div class="chart-section">
+    <div class="chart-card">
+        <div class="chart-header">
+            <h2 class="chart-title">
+                <i class="fas fa-chart-area me-2"></i>
+                Rendimiento de Estudiantes
+            </h2>
+            <div class="chart-controls">
+                <button class="chart-btn active" data-period="week">Semana</button>
+                <button class="chart-btn" data-period="month">Mes</button>
+                <button class="chart-btn" data-period="year">Año</button>
+            </div>
+        </div>
+        
+        <div class="chart-content">
+            <div class="chart-placeholder">
+                <div class="chart-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <p>Gráfico de rendimiento disponible próximamente</p>
+                <small>Integración con sistema de analytics en desarrollo</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<!-- Mantener el mismo CSS completo del archivo anterior -->
+<style>
+/* ===== WELCOME SECTION ===== */
+.welcome-section {
+    margin-bottom: 2rem;
+}
+
+.welcome-card {
+    background: linear-gradient(135deg, #10B981, #059669);
+    border-radius: var(--radius-xl);
+    padding: 2rem;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(16, 185, 129, 0.3);
+}
+
+.welcome-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    border-radius: 50%;
+    transform: translate(30%, -30%);
+}
+
+.welcome-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 2;
+}
+
+.welcome-text {
+    flex: 1;
+}
+
+.welcome-title {
+    font-family: var(--font-secondary);
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(45deg, #FFFFFF, rgba(255,255,255,0.8));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.welcome-subtitle {
+    font-size: 1.1rem;
+    margin-bottom: 1.5rem;
+    opacity: 0.9;
+    line-height: 1.6;
+}
+
+.welcome-stats {
+    display: flex;
+    gap: 2rem;
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+}
+
+.stat-item i {
+    font-size: 1.2rem;
+}
+
+.welcome-avatar {
+    position: relative;
+}
+
+.avatar-circle {
+    width: 120px;
+    height: 120px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255,255,255,0.3);
+    position: relative;
+    z-index: 2;
+}
+
+.avatar-glow {
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    right: -10px;
+    bottom: -10px;
+    background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: glow 3s ease-in-out infinite alternate;
+    z-index: 1;
+}
+
+@keyframes glow {
+    from { transform: scale(0.9); opacity: 0.5; }
+    to { transform: scale(1.1); opacity: 0.8; }
+}
+
+/* ===== PROFILE INFO ===== */
+.profile-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.profile-avatar {
+    position: relative;
+}
+
+.avatar-initials {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #10B981, #059669);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: white;
+    text-transform: uppercase;
+}
+
+.profile-details h4 {
+    margin: 0 0 0.25rem 0;
+    color: #1F2937;
+    font-weight: 600;
+}
+
+.profile-email {
+    color: #6B7280;
+    font-size: 0.9rem;
+    margin: 0 0 0.5rem 0;
+}
+
+.profile-role, .profile-since {
+    color: #9CA3AF;
+    font-size: 0.85rem;
+    margin: 0.25rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* ===== STATISTICS GRID ===== */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    transition: all 0.3s ease;
+}
+
+.stat-card.courses::before { background: #10B981; }
+.stat-card.students::before { background: #3B82F6; }
+.stat-card.activities::before { background: #F59E0B; }
+.stat-card.performance::before { background: #EF4444; }
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    border-color: #10B981;
+}
+
+.stat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card.courses .stat-icon { background: linear-gradient(135deg, #10B981, #059669); }
+.stat-card.students .stat-icon { background: linear-gradient(135deg, #3B82F6, #2563EB); }
+.stat-card.activities .stat-icon { background: linear-gradient(135deg, #F59E0B, #D97706); }
+.stat-card.performance .stat-icon { background: linear-gradient(135deg, #EF4444, #DC2626); }
+
+.icon-ripple {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    animation: ripple 2s ease-out infinite;
+}
+
+@keyframes ripple {
+    0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+}
+
+.stat-trend {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.stat-trend.up {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10B981;
+}
+
+.stat-trend.down {
+    background: rgba(239, 68, 68, 0.1);
+    color: #EF4444;
+}
+
+.stat-trend.stable {
+    background: rgba(107, 114, 128, 0.1);
+    color: #6B7280;
+}
+
+.stat-content {
+    margin-bottom: 1rem;
+}
+
+.stat-number {
+    font-family: var(--font-secondary);
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #1F2937;
+    margin-bottom: 0.25rem;
+}
+
+.stat-label {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #6B7280;
+    margin-bottom: 0.5rem;
+}
+
+.stat-detail small {
+    color: #9CA3AF;
+    font-size: 0.85rem;
+}
+
+.stat-footer {
+    border-top: 1px solid #F3F4F6;
+    padding-top: 1rem;
+}
+
+.stat-link {
+    color: #10B981;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.stat-link:hover {
+    color: #059669;
+    gap: 0.75rem;
+}
+
+/* ===== CONTENT GRID ===== */
+.content-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.content-section {
+    background: white;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #F3F4F6;
+}
+
+.section-title {
+    font-family: var(--font-secondary);
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: #1F2937;
+    display: flex;
+    align-items: center;
+}
+
+.section-action {
+    color: #10B981;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.section-action:hover {
+    color: #059669;
+    gap: 0.75rem;
+}
+
+/* ===== COURSES GRID ===== */
+.courses-grid {
+    display: grid;
+    gap: 1rem;
+}
+
+.course-card {
+    background: #F9FAFB;
+    border: 1px solid #F3F4F6;
+    border-radius: 10px;
+    padding: 1.25rem;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.course-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    border-color: #10B981;
+}
+
+.course-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.course-icon {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #10B981, #3B82F6);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.2rem;
+}
+
+.status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.status-badge.active {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10B981;
+}
+
+.status-badge.inactive {
+    background: rgba(107, 114, 128, 0.1);
+    color: #6B7280;
+}
+
+.course-content {
+    margin-bottom: 1rem;
+}
+
+.course-title {
+    font-family: var(--font-secondary);
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #1F2937;
+    margin-bottom: 0.5rem;
+}
+
+.course-description {
+    color: #6B7280;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+}
+
+.course-stats {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.course-stat {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #9CA3AF;
+    font-size: 0.8rem;
+}
+
+.course-actions {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.btn {
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-primary-outline {
+    background: transparent;
+    border: 1px solid #10B981;
+    color: #10B981;
+}
+
+.btn-primary-outline:hover {
+    background: #10B981;
+    color: white;
+}
+
+.btn-success-outline {
+    background: transparent;
+    border: 1px solid #059669;
+    color: #059669;
+}
+
+.btn-success-outline:hover {
+    background: #059669;
+    color: white;
+}
+
+.btn-primary {
+    background: #10B981;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #059669;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 2rem;
+    color: #6B7280;
+}
+
+.empty-icon {
+    font-size: 3rem;
+    color: #9CA3AF;
+    margin-bottom: 1rem;
+}
+
+.empty-state h4 {
+    margin-bottom: 0.5rem;
+    color: #1F2937;
+}
+
+.empty-state p {
+    margin-bottom: 1.5rem;
+}
+
+/* ===== SIDEBAR CONTENT ===== */
+.sidebar-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.widget-card {
+    background: white;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.widget-header {
+    background: #F9FAFB;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #E5E7EB;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.widget-title {
+    font-family: var(--font-secondary);
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1F2937;
+    display: flex;
+    align-items: center;
+}
+
+.task-counter {
+    width: 24px;
+    height: 24px;
+    background: #10B981;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.widget-content {
+    padding: 1rem;
+}
+
+/* Tasks */
+.task-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem;
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.task-item:hover {
+    background: #F9FAFB;
+}
+
+.task-priority {
+    width: 4px;
+    height: 100%;
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: 0 6px 6px 0;
+}
+
+.task-priority.alta { background: #EF4444; }
+.task-priority.media { background: #F59E0B; }
+.task-priority.baja { background: #10B981; }
+
+.task-content {
+    flex: 1;
+    margin-left: 0.5rem;
+}
+
+.task-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #1F2937;
+    margin-bottom: 0.25rem;
+}
+
+.task-date {
+    font-size: 0.8rem;
+    color: #6B7280;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.task-actions {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.task-btn {
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: #F3F4F6;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.task-btn.complete:hover {
+    background: #10B981;
+    color: white;
+}
+
+.task-btn.postpone:hover {
+    background: #F59E0B;
+    color: white;
+}
+
+.widget-footer {
+    padding: 1rem;
+    border-top: 1px solid #F3F4F6;
+}
+
+.widget-action {
+    color: #10B981;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.widget-action:hover {
+    color: #059669;
+}
+
+/* Activities */
+.activity-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem;
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.activity-item:hover {
+    background: #F9FAFB;
+}
+
+.activity-icon {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, #3B82F6, #10B981);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.9rem;
+}
+
+.activity-content {
+    flex: 1;
+}
+
+.activity-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #1F2937;
+    margin-bottom: 0.25rem;
+}
+
+.activity-course {
+    font-size: 0.8rem;
+    color: #6B7280;
+    margin-bottom: 0.25rem;
+}
+
+.activity-date {
+    font-size: 0.75rem;
+    color: #9CA3AF;
+}
+
+.empty-widget {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: #9CA3AF;
+}
+
+.empty-widget i {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+/* Quick Actions */
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+}
+
+.quick-action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    background: #F9FAFB;
+    border: 1px solid #F3F4F6;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #1F2937;
+    transition: all 0.3s ease;
+}
+
+.quick-action:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    border-color: #10B981;
+    color: #1F2937;
+}
+
+.action-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+}
+
+.quick-action.create-course .action-icon {
+    background: linear-gradient(135deg, #10B981, #059669);
+}
+
+.quick-action.add-activity .action-icon {
+    background: linear-gradient(135deg, #F59E0B, #D97706);
+}
+
+.quick-action.view-students .action-icon {
+    background: linear-gradient(135deg, #3B82F6, #2563EB);
+}
+
+.quick-action.generate-report .action-icon {
+    background: linear-gradient(135deg, #EF4444, #DC2626);
+}
+
+.quick-action span {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* ===== CHART SECTION ===== */
+.chart-section {
+    margin-bottom: 2rem;
+}
+
+.chart-card {
+    background: white;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+}
+
+.chart-header {
+    background: #F9FAFB;
+    padding: 1.5rem;
+    border-bottom: 1px solid #E5E7EB;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chart-title {
+    font-family: var(--font-secondary);
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: #1F2937;
+    display: flex;
+    align-items: center;
+}
+
+.chart-controls {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.chart-btn {
+    padding: 0.5rem 1rem;
+    background: transparent;
+    border: 1px solid #E5E7EB;
+    border-radius: 6px;
+    color: #6B7280;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.chart-btn.active,
+.chart-btn:hover {
+    background: #10B981;
+    border-color: #10B981;
+    color: white;
+}
+
+.chart-content {
+    padding: 2rem;
+}
+
+.chart-placeholder {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #9CA3AF;
+}
+
+.chart-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+
+.chart-placeholder p {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #6B7280;
+}
+
+/* ===== ANIMATIONS ===== */
+.slide-in {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: slideIn 0.6s ease-out forwards;
+}
+
+.slide-in[data-delay="50"] { animation-delay: 0.05s; }
+.slide-in[data-delay="100"] { animation-delay: 0.1s; }
+.slide-in[data-delay="150"] { animation-delay: 0.15s; }
+.slide-in[data-delay="200"] { animation-delay: 0.2s; }
+.slide-in[data-delay="250"] { animation-delay: 0.25s; }
+.slide-in[data-delay="300"] { animation-delay: 0.3s; }
+.slide-in[data-delay="350"] { animation-delay: 0.35s; }
+.slide-in[data-delay="400"] { animation-delay: 0.4s; }
+
+@keyframes slideIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1200px) {
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .sidebar-content {
+        flex-direction: row;
+        overflow-x: auto;
+    }
+    
+    .widget-card {
+        min-width: 300px;
+    }
+}
+
+@media (max-width: 768px) {
+    .stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+    
+    .welcome-content {
+        flex-direction: column;
+        text-align: center;
+        gap: 1.5rem;
+    }
+    
+    .welcome-title {
+        font-size: 2rem;
+    }
+    
+    .welcome-stats {
+        justify-content: center;
+    }
+    
+    .avatar-circle {
+        width: 80px;
+        height: 80px;
+        font-size: 2rem;
+    }
+    
+    .quick-actions {
+        grid-template-columns: 1fr;
+    }
+    
+    .course-actions {
+        flex-direction: column;
+    }
+    
+    .profile-info {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .stat-card {
+        padding: 1rem;
+    }
+    
+    .welcome-card {
+        padding: 1.5rem;
+    }
+    
+    .content-section {
+        padding: 1rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Mantener el mismo JavaScript completo del archivo anterior -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Aplicar delays de animación usando data attributes
+    const slideElements = document.querySelectorAll('.slide-in[data-delay]');
+    slideElements.forEach(element => {
+        const delay = element.dataset.delay;
+        element.style.animationDelay = (parseInt(delay) / 1000) + 's';
+    });
+
+    // Chart controls
+    const chartBtns = document.querySelectorAll('.chart-btn');
+    chartBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            chartBtns.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            
+            const period = this.dataset.period;
+            console.log('Loading chart data for:', period);
+        });
+    });
+
+    // Task completion
+    const completeButtons = document.querySelectorAll('.task-btn.complete');
+    completeButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const taskItem = this.closest('.task-item');
+            taskItem.style.animation = 'fadeOut 0.3s ease-out forwards';
+            
+            setTimeout(() => {
+                taskItem.remove();
+                const counter = document.querySelector('.task-counter');
+                if (counter) {
+                    const currentCount = parseInt(counter.textContent);
+                    counter.textContent = Math.max(0, currentCount - 1);
+                }
+            }, 300);
+        });
+    });
+
+    // Welcome card animation
+    const welcomeCard = document.querySelector('.welcome-card');
+    if (welcomeCard) {
+        welcomeCard.style.opacity = '0';
+        welcomeCard.style.transform = 'translateY(20px)';
+        
+        setTimeout(() => {
+            welcomeCard.style.transition = 'all 0.8s cubic-bezier(0.4, 0, 0.2, 1)';
+            welcomeCard.style.opacity = '1';
+            welcomeCard.style.transform = 'translateY(0)';
+        }, 100);
+    }
+
+    // Counter animation for stats
+    const statNumbers = document.querySelectorAll('.stat-number');
+    statNumbers.forEach(number => {
+        const target = parseInt(number.textContent) || 0;
+        if (target === 0) return;
+        
+        number.textContent = '0';
+        let current = 0;
+        const increment = target / 50;
+        
+        const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+                number.textContent = target;
+                clearInterval(timer);
+            } else {
+                number.textContent = Math.floor(current);
+            }
+        }, 30);
+    });
+});
+
+// Función para alertas más elegantes
+function showComingSoon(feature) {
+    // Crear modal personalizado
+    const modal = document.createElement('div');
+    modal.className = 'coming-soon-modal';
+    modal.innerHTML = `
+        <div class="modal-backdrop" onclick="this.parentElement.remove()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <i class="fas fa-rocket"></i>
+                <h3>Próximamente</h3>
+            </div>
+            <div class="modal-body">
+                <p><strong>${feature}</strong> estará disponible en una próxima actualización.</p>
+                <p>¡Mantente atento a las nuevas funcionalidades!</p>
+            </div>
+            <div class="modal-footer">
+                <button onclick="this.closest('.coming-soon-modal').remove()" class="btn btn-primary">
+                    Entendido
+                </button>
+            </div>
+        </div>
+    `;
+    
+    // Estilos del modal
+    const modalStyle = document.createElement('style');
+    modalStyle.textContent = `
+        .coming-soon-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal-backdrop {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            max-width: 400px;
+            width: 90%;
+            position: relative;
+            animation: slideUp 0.3s ease;
+        }
+        
+        .modal-header {
+            padding: 1.5rem 1.5rem 1rem;
+            text-align: center;
+            color: #10B981;
+        }
+        
+        .modal-header i {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+        
+        .modal-body {
+            padding: 0 1.5rem 1rem;
+            text-align: center;
+            color: #6B7280;
+        }
+        
+        .modal-body p {
+            margin: 0.5rem 0;
+        }
+        
+        .modal-footer {
+            padding: 1rem 1.5rem 1.5rem;
+            text-align: center;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    `;
+    
+    document.head.appendChild(modalStyle);
+    document.body.appendChild(modal);
+}
+
+// CSS para animación de fadeOut
+const fadeOutStyle = document.createElement('style');
+fadeOutStyle.textContent = `
+    @keyframes fadeOut {
+        from { opacity: 1; transform: translateX(0); }
+        to { opacity: 0; transform: translateX(100%); }
+    }
+`;
+document.head.appendChild(fadeOutStyle);
+</script>
+{% endblock %}

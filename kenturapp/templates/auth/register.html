@@ -1,0 +1,804 @@
+{% extends "baseAuth.html" %}
+
+{% block page_title %}Crear Cuenta - Kentur{% endblock %}
+{% block page_description %}Únete a la plataforma educativa Kentur y comienza tu camino de aprendizaje{% endblock %}
+
+{% block auth_title %}Crear tu Cuenta{% endblock %}
+{% block auth_subtitle %}Únete a Kentur y comienza tu camino educativo{% endblock %}
+
+{% block auth_content %}
+<form method="post" id="registerForm">
+    {% csrf_token %}
+    
+    <!-- Selector de Tipo de Usuario -->
+    <div class="form-group">
+        <label class="form-label">
+            <i class="fas fa-user-tag"></i>
+            Tipo de Cuenta
+        </label>
+        <div class="user-type-selector">
+            <div class="type-option" data-type="estudiante">
+                <input type="radio" name="rol" value="estudiante" id="tipoEstudiante" 
+                       {% if not form_data.rol or form_data.rol == 'estudiante' %}checked{% endif %}>
+                <label for="tipoEstudiante" class="type-card">
+                    <div class="type-icon">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div class="type-info">
+                        <h4>Estudiante</h4>
+                        <p>Acceso a cursos y formación académica</p>
+                        <small class="benefit-note">Acceso inmediato tras el registro</small>
+                    </div>
+                </label>
+            </div>
+            
+            <div class="type-option" data-type="cliente">
+                <input type="radio" name="rol" value="cliente" id="tipoCliente"
+                       {% if form_data.rol == 'cliente' %}checked{% endif %}>
+                <label for="tipoCliente" class="type-card">
+                    <div class="type-icon">
+                        <i class="fas fa-hand-holding-usd"></i>
+                    </div>
+                    <div class="type-info">
+                        <h4>Cliente Crédito</h4>
+                        <p>Solicitar financiamiento educativo</p>
+                        <small class="benefit-note">Dashboard de créditos disponible</small>
+                    </div>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Datos Personales -->
+    <div class="row">
+        <div class="col-6">
+            <div class="form-group">
+                <label for="nombres" class="form-label">
+                    <i class="fas fa-user"></i>
+                    Nombres
+                </label>
+                <input 
+                    type="text" 
+                    id="nombres" 
+                    name="nombres" 
+                    class="form-control" 
+                    placeholder="Tus nombres"
+                    required
+                    autocomplete="given-name"
+                    value="{{ form_data.nombres|default:'' }}"
+                >
+            </div>
+        </div>
+        <div class="col-6">
+            <div class="form-group">
+                <label for="apellidos" class="form-label">
+                    <i class="fas fa-user"></i>
+                    Apellidos
+                </label>
+                <input 
+                    type="text" 
+                    id="apellidos" 
+                    name="apellidos" 
+                    class="form-control" 
+                    placeholder="Tus apellidos"
+                    required
+                    autocomplete="family-name"
+                    value="{{ form_data.apellidos|default:'' }}"
+                >
+            </div>
+        </div>
+    </div>
+
+    <!-- Email -->
+    <div class="form-group">
+        <label for="email" class="form-label">
+            <i class="fas fa-envelope"></i>
+            Correo Electrónico
+        </label>
+        <input 
+            type="email" 
+            id="email" 
+            name="email" 
+            class="form-control" 
+            placeholder="tu@correo.com"
+            required
+            autocomplete="email"
+            value="{{ form_data.email|default:'' }}"
+        >
+        <small class="form-text text-muted">
+            <i class="fas fa-info-circle"></i>
+            Será tu nombre de usuario para iniciar sesión
+        </small>
+    </div>
+
+    <!-- Contraseña y Confirmación -->
+    <div class="row">
+        <div class="col-6">
+            <div class="form-group">
+                <label for="password" class="form-label">
+                    <i class="fas fa-lock"></i>
+                    Contraseña
+                </label>
+                <div class="password-input-container">
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        class="form-control" 
+                        placeholder="Mínimo 6 caracteres"
+                        required
+                        minlength="6"
+                        autocomplete="new-password"
+                    >
+                    <button 
+                        type="button" 
+                        class="password-toggle" 
+                        id="togglePassword"
+                    >
+                        <i class="fas fa-eye" id="eyeIcon1"></i>
+                    </button>
+                </div>
+                <div id="passwordStrength" class="password-strength"></div>
+            </div>
+        </div>
+        <div class="col-6">
+            <div class="form-group">
+                <label for="password_confirm" class="form-label">
+                    <i class="fas fa-lock"></i>
+                    Confirmar Contraseña
+                </label>
+                <div class="password-input-container">
+                    <input 
+                        type="password" 
+                        id="password_confirm" 
+                        name="password_confirm" 
+                        class="form-control" 
+                        placeholder="Repite la contraseña"
+                        required
+                        minlength="6"
+                        autocomplete="new-password"
+                    >
+                    <button 
+                        type="button" 
+                        class="password-toggle" 
+                        id="togglePasswordConfirm"
+                    >
+                        <i class="fas fa-eye" id="eyeIcon2"></i>
+                    </button>
+                </div>
+                <div id="passwordMatch" class="password-match"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Campo de Monto para Clientes -->
+    <div class="form-group" id="montoField" style="display: {% if form_data.rol == 'cliente' %}block{% else %}none{% endif %};">
+        <label for="monto" class="form-label">
+            <i class="fas fa-dollar-sign"></i>
+            Monto de Crédito Solicitado (COP)
+        </label>
+        <input 
+            type="number" 
+            id="monto" 
+            name="monto" 
+            class="form-control" 
+            placeholder="Ej: 5000000"
+            min="1000000"
+            max="50000000"
+            step="100000"
+            value="{{ form_data.monto|default:'' }}"
+        >
+        <small class="form-text text-muted">
+            <i class="fas fa-info-circle"></i>
+            Monto entre $1,000,000 y $50,000,000 pesos colombianos
+        </small>
+    </div>
+
+    <!-- Auto-Login Notice -->
+    <div class="auto-login-notice">
+        <div class="notice-content">
+            <i class="fas fa-magic"></i>
+            <div>
+                <strong>Acceso Automático</strong>
+                <p>Tras completar el registro, iniciarás sesión automáticamente y accederás a tu dashboard personalizado.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Términos y Condiciones -->
+    <div class="form-check mb-3">
+        <input 
+            class="form-check-input" 
+            type="checkbox" 
+            id="terminos" 
+            name="terminos" 
+            required
+            {% if form_data.terminos %}checked{% endif %}
+        >
+        <label class="form-check-label" for="terminos">
+            Acepto los <a href="#" class="auth-link" target="_blank">términos y condiciones</a> 
+            y la <a href="#" class="auth-link" target="_blank">política de privacidad</a> de Kentur
+        </label>
+    </div>
+
+    <!-- Botón de Registro -->
+    <button type="submit" class="btn btn-primary w-100 mb-3" id="submitBtn">
+        <i class="fas fa-user-plus"></i>
+        <span id="btnText">Crear mi Cuenta</span>
+    </button>
+</form>
+
+<div class="auth-actions">
+    <span class="text-muted">¿Ya tienes cuenta?</span>
+    <a href="{% url 'login_view' %}" class="auth-link">
+        <i class="fas fa-sign-in-alt"></i>
+        Iniciar Sesión
+    </a>
+</div>
+{% endblock %}
+
+{% block auth_extra %}
+<div class="benefits-section">
+    <h6 class="mb-2">
+        <i class="fas fa-star"></i>
+        Beneficios de unirte a Kentur
+    </h6>
+    <ul class="benefits-list">
+        <li><i class="fas fa-check"></i> Acceso inmediato a cursos especializados</li>
+        <li><i class="fas fa-check"></i> Financiamiento educativo flexible</li>
+        <li><i class="fas fa-check"></i> Certificaciones reconocidas</li>
+        <li><i class="fas fa-check"></i> Dashboard personalizado por tipo de usuario</li>
+        <li><i class="fas fa-check"></i> Soporte técnico especializado</li>
+    </ul>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ===== SELECTOR DE TIPO DE USUARIO ===== */
+.user-type-selector {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.type-option {
+    flex: 1;
+}
+
+.type-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.type-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem 1rem;
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    cursor: pointer;
+    transition: var(--transition);
+    text-align: center;
+    height: 100%;
+    position: relative;
+}
+
+.type-card:hover {
+    border-color: var(--primary-color);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
+
+.type-option input:checked + .type-card {
+    border-color: var(--primary-color);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));
+    box-shadow: var(--shadow-lg);
+}
+
+.type-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    transition: var(--transition);
+}
+
+.type-icon i {
+    font-size: 1.8rem;
+    color: var(--white);
+}
+
+.type-card:hover .type-icon {
+    transform: scale(1.1);
+}
+
+.type-info h4 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    margin-bottom: 0.5rem;
+}
+
+.type-info p {
+    font-size: 0.85rem;
+    color: var(--gray-500);
+    margin: 0 0 0.5rem 0;
+    line-height: 1.4;
+}
+
+.benefit-note {
+    font-size: 0.75rem;
+    color: var(--primary-color);
+    font-weight: 500;
+    background: rgba(16, 185, 129, 0.1);
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    display: inline-block;
+}
+
+/* ===== AUTO-LOGIN NOTICE ===== */
+.auto-login-notice {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(59, 130, 246, 0.05));
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    border-radius: var(--radius);
+    padding: 1rem;
+    margin: 1.5rem 0;
+}
+
+.notice-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.notice-content i {
+    color: #3B82F6;
+    font-size: 1.2rem;
+    margin-top: 0.25rem;
+}
+
+.notice-content strong {
+    color: #1E40AF;
+    font-size: 0.9rem;
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.notice-content p {
+    color: #374151;
+    font-size: 0.8rem;
+    margin: 0;
+    line-height: 1.4;
+}
+
+/* ===== CONTENEDORES DE CONTRASEÑA ===== */
+.password-input-container {
+    position: relative;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--gray-500);
+    cursor: pointer;
+    padding: 0.25rem;
+    transition: var(--transition);
+    z-index: 10;
+}
+
+.password-toggle:hover {
+    color: var(--primary-color);
+}
+
+.password-strength {
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+}
+
+.password-match {
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+}
+
+/* ===== GRID RESPONSIVO ===== */
+.row {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 0;
+}
+
+.col-6 {
+    flex: 1;
+}
+
+/* ===== SECCION DE BENEFICIOS ===== */
+.benefits-section {
+    background: linear-gradient(135deg, var(--gray-50), rgba(16, 185, 129, 0.05));
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    border-left: 4px solid var(--primary-color);
+}
+
+.benefits-section h6 {
+    color: var(--primary-color);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.benefits-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.benefits-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0;
+    font-size: 0.85rem;
+    color: var(--gray-700);
+}
+
+.benefits-list i {
+    color: var(--success);
+    font-size: 0.75rem;
+}
+
+/* ===== LOADING ANIMATION ===== */
+.loading-spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 1s ease-in-out infinite;
+    margin-right: 0.5rem;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ===== ANIMACIONES ===== */
+.form-group {
+    animation: slideInUp 0.3s ease-out;
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .user-type-selector {
+        flex-direction: column;
+    }
+    
+    .row {
+        flex-direction: column;
+        gap: 0;
+    }
+    
+    .type-card {
+        flex-direction: row;
+        text-align: left;
+        padding: 1rem;
+    }
+    
+    .type-icon {
+        width: 50px;
+        height: 50px;
+        margin-bottom: 0;
+        margin-right: 1rem;
+    }
+    
+    .type-icon i {
+        font-size: 1.5rem;
+    }
+    
+    .notice-content {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+/* ===== EFECTOS HOVER MEJORADOS ===== */
+.form-control:focus {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+}
+
+.btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+}
+
+.btn-primary:disabled {
+    opacity: 0.8;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.auth-link:hover {
+    text-decoration: underline;
+    color: var(--primary-dark);
+}
+
+/* ===== ESTADOS DE ERROR ===== */
+.form-control.is-invalid {
+    border-color: var(--danger);
+    animation: shake 0.5s ease-in-out;
+}
+
+.form-control.is-valid {
+    border-color: var(--success);
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('registerForm');
+    const passwordInput = document.getElementById('password');
+    const confirmInput = document.getElementById('password_confirm');
+    const toggleBtn1 = document.getElementById('togglePassword');
+    const toggleBtn2 = document.getElementById('togglePasswordConfirm');
+    const eyeIcon1 = document.getElementById('eyeIcon1');
+    const eyeIcon2 = document.getElementById('eyeIcon2');
+    const strengthDiv = document.getElementById('passwordStrength');
+    const matchDiv = document.getElementById('passwordMatch');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    const montoField = document.getElementById('montoField');
+    const montoInput = document.getElementById('monto');
+    
+    // Restaurar el tipo seleccionado al recargar la página
+    const rolInputs = document.querySelectorAll('input[name="rol"]');
+    const savedRol = '{{ form_data.rol|default:"estudiante" }}';
+    
+    rolInputs.forEach(input => {
+        if (input.value === savedRol) {
+            input.checked = true;
+            if (savedRol === 'cliente') {
+                montoField.style.display = 'block';
+                montoInput.required = true;
+            }
+        }
+    });
+    
+    // Selector de tipo de usuario
+    rolInputs.forEach(input => {
+        input.addEventListener('change', function() {
+            if (this.value === 'cliente') {
+                montoField.style.display = 'block';
+                montoField.style.animation = 'slideInUp 0.3s ease-out';
+                montoInput.required = true;
+            } else {
+                montoField.style.display = 'none';
+                montoInput.required = false;
+                montoInput.value = '';
+            }
+        });
+    });
+    
+    // Toggle password visibility
+    if (toggleBtn1) {
+        toggleBtn1.addEventListener('click', function() {
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon1.className = 'fas fa-eye-slash';
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon1.className = 'fas fa-eye';
+            }
+        });
+    }
+    
+    if (toggleBtn2) {
+        toggleBtn2.addEventListener('click', function() {
+            if (confirmInput.type === 'password') {
+                confirmInput.type = 'text';
+                eyeIcon2.className = 'fas fa-eye-slash';
+            } else {
+                confirmInput.type = 'password';
+                eyeIcon2.className = 'fas fa-eye';
+            }
+        });
+    }
+    
+    // Password strength checker
+    function checkPasswordStrength(password) {
+        let score = 0;
+        let feedback = '';
+        
+        if (password.length >= 6) score += 1;
+        if (password.length >= 8) score += 1;
+        if (/[A-Z]/.test(password)) score += 1;
+        if (/[a-z]/.test(password)) score += 1;
+        if (/[0-9]/.test(password)) score += 1;
+        if (/[^A-Za-z0-9]/.test(password)) score += 1;
+        
+        if (password.length === 0) {
+            strengthDiv.innerHTML = '';
+        } else if (score < 3) {
+            feedback = '<span style="color: var(--danger);"><i class="fas fa-exclamation-triangle"></i> Contraseña débil</span>';
+        } else if (score < 5) {
+            feedback = '<span style="color: var(--warning);"><i class="fas fa-shield-alt"></i> Contraseña regular</span>';
+        } else {
+            feedback = '<span style="color: var(--success);"><i class="fas fa-check-circle"></i> Contraseña fuerte</span>';
+        }
+        
+        strengthDiv.innerHTML = feedback;
+        return score >= 3;
+    }
+    
+    // Password match checker
+    function checkPasswordMatch() {
+        const password = passwordInput.value;
+        const confirm = confirmInput.value;
+        
+        if (confirm.length === 0) {
+            matchDiv.innerHTML = '';
+            return false;
+        }
+        
+        if (password === confirm) {
+            matchDiv.innerHTML = '<span style="color: var(--success);"><i class="fas fa-check-circle"></i> Las contraseñas coinciden</span>';
+            confirmInput.classList.remove('is-invalid');
+            confirmInput.classList.add('is-valid');
+            return true;
+        } else {
+            matchDiv.innerHTML = '<span style="color: var(--danger);"><i class="fas fa-times-circle"></i> Las contraseñas no coinciden</span>';
+            confirmInput.classList.remove('is-valid');
+            confirmInput.classList.add('is-invalid');
+            return false;
+        }
+    }
+    
+    // Event listeners para validación en tiempo real
+    passwordInput.addEventListener('input', function() {
+        checkPasswordStrength(this.value);
+        if (confirmInput.value) {
+            checkPasswordMatch();
+        }
+    });
+    
+    confirmInput.addEventListener('input', checkPasswordMatch);
+    
+    // Format monto input
+    if (montoInput) {
+        montoInput.addEventListener('input', function() {
+            const value = this.value.replace(/\D/g, '');
+            if (value) {
+                const formatted = new Intl.NumberFormat('es-CO').format(value);
+                this.setAttribute('placeholder', `$${formatted}`);
+            }
+        });
+    }
+    
+    // Form validation and submission
+    form.addEventListener('submit', function(e) {
+        const password = passwordInput.value;
+        const confirm = confirmInput.value;
+        const nombres = document.getElementById('nombres').value.trim();
+        const apellidos = document.getElementById('apellidos').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const terminos = document.getElementById('terminos').checked;
+        const rol = document.querySelector('input[name="rol"]:checked').value;
+        
+        let valid = true;
+        let errors = [];
+        
+        // Validaciones básicas
+        if (!nombres || !apellidos || !email || !password) {
+            errors.push('Todos los campos son obligatorios');
+            valid = false;
+        }
+        
+        if (password !== confirm) {
+            errors.push('Las contraseñas no coinciden');
+            valid = false;
+        }
+        
+        if (password.length < 6) {
+            errors.push('La contraseña debe tener mínimo 6 caracteres');
+            valid = false;
+        }
+        
+        if (!terminos) {
+            errors.push('Debes aceptar los términos y condiciones');
+            valid = false;
+        }
+        
+        if (rol === 'cliente' && (!montoInput.value || montoInput.value < 1000000)) {
+            errors.push('El monto mínimo para crédito es $1,000,000');
+            valid = false;
+        }
+        
+        // Email validation
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            errors.push('Ingresa un email válido');
+            valid = false;
+        }
+        
+        if (!valid) {
+            e.preventDefault();
+            
+            // Mostrar errores como alerta mejorada
+            const errorList = errors.map(error => `• ${error}`).join('\n');
+            alert(`Por favor corrige los siguientes errores:\n\n${errorList}`);
+            
+            return false;
+        }
+        
+        // Loading state con animación mejorada
+        submitBtn.innerHTML = '<span class="loading-spinner"></span> Creando cuenta e iniciando sesión...';
+        submitBtn.disabled = true;
+        btnText.style.display = 'none';
+        
+        // Re-enable after timeout as fallback
+        setTimeout(function() {
+            if (submitBtn.disabled) {
+                submitBtn.innerHTML = '<i class="fas fa-user-plus"></i> <span id="btnText">Crear mi Cuenta</span>';
+                submitBtn.disabled = false;
+            }
+        }, 20000);
+    });
+    
+    // Real-time validation styling
+    const inputs = form.querySelectorAll('input[type="text"], input[type="email"]');
+    inputs.forEach(function(input) {
+        input.addEventListener('blur', function() {
+            if (this.value.trim()) {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+            } else if (this.hasAttribute('required')) {
+                this.classList.remove('is-valid');
+                this.classList.add('is-invalid');
+            }
+        });
+        
+        input.addEventListener('focus', function() {
+            this.classList.remove('is-invalid', 'is-valid');
+        });
+    });
+    
+    // Mejorar experiencia UX
+    setTimeout(function() {
+        if (nombres && nombres.value) {
+            nombres.focus();
+        }
+    }, 500);
+});
+</script>
+{% endblock %}
