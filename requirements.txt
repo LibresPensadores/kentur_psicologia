@@ -3,3 +3,5 @@ psycopg2-binary>=2.9
 Pillow>=10.0
 requests >=2.28
 django-environ
+gunicorn
+whitenoise
