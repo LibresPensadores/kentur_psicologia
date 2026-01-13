@@ -71,6 +71,8 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'kenturapp.context_processors.cursos_inscritos',
+                'kenturapp.context_processors.actividades_urgentes',
             ],
         },
     },

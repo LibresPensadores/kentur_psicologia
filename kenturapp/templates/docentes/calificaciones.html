@@ -1,0 +1,266 @@
+{% extends 'baseDocente.html' %}
+{% load static %}
+
+{% block page_title %}Calificaciones | Kentur Docente{% endblock %}
+
+{% block breadcrumb %}Calificaciones{% endblock %}
+
+{% block extra_css %}
+<style>
+.filter-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+.table-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead {
+    background: var(--bg-body);
+}
+
+th {
+    padding: 12px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text-secondary);
+    border-bottom: 2px solid var(--border-color);
+}
+
+td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 14px;
+}
+
+tr:hover {
+    background: var(--bg-body);
+}
+
+.calificacion-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.calificacion-excelente {
+    background: #DCFCE7;
+    color: #166534;
+}
+
+.calificacion-buena {
+    background: #DBEAFE;
+    color: #1E40AF;
+}
+
+.calificacion-regular {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.calificacion-baja {
+    background: #FEE2E2;
+    color: #991B1B;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--primary-600);
+    margin-bottom: 4px;
+}
+
+.stat-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+</style>
+{% endblock %}
+
+{% block docente_content %}
+<div class="fade-in">
+    <!-- Header -->
+    <div class="mb-4">
+        <h1 class="h3 mb-2" style="color: var(--text-primary); font-weight: 700;">
+            <i class="fas fa-graduation-cap text-success me-2"></i>
+            Calificaciones
+        </h1>
+        <p class="text-muted mb-0">Gestiona todas las calificaciones de tus cursos</p>
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ total_entregas }}</div>
+            <div class="stat-label">
+                <i class="fas fa-file-upload me-1"></i>Total Entregas
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ calificadas }}</div>
+            <div class="stat-label">
+                <i class="fas fa-check-circle me-1"></i>Calificadas
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value text-warning">{{ pendientes }}</div>
+            <div class="stat-label">
+                <i class="fas fa-clock me-1"></i>Pendientes
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ promedio }}</div>
+            <div class="stat-label">
+                <i class="fas fa-chart-line me-1"></i>Promedio General
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="filter-card">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Curso</label>
+                <select name="curso" class="form-select" onchange="this.form.submit()">
+                    <option value="">Todos los cursos</option>
+                    {% for curso in cursos %}
+                    <option value="{{ curso.id }}" {% if curso_seleccionado == curso.id|stringformat:"s" %}selected{% endif %}>
+                        {{ curso.nombre }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Estado</label>
+                <select name="estado" class="form-select" onchange="this.form.submit()">
+                    <option value="">Todos los estados</option>
+                    <option value="calificada" {% if estado_seleccionado == 'calificada' %}selected{% endif %}>Calificada</option>
+                    <option value="entregada" {% if estado_seleccionado == 'entregada' %}selected{% endif %}>Entregada</option>
+                    <option value="retrasada" {% if estado_seleccionado == 'retrasada' %}selected{% endif %}>Retrasada</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <a href="{% url 'calificaciones_docente' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-redo me-2"></i>Limpiar Filtros
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Mensajes -->
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Tabla de Calificaciones -->
+    <div class="table-card">
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Estudiante</th>
+                        <th>Curso</th>
+                        <th>Actividad</th>
+                        <th>Fecha Entrega</th>
+                        <th>Calificación</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entrega in entregas %}
+                    <tr>
+                        <td>
+                            <strong>{{ entrega.estudiante.nombres }} {{ entrega.estudiante.apellidos }}</strong>
+                            <br>
+                            <small class="text-muted">{{ entrega.estudiante.email }}</small>
+                        </td>
+                        <td>{{ entrega.actividad.curso.nombre }}</td>
+                        <td>{{ entrega.actividad.titulo }}</td>
+                        <td>{{ entrega.fecha_entrega|date:"d/m/Y H:i" }}</td>
+                        <td>
+                            {% if entrega.calificacion %}
+                                {% if entrega.calificacion >= 4.0 %}
+                                    <span class="calificacion-badge calificacion-excelente">{{ entrega.calificacion }}</span>
+                                {% elif entrega.calificacion >= 3.0 %}
+                                    <span class="calificacion-badge calificacion-buena">{{ entrega.calificacion }}</span>
+                                {% elif entrega.calificacion >= 2.0 %}
+                                    <span class="calificacion-badge calificacion-regular">{{ entrega.calificacion }}</span>
+                                {% else %}
+                                    <span class="calificacion-badge calificacion-baja">{{ entrega.calificacion }}</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="text-muted">Sin calificar</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if entrega.estado == 'calificada' %}
+                                <span class="badge bg-success">Calificada</span>
+                            {% elif entrega.estado == 'entregada' %}
+                                <span class="badge bg-info">Entregada</span>
+                            {% elif entrega.estado == 'retrasada' %}
+                                <span class="badge bg-warning">Retrasada</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Pendiente</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'entregas_actividad' entrega.actividad.id %}" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-eye me-1"></i>Ver
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-5">
+                            <i class="fas fa-inbox fa-3x mb-3 d-block" style="opacity: 0.3;"></i>
+                            No hay entregas que mostrar
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

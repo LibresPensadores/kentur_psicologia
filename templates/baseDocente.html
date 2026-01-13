@@ -491,64 +491,52 @@ body {
             <span class="brand-text">Kentur Docente</span>
         </div>
         
-        <nav class="sidebar-nav">
-            <ul class="nav-list">
-                <li class="nav-item">
-                    <a href="{% url 'dashboard_docente' %}" class="nav-link {% block nav_dashboard %}{% endblock %}">
-                        <i class="fas fa-th-large"></i>
-                        <span>Dashboard</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="{% url 'mis_cursos' %}" class="nav-link {% block nav_cursos %}{% endblock %}">
-                        <i class="fas fa-book-open"></i>
-                        <span>Mis Cursos</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="#" class="nav-link">
-                        <i class="fas fa-tasks"></i>
-                        <span>Actividades</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="#" class="nav-link">
-                        <i class="fas fa-graduation-cap"></i>
-                        <span>Calificaciones</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="#" class="nav-link">
-                        <i class="fas fa-users"></i>
-                        <span>Estudiantes</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="#" class="nav-link">
-                        <i class="fas fa-folder-open"></i>
-                        <span>Recursos</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="#" class="nav-link">
-                        <i class="fas fa-chart-bar"></i>
-                        <span>Reportes</span>
-                    </a>
-                </li>
-                <li class="nav-item" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
-                    <a href="{% url 'home_view' %}" class="nav-link">
-                        <i class="fas fa-home"></i>
-                        <span>Ir al sitio</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="{% url 'logout_view' %}" class="nav-link">
-                        <i class="fas fa-sign-out-alt"></i>
-                        <span>Cerrar sesión</span>
-                    </a>
-                </li>
-            </ul>
-        </nav>
+<nav class="sidebar-nav">
+    <ul class="nav-list">
+        <li class="nav-item">
+            <a href="{% url 'dashboard_docente' %}" class="nav-link {% block nav_dashboard %}{% endblock %}">
+                <i class="fas fa-th-large"></i>
+                <span>Dashboard</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="{% url 'mis_cursos' %}" class="nav-link {% block nav_cursos %}{% endblock %}">
+                <i class="fas fa-book-open"></i>
+                <span>Mis Cursos</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="#" onclick="showComingSoon('Gestión de Estudiantes')" class="nav-link">
+                <i class="fas fa-users"></i>
+                <span>Estudiantes</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="{% url 'recursos_docente' %}" class="nav-link">
+                <i class="fas fa-folder-open"></i>
+                <span>Recursos</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="{% url 'calificaciones_docente' %}" class="nav-link">
+                <i class="fas fa-chart-bar"></i>
+                <span>Reportes</span>
+            </a>
+        </li>
+        <li class="nav-item" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+            <a href="{% url 'home_view' %}" class="nav-link">
+                <i class="fas fa-home"></i>
+                <span>Ir al sitio</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="{% url 'logout_view' %}" class="nav-link">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Cerrar sesión</span>
+            </a>
+        </li>
+    </ul>
+</nav>
     </aside>
 
     <!-- Header Superior -->

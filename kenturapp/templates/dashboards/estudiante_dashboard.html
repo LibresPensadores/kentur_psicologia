@@ -15,7 +15,7 @@
             </div>
             <div class="text-end">
                 <small class="d-block opacity-75">Ultimo acceso</small>
-                <strong>Hoy, {{ user.last_login|date:"H:i" }}</strong>
+                <strong>Hoy, {% if user.last_login %}{{ user.last_login|date:"H:i" }}{% else %}Sin registrar{% endif %}</strong>
             </div>
         </div>
         {% endif %}
@@ -55,7 +55,7 @@
                 <i class="bi bi-book"></i>
             </div>
             <div class="stat-value">{{ stats.total_cursos_inscritos }}</div>
-            <div class="stat-label">Cursos Inscritos</div>
+            <div class="stat-label">Cursos Disponibles</div>
             <hr style="margin: 1rem 0; opacity: 0.2;">
             <a href="{% url 'lista_cursos' %}" class="btn btn-sm btn-outline-primary w-100">
                 <i class="bi bi-arrow-right-circle"></i> Ver todos
@@ -130,58 +130,65 @@
             </div>
 
             {% if cursos_inscritos %}
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle">
-                        <thead>
-                            <tr>
-                                <th>Curso</th>
-                                <th>Docente</th>
-                                <th>Progreso</th>
-                                <th class="text-center">Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for curso in cursos_inscritos %}
-                            <tr>
-                                <td>
+                <div class="row g-3">
+                    {% for curso in cursos_inscritos %}
+                    <div class="col-md-6 col-lg-12">
+                        <div class="d-flex gap-3 p-3 border rounded-3" style="background: var(--bg-body); transition: all 0.3s ease; cursor: pointer;" 
+                             onmouseover="this.style.borderColor='var(--primary-500)'; this.style.boxShadow='0 4px 12px rgba(16, 185, 129, 0.15)';"
+                             onmouseout="this.style.borderColor='var(--border-color)'; this.style.boxShadow='none';">
+                            
+                            <!-- Icono del Curso -->
+                            <div style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--primary-500), var(--accent-500)); border-radius: 12px; color: white; font-weight: 700; font-size: 1.5rem; flex-shrink: 0;">
+                                <i class="bi bi-book-half"></i>
+                            </div>
+                            
+                            <!-- Información del Curso -->
+                            <div class="flex-grow-1 min-width: 0;">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
                                     <div>
-                                        <strong class="d-block">{{ curso.nombre }}</strong>
-                                        <small class="text-muted">
-                                            <i class="bi bi-tag"></i> {{ curso.codigo }}
+                                        <h6 class="mb-1 fw-bold">{{ curso.nombre }}</h6>
+                                        <small class="text-muted d-block">
+                                            <i class="bi bi-code-slash"></i> {{ curso.codigo }}
                                         </small>
                                     </div>
-                                </td>
-                                <td>
-                                    <div class="d-flex align-items-center gap-2">
-                                        <div class="user-avatar" style="width: 32px; height: 32px; font-size: 0.8rem;">
-                                            {% if curso.docente %}
-                                                {{ curso.docente.nombres|slice:":1"|upper }}
-                                            {% else %}
-                                                ?
-                                            {% endif %}
-                                        </div>
-                                        <span>{{ curso.docente.get_full_name|default:"Sin asignar" }}</span>
+                                    <span class="badge bg-success ms-2" style="white-space: nowrap;">
+                                        <i class="bi bi-check-circle"></i> Inscrito
+                                    </span>
+                                </div>
+                                
+                                <!-- Docente -->
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <div class="user-avatar" style="width: 28px; height: 28px; font-size: 0.75rem;">
+                                        {% if curso.docente %}
+                                            {{ curso.docente.nombres|slice:":1"|upper }}
+                                        {% else %}
+                                            ?
+                                        {% endif %}
                                     </div>
-                                </td>
-                                <td style="min-width: 150px;">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <div class="progress flex-grow-1" style="height: 8px;">
-                                            <div class="progress-bar" 
-                                                 style="width: {{ curso.progreso|default:0 }}%">
-                                            </div>
-                                        </div>
-                                        <small class="text-muted fw-bold">{{ curso.progreso|default:0 }}%</small>
+                                    <small class="text-muted">{{ curso.docente.get_full_name|default:"Sin asignar" }}</small>
+                                </div>
+                                
+                                <!-- Progreso -->
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-success" 
+                                         style="width: {{ curso.progreso|default:0 }}%; transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);">
                                     </div>
-                                </td>
-                                <td class="text-center">
-                                    <a href="#" class="btn btn-sm btn-primary">
-                                        <i class="bi bi-box-arrow-in-right"></i> Entrar
-                                    </a>
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
+                                </div>
+                                <small class="text-muted d-block mt-1">Progreso: {{ curso.progreso|default:0 }}%</small>
+                            </div>
+                            
+                            <!-- Botones de Acción -->
+                            <div class="d-flex gap-2 flex-column justify-content-center flex-shrink-0">
+                                <a href="{% url 'curso_abierto' curso.id %}" class="btn btn-sm btn-success" style="white-space: nowrap;">
+                                    <i class="bi bi-box-arrow-in-right"></i> Entrar
+                                </a>
+                                <a href="{% url 'detalle_curso_estudiante' curso.id %}" class="btn btn-sm btn-outline-primary" style="white-space: nowrap;">
+                                    <i class="bi bi-info-circle"></i> Detalles
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
                 </div>
             {% else %}
                 <div class="text-center py-5">
@@ -208,27 +215,40 @@
             {% if actividades_pendientes %}
                 <div class="list-group">
                     {% for actividad in actividades_pendientes %}
-                    <div class="list-group-item list-group-item-action">
-                        <div class="d-flex w-100 justify-content-between align-items-start">
+                    <div class="list-group-item list-group-item-action p-3" style="transition: all 0.3s ease;">
+                        <div class="d-flex w-100 justify-content-between align-items-start gap-3">
                             <div class="flex-grow-1">
-                                <h6 class="mb-2">{{ actividad.titulo }}</h6>
-                                <p class="mb-2 text-muted">
-                                    <i class="bi bi-book"></i> {{ actividad.curso.nombre }}
-                                </p>
+                                <div class="d-flex align-items-start gap-2 mb-2">
+                                    <div style="padding-top: 3px;">
+                                        <i class="bi bi-pencil-square" style="color: var(--primary-500); font-size: 1.2rem;"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1 fw-bold">{{ actividad.titulo }}</h6>
+                                        <p class="mb-1 text-muted" style="font-size: 0.9rem;">
+                                            <i class="bi bi-book"></i> {{ actividad.curso.nombre }}
+                                        </p>
+                                    </div>
+                                </div>
+                                
                                 <div class="d-flex gap-3 flex-wrap">
                                     <small class="text-muted">
                                         <i class="bi bi-calendar-event"></i> 
-                                        Vence: {{ actividad.fecha_entrega|date:"d/m/Y H:i" }}
+                                        Vence: <strong>{{ actividad.fecha_entrega|date:"d/m/Y" }}</strong>
+                                        {% if actividad.hora_entrega %}<strong>{{ actividad.hora_entrega|time:"H:i" }}</strong>{% endif %}
                                     </small>
-                                    {% if actividad.dias_restantes <= 2 %}
+                                    {% if actividad.dias_restantes <= 2 and actividad.dias_restantes >= 0 %}
                                     <span class="badge bg-danger">
-                                        <i class="bi bi-exclamation-triangle"></i> Vence pronto
+                                        <i class="bi bi-exclamation-triangle"></i> Vence en {{ actividad.dias_restantes }} día{% if actividad.dias_restantes != 1 %}s{% endif %}
+                                    </span>
+                                    {% elif actividad.dias_restantes < 0 %}
+                                    <span class="badge bg-dark">
+                                        <i class="bi bi-clock-history"></i> Vencida
                                     </span>
                                     {% endif %}
                                 </div>
                             </div>
                             <div>
-                                <a href="#" class="btn btn-sm btn-success">
+                                <a href="{% url 'entregar_actividad' actividad.id %}" class="btn btn-sm btn-success" style="white-space: nowrap;">
                                     <i class="bi bi-upload"></i> Entregar
                                 </a>
                             </div>

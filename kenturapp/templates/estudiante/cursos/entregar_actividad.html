@@ -1,0 +1,280 @@
+{% extends "baseStudent.html" %}
+
+{% block page_title %}Entregar - {{ actividad.titulo }} - Kentur{% endblock %}
+
+{% block student_hero %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div>
+            <h1 class="mb-3">Entregar Actividad</h1>
+            <p class="lead text-muted">{{ actividad.titulo }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block student_content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Información de la Actividad -->
+        <div class="student-card mb-4">
+            <h5 class="mb-4">
+                <i class="bi bi-info-circle"></i>
+                Información de la Actividad
+            </h5>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <h6 class="text-muted mb-1">Título</h6>
+                    <p class="fw-bold">{{ actividad.titulo }}</p>
+                </div>
+                <div class="col-md-6">
+                    <h6 class="text-muted mb-1">Curso</h6>
+                    <p class="fw-bold">{{ actividad.curso.nombre }}</p>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <h6 class="text-muted mb-1">Fecha de Vencimiento</h6>
+                    <p class="fw-bold">{{ actividad.fecha_entrega|date:"d/m/Y" }}</p>
+                </div>
+                <div class="col-md-6">
+                    <h6 class="text-muted mb-1">Docente</h6>
+                    <p class="fw-bold">{{ actividad.curso.docente.get_full_name|default:"Sin asignar" }}</p>
+                </div>
+            </div>
+
+            {% if actividad.descripcion %}
+            <hr>
+            <h6 class="text-muted mb-2">Descripción</h6>
+            <p>{{ actividad.descripcion }}</p>
+            {% endif %}
+        </div>
+
+        <!-- Formulario de Entrega -->
+        <div class="student-card">
+            <h5 class="mb-4">
+                <i class="bi bi-upload"></i>
+                {% if entrega %}
+                Actualizar Entrega
+                {% else %}
+                Entregar Actividad
+                {% endif %}
+            </h5>
+
+            {% if messages %}
+            <div class="alert alert-info alert-dismissible fade show" role="alert">
+                {% for message in messages %}
+                    {{ message }}
+                {% endfor %}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endif %}
+
+            <form method="POST" class="needs-validation">
+                {% csrf_token %}
+
+                <!-- Contenido de la Entrega -->
+                <div class="mb-4">
+                    <label for="contenido" class="form-label fw-bold">
+                        <i class="bi bi-pencil"></i>
+                        Contenido de tu Entrega
+                    </label>
+                    <textarea
+                        id="contenido"
+                        name="contenido"
+                        class="form-control form-control-lg"
+                        rows="8"
+                        placeholder="Escribe aquí tu respuesta o contenido de la actividad..."
+                        style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; border: 2px solid #e5e7eb; border-radius: 8px;"
+                    >{% if entrega %}{{ entrega.contenido }}{% endif %}</textarea>
+                    <small class="d-block mt-2 text-muted">
+                        <i class="bi bi-info-circle"></i>
+                        Máximo 5000 caracteres
+                    </small>
+                </div>
+
+                <!-- Información de Estado -->
+                {% if entrega %}
+                <div class="alert alert-info mb-4">
+                    <i class="bi bi-info-circle-fill"></i>
+                    <strong>Entrega anterior:</strong>
+                    <p class="mb-0 mt-2">
+                        Fecha: <strong>{{ entrega.fecha_entrega|date:"d/m/Y H:i" }}</strong><br>
+                        Estado: <strong class="text-capitalize">{{ entrega.estado }}</strong>
+                    </p>
+                </div>
+                {% endif %}
+
+                <!-- Botones de Acción -->
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg flex-grow-1">
+                        <i class="bi bi-check-circle"></i>
+                        {% if entrega %}
+                        Actualizar Entrega
+                        {% else %}
+                        Entregar Actividad
+                        {% endif %}
+                    </button>
+                    <a href="{% url 'curso_abierto' actividad.curso.id %}" class="btn btn-outline-secondary btn-lg">
+                        <i class="bi bi-arrow-left"></i>
+                        Cancelar
+                    </a>
+                </div>
+            </form>
+
+            <!-- Notas Importantes -->
+            <div class="alert alert-warning mt-4 mb-0">
+                <h6 class="mb-2">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    Notas Importantes
+                </h6>
+                <ul class="mb-0 small">
+                    <li>Asegúrate de entregar tu actividad antes de la fecha límite</li>
+                    <li>Una vez entregada, podrás actualizar tu entrega hasta el vencimiento</li>
+                    <li>El docente recibirá notificación de tu entrega</li>
+                    <li>Revisa bien tu contenido antes de enviar</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar Derecho -->
+    <div class="col-lg-4">
+        <!-- Tiempo Restante -->
+        <div class="student-card mb-4">
+            <h6 class="mb-3">
+                <i class="bi bi-clock"></i>
+                Tiempo Restante
+            </h6>
+            {% with dias_restantes=actividad.fecha_entrega|add:"-1d" %}
+                {% if dias_restantes > "now" %}
+                    {% with diferencia=actividad.fecha_entrega|add:"-1d" %}
+                    <div class="alert alert-info mb-0">
+                        <h5 class="mb-2 fw-bold">Vence en</h5>
+                        <p class="mb-0">{{ actividad.fecha_entrega|date:"d \d\e F \d\e Y" }}</p>
+                    </div>
+                    {% endwith %}
+                {% else %}
+                    <div class="alert alert-danger mb-0">
+                        <h5 class="mb-2 fw-bold">Vencida</h5>
+                        <p class="mb-0">Esta actividad ya ha vencido</p>
+                    </div>
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        <!-- Estado de tu Entrega -->
+        {% if entrega %}
+        <div class="student-card mb-4">
+            <h6 class="mb-3">
+                <i class="bi bi-check-lg"></i>
+                Tu Entrega
+            </h6>
+            <div class="alert alert-success mb-0">
+                <p class="mb-1">
+                    <strong>Estado:</strong>
+                    <span class="badge bg-success">{{ entrega.estado|upper }}</span>
+                </p>
+                <p class="mb-1">
+                    <strong>Fecha:</strong><br>
+                    {{ entrega.fecha_entrega|date:"d/m/Y H:i" }}
+                </p>
+                {% if entrega.calificacion %}
+                <p class="mb-0">
+                    <strong>Calificación:</strong><br>
+                    <span class="fw-bold" style="font-size: 1.2rem; color: #10b981;">
+                        {{ entrega.calificacion }}/100
+                    </span>
+                </p>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="student-card">
+            <h6 class="mb-3">
+                <i class="bi bi-inbox"></i>
+                Sin Entrega
+            </h6>
+            <p class="text-muted small mb-0">
+                Aún no has entregado esta actividad. ¡Complétala y envíala para que el docente la revise!
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .student-card {
+        background: var(--white);
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        transition: all 0.3s ease;
+    }
+
+    .student-card:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .form-label {
+        color: var(--gray-900);
+        font-size: 1rem;
+    }
+
+    .form-control {
+        font-size: 0.95rem;
+        padding: 0.75rem 1rem;
+    }
+
+    .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(16, 185, 129, 0.15);
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 200px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #10b981, #059669);
+        border: none;
+        font-weight: 600;
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #059669, #047857);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+
+    .alert {
+        border: none;
+        border-radius: 8px;
+    }
+
+    .badge {
+        font-weight: 600;
+        padding: 0.4rem 0.8rem;
+    }
+
+    h5 {
+        color: var(--gray-900);
+        font-weight: 700;
+    }
+
+    h6 {
+        color: var(--gray-800);
+        font-weight: 600;
+    }
+
+    ul li {
+        margin-bottom: 0.5rem;
+    }
+</style>
+
+{% endblock %}

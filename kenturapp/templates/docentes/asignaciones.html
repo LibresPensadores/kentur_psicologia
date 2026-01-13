@@ -1,0 +1,122 @@
+{% extends "baseDocente.html" %}
+
+{% block page_title %}Mis Asignaciones - Kentur{% endblock %}
+
+{% block nav_asignaciones %}active{% endblock %}
+
+{% block breadcrumb %}Asignaciones de Cursos{% endblock %}
+
+{% block docente_content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="page-title">
+                <i class="fas fa-tasks text-primary me-3"></i>
+                Mis Asignaciones
+            </h1>
+            <p class="page-subtitle text-muted">Cursos asignados por administrador</p>
+        </div>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-header">
+            <span class="stat-label">Total Asignaciones</span>
+            <div class="stat-icon"><i class="fas fa-tasks"></i></div>
+        </div>
+        <div class="stat-value">{{ total_asignaciones }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-header">
+            <span class="stat-label">Activas</span>
+            <div class="stat-icon"><i class="fas fa-play-circle"></i></div>
+        </div>
+        <div class="stat-value">{{ activas }}</div>
+    </div>
+</div>
+
+<!-- Asignaciones Table -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-list me-2"></i>
+            Mis Asignaciones
+        </h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Curso</th>
+                    <th>Código</th>
+                    <th>Máx Estudiantes</th>
+                    <th>Inscritos</th>
+                    <th>Avance</th>
+                    <th>Estado</th>
+                    <th>Fecha Asignación</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for asignacion in asignaciones %}
+                <tr data-asignacion-id="{{ asignacion.id }}">
+                    <td>
+                        <strong>{{ asignacion.curso.nombre }}</strong>
+                        <br>
+                        <small class="text-muted">{{ asignacion.curso.codigo }}</small>
+                    </td>
+                    <td>
+                        <span class="badge bg-secondary">{{ asignacion.curso.codigo }}</span>
+                    </td>
+                    <td class="text-center">
+                        <span class="badge bg-info">{{ asignacion.max_estudiantes }}</span>
+                    </td>
+                    <td class="text-center">
+                        <span class="badge bg-success">{{ asignacion.codigos_usados }}</span>
+                    </td>
+                    <td>
+                        <div class="progress" style="height: 20px;">
+                            <div class="progress-bar" role="progressbar" 
+                                 style="width: {{ asignacion.porcentaje_inscripcion }}%"
+                                 aria-valuenow="{{ asignacion.porcentaje_inscripcion }}" 
+                                 aria-valuemin="0" aria-valuemax="100">
+                                {{ asignacion.porcentaje_inscripcion|floatformat:0 }}%
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        {% if asignacion.estado == 'activo' %}
+                            <span class="badge bg-success">Activo</span>
+                        {% elif asignacion.estado == 'finalizado' %}
+                            <span class="badge bg-secondary">Finalizado</span>
+                        {% else %}
+                            <span class="badge bg-warning">{{ asignacion.get_estado_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <small>{{ asignacion.fecha_asignacion|date:"d/m/Y" }}</small>
+                    </td>
+                    <td>
+                        <a href="{% url 'docente_detalle_asignacion' asignacion.id %}" 
+                           class="btn btn-sm btn-primary">
+                            <i class="fas fa-eye me-1"></i>
+                            Ver Códigos
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center py-5">
+                        <p class="text-muted">No tienes asignaciones aún</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

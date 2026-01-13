@@ -1,0 +1,335 @@
+{% extends 'baseDocente.html' %}
+{% load static %}
+
+{% block page_title %}Entregas - {{ actividad.titulo }} | Kentur Docente{% endblock %}
+
+{% block nav_cursos %}active{% endblock %}
+
+{% block breadcrumb %}Cursos / {{ actividad.curso.nombre }} / Actividades / Entregas{% endblock %}
+
+{% block extra_css %}
+<style>
+.entrega-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    transition: var(--transition);
+}
+
+.entrega-card:hover {
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary-500);
+}
+
+.student-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.student-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 18px;
+}
+
+.student-details h4 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.student-details p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.entrega-meta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.entrega-meta i {
+    margin-right: 4px;
+}
+
+.calificacion-display {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--primary-600);
+}
+
+.comentarios-box {
+    background: var(--bg-body);
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--primary-600);
+    margin-bottom: 4px;
+}
+
+.stat-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-secondary);
+}
+
+.empty-state i {
+    font-size: 64px;
+    margin-bottom: 20px;
+    opacity: 0.3;
+}
+</style>
+{% endblock %}
+
+{% block docente_content %}
+<div class="fade-in">
+    <!-- Header -->
+    <div class="mb-4">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+                <h1 class="h3 mb-2" style="color: var(--text-primary); font-weight: 700;">
+                    <i class="fas fa-file-upload text-success me-2"></i>
+                    Entregas - {{ actividad.titulo }}
+                </h1>
+                <p class="text-muted mb-1">
+                    <i class="fas fa-book me-1"></i> {{ actividad.curso.nombre }}
+                </p>
+                <p class="text-muted mb-0">
+                    <i class="fas fa-calendar me-1"></i> 
+                    Fecha límite: {{ actividad.fecha_entrega|date:"d/m/Y" }} {{ actividad.hora_entrega }}
+                </p>
+            </div>
+            <a href="{% url 'actividades_curso' actividad.curso.id %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Volver a Actividades
+            </a>
+        </div>
+
+        <!-- Descripción de la actividad -->
+        <div class="docente-card">
+            <h5 class="mb-2">Descripción:</h5>
+            <p class="mb-0">{{ actividad.descripcion }}</p>
+        </div>
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ total_entregas }}</div>
+            <div class="stat-label">
+                <i class="fas fa-file-upload me-1"></i>Total Entregas
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ entregas_calificadas }}</div>
+            <div class="stat-label">
+                <i class="fas fa-check-circle me-1"></i>Calificadas
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ entregas_pendientes }}</div>
+            <div class="stat-label">
+                <i class="fas fa-clock me-1"></i>Pendientes
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value text-warning">{{ entregas_tardias }}</div>
+            <div class="stat-label">
+                <i class="fas fa-exclamation-triangle me-1"></i>Tardías
+            </div>
+        </div>
+    </div>
+
+    <!-- Mensajes -->
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Lista de Entregas -->
+    {% if entregas %}
+        {% for entrega in entregas %}
+        <div class="entrega-card">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <div class="student-info">
+                        <div class="student-avatar">
+                            {{ entrega.estudiante.nombres|slice:":1"|upper }}
+                        </div>
+                        <div class="student-details">
+                            <h4>{{ entrega.estudiante.nombres }} {{ entrega.estudiante.apellidos }}</h4>
+                            <p>{{ entrega.estudiante.email }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="entrega-meta">
+                        <span>
+                            <i class="fas fa-calendar"></i>
+                            {{ entrega.fecha_entrega|date:"d/m/Y H:i" }}
+                        </span>
+                        <span>
+                            {% if entrega.estado == 'calificada' %}
+                                <span class="badge bg-success">Calificada</span>
+                            {% elif entrega.estado == 'entregada' %}
+                                <span class="badge bg-info">Entregada</span>
+                            {% elif entrega.estado == 'retrasada' %}
+                                <span class="badge bg-warning">Retrasada</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Pendiente</span>
+                            {% endif %}
+                        </span>
+                        {% if entrega.fecha_limite_superada %}
+                            <span class="badge bg-danger">
+                                <i class="fas fa-exclamation-triangle"></i> Tardía
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    {% if entrega.comentarios %}
+                    <div class="comentarios-box">
+                        <strong><i class="fas fa-comment me-1"></i> Comentarios:</strong>
+                        <p class="mb-0 mt-1">{{ entrega.comentarios }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-3 text-center">
+                    {% if entrega.calificacion %}
+                        <div class="calificacion-display">{{ entrega.calificacion }}</div>
+                        <small class="text-muted">/ {{ actividad.puntaje_maximo }}</small>
+                    {% else %}
+                        <span class="text-muted">Sin calificar</span>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-3">
+                    <div class="d-flex flex-column gap-2">
+                        <a href="{% url 'descargar_entrega' entrega.id %}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-download me-1"></i>Descargar
+                        </a>
+                        <button class="btn btn-sm btn-primary" onclick="calificarEntrega({{ entrega.id }}, '{{ entrega.estudiante.nombres }} {{ entrega.estudiante.apellidos }}', {{ entrega.calificacion|default:'null' }}, '{{ entrega.comentarios|escapejs }}')">
+                            <i class="fas fa-star me-1"></i>
+                            {% if entrega.calificacion %}Editar Nota{% else %}Calificar{% endif %}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <h3>No hay entregas aún</h3>
+            <p>Los estudiantes aún no han entregado esta actividad.</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Modal Calificar -->
+<div class="modal fade" id="modalCalificar" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Calificar Entrega</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="formCalificar" method="POST">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <p class="mb-3">
+                        <strong>Estudiante:</strong> <span id="estudianteNombre"></span>
+                    </p>
+                    <div class="mb-3">
+                        <label class="form-label">Calificación (0 - {{ actividad.puntaje_maximo }}) *</label>
+                        <input type="number" class="form-control" name="calificacion" id="calificacion" 
+                               step="0.1" min="0" max="{{ actividad.puntaje_maximo }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Comentarios</label>
+                        <textarea class="form-control" name="comentarios" id="comentarios" rows="4" 
+                                  placeholder="Escribe tus comentarios sobre la entrega..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Guardar Calificación
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function calificarEntrega(id, nombre, calificacion, comentarios) {
+    document.getElementById('estudianteNombre').textContent = nombre;
+    document.getElementById('formCalificar').action = "{% url 'calificar_entrega' 0 %}".replace('0', id);
+    
+    if (calificacion !== null) {
+        document.getElementById('calificacion').value = calificacion;
+    } else {
+        document.getElementById('calificacion').value = '';
+    }
+    
+    document.getElementById('comentarios').value = comentarios || '';
+    
+    new bootstrap.Modal(document.getElementById('modalCalificar')).show();
+}
+
+// Reset modal al cerrar
+document.getElementById('modalCalificar').addEventListener('hidden.bs.modal', function() {
+    document.getElementById('formCalificar').reset();
+});
+</script>
+{% endblock %}

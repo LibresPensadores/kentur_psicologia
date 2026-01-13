@@ -488,6 +488,40 @@ body {
     transform: translateX(5px);
 }
 
+/* ===== DROPDOWN MENU MEJORADO ===== */
+.dropdown-menu {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: var(--shadow-lg);
+    padding: 0.5rem;
+}
+
+.dropdown-menu .dropdown-item {
+    border-radius: 8px;
+    color: var(--text-primary);
+    transition: all 0.2s ease;
+}
+
+.dropdown-menu .dropdown-item:hover {
+    background: rgba(59, 130, 246, 0.1);
+    color: var(--primary-600);
+}
+
+.dropdown-menu .dropdown-item:hover i:last-child {
+    opacity: 1 !important;
+    transform: translateX(4px);
+}
+
+.dropdown-menu-lg {
+    max-width: 400px;
+}
+
+.dropdown-divider {
+    background-color: var(--border-color);
+    opacity: 0.5;
+}
+
 /* ===== RESPONSIVE ===== */
 @media (max-width: 991px) {
     .student-hero h1 {
@@ -564,10 +598,42 @@ body {
                             <i class="bi bi-house-door"></i> Inicio
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'lista_cursos' %}">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
                             <i class="bi bi-book"></i> Mis Cursos
                         </a>
+                        <ul class="dropdown-menu dropdown-menu-lg" style="min-width: 380px; max-height: 500px; overflow-y: auto;">
+                            {% if cursos_inscritos_navbar %}
+                                {% for curso in cursos_inscritos_navbar %}
+                                <li>
+                                    <a class="dropdown-item d-flex gap-2 align-items-start p-2" href="{% url 'curso_abierto' curso.id %}" style="border-radius: 8px; margin: 0.25rem 0.5rem; transition: all 0.2s ease;">
+                                        <div style="width: 36px; height: 36px; border-radius: 8px; background: linear-gradient(135deg, var(--primary-500), var(--accent-500)); color: white; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 600; font-size: 0.8rem;">
+                                            <i class="bi bi-book-half"></i>
+                                        </div>
+                                        <div class="flex-grow-1" style="min-width: 0;">
+                                            <div style="font-weight: 600; color: var(--text-primary); font-size: 0.95rem;">{{ curso.nombre|truncatewords:4 }}</div>
+                                            <small style="color: var(--text-muted); display: block;">{{ curso.codigo }}</small>
+                                        </div>
+                                        <i class="bi bi-arrow-right" style="opacity: 0; transition: opacity 0.2s ease; font-size: 1rem;"></i>
+                                    </a>
+                                </li>
+                                {% endfor %}
+                                <li><hr class="dropdown-divider" style="margin: 0.5rem 0;"></li>
+                                <li>
+                                    <a class="dropdown-item text-center py-2 fw-bold" href="{% url 'lista_cursos' %}" style="color: var(--primary-500); font-size: 0.9rem;">
+                                        <i class="bi bi-plus-circle"></i> Ver todos los cursos
+                                    </a>
+                                </li>
+                            {% else %}
+                                <li>
+                                    <a class="dropdown-item text-center py-3" href="{% url 'lista_cursos' %}">
+                                        <i class="bi bi-inbox" style="font-size: 2rem; color: var(--text-muted); opacity: 0.5;"></i>
+                                        <p style="margin-top: 0.5rem; color: var(--text-muted); font-size: 0.9rem;">No tienes cursos inscritos</p>
+                                        <small style="color: var(--primary-500); font-weight: 600;">Explorar cursos</small>
+                                    </a>
+                                </li>
+                            {% endif %}
+                        </ul>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'simulador_credito' %}">

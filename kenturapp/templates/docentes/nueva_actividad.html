@@ -1,0 +1,147 @@
+{% extends "baseDocente.html" %}
+
+{% block page_title %}Nueva Actividad - {{ curso.nombre }} - Kentur{% endblock %}
+
+{% block breadcrumb %}
+    <a href="{% url 'mis_cursos' %}">Mis Cursos</a> / 
+    <a href="{% url 'detalle_curso_docente' curso.id %}">{{ curso.nombre }}</a> / 
+    Nueva Actividad
+{% endblock %}
+
+{% block docente_content %}
+<div class="row">
+    <div class="col-lg-8 offset-lg-2">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h4 class="card-title mb-0">
+                    <i class="fas fa-plus-circle me-2"></i>
+                    Crear Nueva Actividad
+                </h4>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="card-body">
+                    <!-- Información Básica -->
+                    <h5 class="mb-3">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Información Básica
+                    </h5>
+                    <hr>
+
+                    <div class="row mb-3">
+                        <div class="col-md-8">
+                            <label class="form-label">Título *</label>
+                            <input type="text" class="form-control" name="titulo" placeholder="Ej: Ensayo sobre..." required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Tipo *</label>
+                            <select class="form-select" name="tipo" required>
+                                <option value="">Seleccionar...</option>
+                                {% for value, label in tipos_actividad %}
+                                    <option value="{{ value }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Descripción *</label>
+                        <textarea class="form-control" name="descripcion" rows="4" placeholder="Describe la actividad..." required></textarea>
+                    </div>
+
+                    <!-- Fechas y Tiempos -->
+                    <h5 class="mb-3 mt-4">
+                        <i class="fas fa-calendar-alt me-2"></i>
+                        Fechas y Tiempos
+                    </h5>
+                    <hr>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Fecha de Entrega *</label>
+                            <input type="date" class="form-control" name="fecha_entrega" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Hora de Entrega</label>
+                            <input type="time" class="form-control" name="hora_entrega" value="23:59">
+                        </div>
+                    </div>
+
+                    <!-- Calificación -->
+                    <h5 class="mb-3 mt-4">
+                        <i class="fas fa-star me-2"></i>
+                        Calificación
+                    </h5>
+                    <hr>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Ponderación en el Curso (%) *</label>
+                            <input type="number" class="form-control" name="ponderacion" min="0" max="100" step="0.1" placeholder="0.0" required>
+                            <small class="text-muted">Porcentaje que representa en la calificación final</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Puntaje Máximo (0-5) *</label>
+                            <input type="number" class="form-control" name="puntaje_maximo" min="0" max="5" step="0.1" value="5" required>
+                        </div>
+                    </div>
+
+                    <!-- Entregas Tardías -->
+                    <h5 class="mb-3 mt-4">
+                        <i class="fas fa-hourglass-end me-2"></i>
+                        Entregas Tardías
+                    </h5>
+                    <hr>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="permite_entrega_tardia" id="permiteEntregaTardia">
+                            <label class="form-check-label" for="permiteEntregaTardia">
+                                Permitir entregas tardías
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="mb-3" id="penalizacionDiv" style="display: none;">
+                        <label class="form-label">Penalización por Entrega Tardía (puntos)</label>
+                        <input type="number" class="form-control" name="penalizacion_tardia" min="0" step="0.1" placeholder="0.5">
+                        <small class="text-muted">Puntos a descontar por cada día de retraso</small>
+                    </div>
+
+                    <!-- Archivo -->
+                    <h5 class="mb-3 mt-4">
+                        <i class="fas fa-file me-2"></i>
+                        Archivo Adjunto (Opcional)
+                    </h5>
+                    <hr>
+
+                    <div class="mb-3">
+                        <label class="form-label">Subir archivo</label>
+                        <input type="file" class="form-control" name="archivo">
+                        <small class="text-muted">Adjunta instrucciones, rúbrica o material de referencia</small>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-light d-flex justify-content-between">
+                    <a href="{% url 'detalle_curso_docente' curso.id %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save me-2"></i>
+                        Crear Actividad
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('permiteEntregaTardia').addEventListener('change', function() {
+    document.getElementById('penalizacionDiv').style.display = this.checked ? 'block' : 'none';
+});
+</script>
+
+{% endblock %}

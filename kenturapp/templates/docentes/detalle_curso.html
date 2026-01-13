@@ -3,23 +3,53 @@
 {% block page_title %}{{ curso.nombre }} - Kentur{% endblock %}
 
 {% block breadcrumb %}
-<a href="{% url 'mis_cursos' %}">Mis Cursos</a> / {{ curso.nombre }}
+    <a href="{% url 'mis_cursos' %}">Mis Cursos</a> / {{ curso.nombre }}
 {% endblock %}
 
 {% block docente_content %}
+<style>
+    /* Estilos para los tabs */
+    .nav-tabs {
+        border-bottom: 3px solid #e0e0e0;
+    }
+
+    .nav-tabs .nav-link {
+        color: #666;
+        font-weight: 500;
+        border: none;
+        border-bottom: 3px solid transparent;
+        padding: 12px 16px;
+        transition: all 0.3s ease;
+    }
+
+    .nav-tabs .nav-link:hover {
+        color: #007bff;
+        border-bottom-color: #007bff;
+        background-color: rgba(0, 123, 255, 0.05);
+    }
+
+    .nav-tabs .nav-link.active {
+        color: #007bff;
+        background-color: rgba(0, 123, 255, 0.08);
+        border-bottom-color: #007bff;
+        border-bottom: 3px solid #007bff;
+    }
+
+    .nav-tabs .nav-link i {
+        margin-right: 8px;
+    }
+</style>
 <!-- Header del Curso -->
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h2 class="mb-1">{{ curso.nombre }}</h2>
         <p class="text-muted mb-0">
-            <code>{{ curso.codigo }}</code> • 
-            {{ curso.creditos }} créditos • 
-            {{ curso.horas_semanales }} horas/semana •
+            <code>{{ curso.codigo }}</code> • {{ curso.creditos }} créditos • {{ curso.horas_semanales }} horas/semana •
             <span class="badge bg-secondary">{{ curso.get_nivel_display }}</span>
             {% if curso.activo %}
-            <span class="badge bg-success">Activo</span>
+                <span class="badge bg-success">Activo</span>
             {% else %}
-            <span class="badge bg-danger">Inactivo</span>
+                <span class="badge bg-danger">Inactivo</span>
             {% endif %}
         </p>
     </div>
@@ -28,199 +58,593 @@
             <i class="fas fa-arrow-left me-2"></i>
             Volver
         </a>
-        <button type="button" class="btn btn-primary" 
-                data-bs-toggle="modal" 
-                data-bs-target="#cursoModal"
-                onclick="prepararEditarCurso(this)"
-                data-url="{% url 'editar_curso' curso.id %}"
-                data-nombre="{{ curso.nombre }}"
-                data-codigo="{{ curso.codigo }}"
-                data-descripcion="{{ curso.descripcion }}"
-                data-creditos="{{ curso.creditos }}"
-                data-horas="{{ curso.horas_semanales }}"
-                data-nivel="{{ curso.nivel }}">
-            <i class="fas fa-edit me-2"></i>
-            Editar
-        </button>
     </div>
 </div>
 
 <!-- Estadísticas del Curso -->
 <div class="row g-4 mb-4">
-    <div class="col-md-4">
+    <div class="col-md-3">
         <div class="docente-card text-center">
-            <i class="fas fa-users text-primary mb-3" style="font-size: 2.5rem;"></i>
+            <i class="fas fa-users text-primary mb-3" style="font-size: 2.5rem"></i>
             <h3 class="mb-1">{{ total_estudiantes }}</h3>
-            <p class="text-muted mb-0">Estudiantes Inscritos</p>
+            <p class="text-muted mb-3">Estudiantes Inscritos</p>
+            <a href="{% url 'estudiantes_curso' curso.id %}" class="btn btn-primary btn-sm w-100">
+                <i class="fas fa-users me-2"></i>
+                Ver Estudiantes
+            </a>
         </div>
     </div>
-    
-    <div class="col-md-4">
+
+    <div class="col-md-3">
         <div class="docente-card text-center">
-            <i class="fas fa-calendar-alt text-success mb-3" style="font-size: 2.5rem;"></i>
-            <h3 class="mb-1">{{ curso.fecha_creacion|date:"d" }}</h3>
-            <p class="text-muted mb-0">{{ curso.fecha_creacion|date:"M Y" }}</p>
-            <small class="text-muted">Fecha de Creación</small>
+            <i class="fas fa-tasks text-success mb-3" style="font-size: 2.5rem"></i>
+            <h3 class="mb-1">{{ total_actividades }}</h3>
+            <p class="text-muted mb-3">Actividades</p>
+            <a href="{% url 'nueva_actividad' curso.id %}" class="btn btn-success btn-sm w-100">
+                <i class="fas fa-plus me-2"></i>
+                Crear
+            </a>
         </div>
     </div>
-    
-    <div class="col-md-4">
+
+    <div class="col-md-3">
         <div class="docente-card text-center">
-            <i class="fas fa-clock text-info mb-3" style="font-size: 2.5rem;"></i>
-            <h3 class="mb-1">{{ curso.horas_semanales }}</h3>
-            <p class="text-muted mb-0">Horas por Semana</p>
+            <i class="fas fa-file-alt text-info mb-3" style="font-size: 2.5rem"></i>
+            <h3 class="mb-1" id="totalExamenes">{{ curso.examenes.count }}</h3>
+            <p class="text-muted mb-3">Exámenes</p>
+            <a href="{% url 'nuevo_examen' curso.id %}" class="btn btn-info btn-sm w-100">
+                <i class="fas fa-plus me-2"></i>
+                Crear
+            </a>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="docente-card text-center">
+            <i class="fas fa-book text-warning mb-3" style="font-size: 2.5rem"></i>
+            <h3 class="mb-1" id="totalRecursos">{{ curso.materiales.count }}</h3>
+            <p class="text-muted mb-3">Recursos</p>
+            <button type="button" class="btn btn-warning btn-sm w-100" data-bs-toggle="modal" data-bs-target="#subirRecursoModal">
+                <i class="fas fa-plus me-2"></i>
+                Subir
+            </button>
         </div>
     </div>
 </div>
 
-<!-- Información del Curso -->
-<div class="row g-4">
-    <div class="col-md-8">
-        <div class="docente-card">
-            <h4 class="mb-3">
-                <i class="fas fa-info-circle me-2"></i>
-                Descripción del Curso
-            </h4>
-            {% if curso.descripcion %}
-            <p class="lead">{{ curso.descripcion }}</p>
-            {% else %}
-            <p class="text-muted fst-italic">No hay descripción disponible para este curso.</p>
-            <button type="button" class="btn btn-outline-primary btn-sm" 
-                    data-bs-toggle="modal" 
-                    data-bs-target="#cursoModal"
-                    onclick="prepararEditarCurso(this)"
-                    data-url="{% url 'editar_curso' curso.id %}"
-                    data-nombre="{{ curso.nombre }}"
-                    data-codigo="{{ curso.codigo }}"
-                    data-descripcion="{{ curso.descripcion }}"
-                    data-creditos="{{ curso.creditos }}"
-                    data-horas="{{ curso.horas_semanales }}"
-                    data-nivel="{{ curso.nivel }}">
-                <i class="fas fa-plus me-1"></i>
-                Agregar Descripción
-            </button>
-            {% endif %}
-        </div>
-    </div>
-    
-    <div class="col-md-4">
-        <div class="docente-card">
-            <h5 class="mb-3">
-                <i class="fas fa-cog me-2"></i>
-                Acciones Rápidas
-            </h5>
-            
-            <div class="d-grid gap-2">
-                <a href="{% url 'toggle_curso' curso.id %}" 
-                   class="btn btn-outline-{% if curso.activo %}warning{% else %}success{% endif %}">
-                    <i class="fas fa-toggle-{% if curso.activo %}on{% else %}off{% endif %} me-2"></i>
-                    {% if curso.activo %}Desactivar{% else %}Activar{% endif %} Curso
+<!-- Tabs de Contenido -->
+<ul class="nav nav-tabs mb-4" id="cursoTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="actividades-tab" data-bs-toggle="tab" data-bs-target="#actividades" type="button">
+            <i class="fas fa-tasks me-2"></i>
+            Actividades
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="examenes-tab" data-bs-toggle="tab" data-bs-target="#examenes" type="button">
+            <i class="fas fa-file-alt me-2"></i>
+            Exámenes
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="recursos-tab" data-bs-toggle="tab" data-bs-target="#recursos" type="button">
+            <i class="fas fa-book me-2"></i>
+            Recursos
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="cursoTabsContent">
+    <!-- Tab Actividades -->
+    <div class="tab-pane fade show active" id="actividades" role="tabpanel">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-tasks me-2"></i>
+                    Actividades del Curso
+                </h5>
+                <a href="{% url 'nueva_actividad' curso.id %}" class="btn btn-success btn-sm">
+                    <i class="fas fa-plus me-2"></i>
+                    Nueva Actividad
                 </a>
-                
-                <hr class="my-2">
-                
-                <button class="btn btn-outline-danger w-100" 
-                        data-bs-toggle="modal" 
-                        data-bs-target="#eliminarCursoModal"
-                        onclick="prepararEliminarCurso(this)"
-                        data-url="{% url 'eliminar_curso' curso.id %}"
-                        data-nombre="{{ curso.nombre }}"
-                        data-codigo="{{ curso.codigo }}"
-                        data-creditos="{{ curso.creditos }}"
-                        data-nivel="{{ curso.get_nivel_display }}">
-                    <i class="fas fa-trash me-2"></i>
-                    Eliminar Curso
-                </button>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Título</th>
+                            <th>Tipo</th>
+                            <th>Fecha Entrega</th>
+                            <th>Ponderación</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="actividadesTableBody">
+                        {% for actividad in actividades %}
+                        <tr data-actividad-id="{{ actividad.id }}">
+                            <td>
+                                <strong>{{ actividad.titulo }}</strong>
+                                <br>
+                                <small class="text-muted">{{ actividad.descripcion|truncatewords:10 }}</small>
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary">{{ actividad.get_tipo_display }}</span>
+                            </td>
+                            <td>{{ actividad.fecha_entrega|date:"d/m/Y" }} {{ actividad.hora_entrega|time:"H:i" }}</td>
+                            <td>
+                                <span class="badge bg-info">{{ actividad.ponderacion }}%</span>
+                            </td>
+                            <td>
+                                {% if actividad.bloqueada %}
+                                    <span class="badge bg-danger">Bloqueada</span>
+                                {% elif actividad.activa %}
+                                    <span class="badge bg-success">Activa</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Inactiva</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a href="{% url 'entregas_actividad' actividad.id %}" class="btn btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#editarActividadModal" onclick="editarActividad({{ actividad.id }})">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-danger" onclick="eliminarActividad({{ actividad.id }})">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4">
+                                <p class="text-muted mb-3">No hay actividades creadas aún</p>
+                                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#crearActividadModal">
+                                    <i class="fas fa-plus me-2"></i>
+                                    Crear Primera Actividad
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
         </div>
-        
-        <!-- Información Técnica -->
-        <div class="docente-card mt-4">
-            <h6 class="mb-3">
-                <i class="fas fa-info me-2"></i>
-                Información Técnica
-            </h6>
-            
-            <table class="table table-sm table-borderless">
-                <tbody>
-                    <tr>
-                        <td class="text-muted">ID:</td>
-                        <td><code>#{{ curso.id }}</code></td>
-                    </tr>
-                    <tr>
-                        <td class="text-muted">Código:</td>
-                        <td><strong>{{ curso.codigo }}</strong></td>
-                    </tr>
-                    <tr>
-                        <td class="text-muted">Créditos:</td>
-                        <td>{{ curso.creditos }}</td>
-                    </tr>
-                    <tr>
-                        <td class="text-muted">Nivel:</td>
-                        <td>{{ curso.get_nivel_display }}</td>
-                    </tr>
-                    <tr>
-                        <td class="text-muted">Estado:</td>
-                        <td>
-                            {% if curso.activo %}
-                            <span class="badge bg-success">Activo</span>
-                            {% else %}
-                            <span class="badge bg-danger">Inactivo</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+    </div>
+
+    <!-- Tab Exámenes -->
+    <div class="tab-pane fade" id="examenes" role="tabpanel">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-file-alt me-2"></i>
+                    Exámenes del Curso
+                </h5>
+                <a href="{% url 'nuevo_examen' curso.id %}" class="btn btn-info btn-sm">
+                    <i class="fas fa-plus me-2"></i>
+                    Nuevo Examen
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Título</th>
+                            <th>Tipo</th>
+                            <th>Fecha Inicio</th>
+                            <th>Duración</th>
+                            <th>Preguntas</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="examenesTableBody">
+                        {% for examen in curso.examenes.all %}
+                        <tr data-examen-id="{{ examen.id }}">
+                            <td>
+                                <strong>{{ examen.titulo }}</strong>
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary">{{ examen.get_tipo_examen_display }}</span>
+                            </td>
+                            <td>{{ examen.fecha_inicio|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                {% if examen.duracion_minutos %}
+                                    {{ examen.duracion_minutos }} min
+                                {% else %}
+                                    Sin límite
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge bg-info">{{ examen.preguntas_banco.count }}</span>
+                            </td>
+                            <td>
+                                {% if examen.estado == 'activo' %}
+                                    <span class="badge bg-success">Activo</span>
+                                {% elif examen.estado == 'borrador' %}
+                                    <span class="badge bg-warning">Borrador</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ examen.get_estado_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a href="{% url 'editar_examen' examen.id %}" class="btn btn-outline-primary" title="Editar y agregar preguntas">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-outline-danger" onclick="eliminarExamen({{ examen.id }})" title="Eliminar">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4">
+                                <p class="text-muted mb-3">No hay exámenes creados aún</p>
+                                <a href="{% url 'nuevo_examen' curso.id %}" class="btn btn-info">
+                                    <i class="fas fa-plus me-2"></i>
+                                    Crear Primer Examen
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab Recursos -->
+    <div class="tab-pane fade" id="recursos" role="tabpanel">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-book me-2"></i>
+                    Recursos Didácticos
+                </h5>
+                <button type="button" class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#subirRecursoModal">
+                    <i class="fas fa-plus me-2"></i>
+                    Subir Recurso
+                </button>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Título</th>
+                            <th>Tipo</th>
+                            <th>Fecha Subida</th>
+                            <th>Orden</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recursosTableBody">
+                        {% for material in curso.materiales.all %}
+                        <tr data-material-id="{{ material.id }}">
+                            <td>
+                                <strong>{{ material.titulo }}</strong>
+                                <br>
+                                <small class="text-muted">{{ material.descripcion|truncatewords:10 }}</small>
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary">{{ material.get_tipo_display }}</span>
+                            </td>
+                            <td>{{ material.fecha_subida|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                <span class="badge bg-info">{{ material.orden }}</span>
+                            </td>
+                            <td>
+                                {% if material.activo %}
+                                    <span class="badge bg-success">Visible</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Oculto</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    {% if material.archivo %}
+                                        <a href="{{ material.archivo.url }}" class="btn btn-outline-primary" target="_blank" title="Descargar archivo">
+                                            <i class="fas fa-download"></i>
+                                        </a>
+                                    {% elif material.url_externa %}
+                                        <a href="{{ material.url_externa }}" class="btn btn-outline-primary" target="_blank" title="Abrir enlace">
+                                            <i class="fas fa-external-link-alt"></i>
+                                        </a>
+                                    {% endif %}
+                                    <button type="button" class="btn btn-outline-warning" onclick="editarRecurso({{ material.id }})" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-danger" onclick="eliminarRecurso({{ material.id }})" title="Eliminar">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4">
+                                <p class="text-muted mb-3">No hay recursos subidos aún</p>
+                                <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#subirRecursoModal">
+                                    <i class="fas fa-plus me-2"></i>
+                                    Subir Primer Recurso
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>
 
-<!-- Modal para Editar (Reutilizar el mismo componente) -->
-{% include "docentes/components/modal_curso.html" %}
+<!-- Modal para Crear/Editar Recurso -->
+<div class="modal fade" id="subirRecursoModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="subirRecursoModalLabel">Subir Nuevo Recurso</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="recursoForm" method="POST">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <!-- Tipo de Recurso -->
+                    <div class="mb-3">
+                        <label for="tipoRecurso" class="form-label">Tipo de Recurso</label>
+                        <select class="form-control" id="tipoRecurso" name="tipo" required onchange="cambiarTipoRecurso(this.value)">
+                            <option value="">-- Selecciona un tipo --</option>
+                            <option value="documento">📄 Documento</option>
+                            <option value="video">🎥 Video</option>
+                            <option value="presentacion">🎯 Presentación</option>
+                            <option value="enlace">🔗 Enlace Externo</option>
+                            <option value="otro">📦 Otro</option>
+                        </select>
+                        <small class="text-muted">Selecciona qué tipo de contenido vas a compartir</small>
+                    </div>
 
-<!-- Modal para Eliminar -->
-{% include "docentes/components/modal_eliminar_curso.html" %}
+                    <!-- Título -->
+                    <div class="mb-3">
+                        <label for="tituloRecurso" class="form-label">Título del Recurso</label>
+                        <input type="text" class="form-control" id="tituloRecurso" name="titulo" placeholder="Ej: Clase de Zoom - Introducción a Python" required>
+                    </div>
+
+                    <!-- Descripción -->
+                    <div class="mb-3">
+                        <label for="descripcionRecurso" class="form-label">Descripción (Opcional)</label>
+                        <textarea class="form-control" id="descripcionRecurso" name="descripcion" rows="2" placeholder="Describe brevemente el contenido del recurso"></textarea>
+                    </div>
+
+                    <!-- URL Externa (para enlaces y Zoom) -->
+                    <div class="mb-3" id="urlExternaDiv" style="display: none;">
+                        <label for="urlExterna" class="form-label">URL del Recurso</label>
+                        <input type="url" class="form-control" id="urlExterna" name="url_externa" placeholder="https://zoom.us/j/123456789 o https://ejemplo.com/recurso">
+                        <small class="text-muted">Pega la URL de la clase de Zoom, video, o recurso externo</small>
+                    </div>
+
+                    <!-- Archivo -->
+                    <div class="mb-3" id="archivoDiv">
+                        <label for="archivoRecurso" class="form-label">Subir Archivo</label>
+                        <input type="file" class="form-control" id="archivoRecurso" name="archivo">
+                        <small class="text-muted">Formatos permitidos: PDF, Word, Excel, PowerPoint, etc.</small>
+                    </div>
+
+                    <!-- Orden -->
+                    <div class="mb-3">
+                        <label for="ordenRecurso" class="form-label">Orden de Visualización</label>
+                        <input type="number" class="form-control" id="ordenRecurso" name="orden" value="0" min="0">
+                        <small class="text-muted">Los números menores aparecerán primero</small>
+                    </div>
+
+                    <!-- Estado -->
+                    <div class="form-check mb-3">
+                        <input type="checkbox" class="form-check-input" id="activoRecurso" name="activo" checked>
+                        <label class="form-check-label" for="activoRecurso">
+                            Visible para estudiantes
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fas fa-upload me-2"></i>
+                        Guardar Recurso
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 
 <script>
-// Reutilizar la función de edición
-function prepararEditarCurso(btn) {
-    const url = btn.getAttribute('data-url');
-    const nombre = btn.getAttribute('data-nombre');
-    const codigo = btn.getAttribute('data-codigo');
-    const descripcion = btn.getAttribute('data-descripcion');
-    const creditos = btn.getAttribute('data-creditos');
-    const horas = btn.getAttribute('data-horas');
-    const nivel = btn.getAttribute('data-nivel');
-    
-    // Llenar formulario
-    document.getElementById('cursoForm').action = url;
-    document.getElementById('nombre').value = nombre;
-    document.getElementById('codigo').value = codigo;
-    document.getElementById('descripcion').value = descripcion || '';
-    document.getElementById('creditos').value = creditos;
-    document.getElementById('horas_semanales').value = horas;
-    document.getElementById('nivel').value = nivel;
-    
-    // Cambiar títulos
-    document.getElementById('cursoModalLabel').innerText = "Editar Curso";
-    document.getElementById('btnGuardar').innerText = "Actualizar Curso";
-}
+    // Cambiar tipo de recurso
+    function cambiarTipoRecurso(tipo) {
+        const urlDiv = document.getElementById('urlExternaDiv');
+        const archivoDiv = document.getElementById('archivoDiv');
+        const urlInput = document.getElementById('urlExterna');
+        const archivoInput = document.getElementById('archivoRecurso');
+        
+        if (tipo === 'enlace') {
+            urlDiv.style.display = 'block';
+            archivoDiv.style.display = 'none';
+            urlInput.required = true;
+            archivoInput.required = false;
+        } else {
+            urlDiv.style.display = 'none';
+            archivoDiv.style.display = 'block';
+            urlInput.required = false;
+            archivoInput.required = false;
+        }
+    }
 
-function prepararEliminarCurso(btn) {
-    const url = btn.getAttribute('data-url');
-    const nombre = btn.getAttribute('data-nombre');
-    const codigo = btn.getAttribute('data-codigo');
-    const creditos = btn.getAttribute('data-creditos');
-    const nivel = btn.getAttribute('data-nivel');
-    
-    // Actualizar formulario
-    document.getElementById('eliminarCursoForm').action = url;
-    
-    // Actualizar información del curso
-    document.getElementById('eliminar_curso_nombre').innerText = nombre;
-    document.getElementById('eliminar_curso_codigo').innerText = codigo;
-    document.getElementById('eliminar_curso_creditos').innerText = creditos;
-    document.getElementById('eliminar_curso_nivel').innerText = nivel;
-}
+    // Manejar envío del formulario de recurso
+    document.getElementById('recursoForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        const tipo = document.getElementById('tipoRecurso').value;
+        
+        if (!tipo) {
+            alert('Por favor selecciona un tipo de recurso');
+            return;
+        }
+        
+        // Si es enlace, validar URL
+        if (tipo === 'enlace' && !document.getElementById('urlExterna').value) {
+            alert('Debes proporcionar la URL del recurso');
+            return;
+        }
+        
+        fetch(`/docente/cursos/{{ curso.id }}/recursos/crear/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                // Limpiar formulario
+                document.getElementById('recursoForm').reset();
+                document.getElementById('urlExternaDiv').style.display = 'none';
+                // Cerrar modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('subirRecursoModal'));
+                modal.hide();
+                // Recargar página
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error al crear el recurso');
+        });
+    });
+
+    // Función para eliminar recurso
+    function eliminarRecurso(materialId) {
+        if (confirm('¿Estás seguro de que deseas eliminar este recurso? Esta acción no se puede deshacer.')) {
+            fetch(`/docente/cursos/{{ curso.id }}/recursos/${materialId}/eliminar/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al eliminar el recurso');
+            });
+        }
+    }
+
+    // Función para editar recurso
+    function editarRecurso(materialId) {
+        alert('Funcionalidad de edición próximamente');
+        // TODO: Implementar edición de recursos
+    }
 </script>
+
+<script>
+    // Función para eliminar examen
+    function eliminarExamen(examenId) {
+        if (confirm('¿Estás seguro de que deseas eliminar este examen? Esta acción no se puede deshacer.')) {
+            // Crear formulario temporal para POST
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/docente/examenes/${examenId}/eliminar/`;
+            
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || getCookie('csrftoken');
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'csrfmiddlewaretoken';
+            input.value = csrfToken;
+            
+            form.appendChild(input);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+
+    // Función para editar actividad
+    function editarActividad(actividadId) {
+        window.location.href = `/docente/actividades/${actividadId}/editar/`;
+    }
+
+    // Función para eliminar actividad
+    function eliminarActividad(actividadId) {
+        if (confirm('¿Estás seguro de que deseas eliminar esta actividad? Esta acción no se puede deshacer.')) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/docente/actividades/${actividadId}/eliminar/`;
+            
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || getCookie('csrftoken');
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'csrfmiddlewaretoken';
+            input.value = csrfToken;
+            
+            form.appendChild(input);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+
+    // Función para editar recurso
+    function editarRecurso(materialId) {
+        window.location.href = `/docente/materiales/${materialId}/editar/`;
+    }
+
+    // Función para eliminar recurso
+    function eliminarRecurso(materialId) {
+        if (confirm('¿Estás seguro de que deseas eliminar este recurso? Esta acción no se puede deshacer.')) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/docente/materiales/${materialId}/eliminar/`;
+            
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || getCookie('csrftoken');
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'csrfmiddlewaretoken';
+            input.value = csrfToken;
+            
+            form.appendChild(input);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+
+    // Función auxiliar para obtener cookies (CSRF)
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+
 {% endblock %}

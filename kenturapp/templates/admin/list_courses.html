@@ -33,10 +33,10 @@
                 <i class="fas fa-book-open"></i>
             </div>
         </div>
-        <div class="stat-value">{{ total_courses|default:0 }}</div>
+        <div class="stat-value">{{ courses.count|default:0 }}</div>
         <div class="stat-change positive">
             <i class="fas fa-arrow-up"></i>
-            <span>+12% este mes</span>
+            <span>Cursos activos</span>
         </div>
     </div>
 
@@ -50,7 +50,7 @@
         <div class="stat-value">{{ active_courses|default:0 }}</div>
         <div class="stat-change positive">
             <i class="fas fa-arrow-up"></i>
-            <span>+8% este mes</span>
+            <span>En ejecución</span>
         </div>
     </div>
 
@@ -64,21 +64,21 @@
         <div class="stat-value">{{ total_students|default:0 }}</div>
         <div class="stat-change positive">
             <i class="fas fa-arrow-up"></i>
-            <span>+25% este mes</span>
+            <span>Total matriculados</span>
         </div>
     </div>
 
     <div class="stat-card">
         <div class="stat-header">
-            <span class="stat-label">Ingresos Totales</span>
+            <span class="stat-label">Docentes</span>
             <div class="stat-icon">
-                <i class="fas fa-dollar-sign"></i>
+                <i class="fas fa-chalkboard-user"></i>
             </div>
         </div>
-        <div class="stat-value">${{ total_revenue|default:0|floatformat:0 }}</div>
+        <div class="stat-value">{{ total_docentes|default:0 }}</div>
         <div class="stat-change positive">
             <i class="fas fa-arrow-up"></i>
-            <span>+15% este mes</span>
+            <span>Instructores</span>
         </div>
     </div>
 </div>
@@ -106,19 +106,20 @@
                 <label class="form-label">Estado</label>
                 <select class="form-select" id="filterStatus">
                     <option value="">Todos los estados</option>
-                    <option value="active">Activos</option>
-                    <option value="inactive">Inactivos</option>
-                    <option value="draft">Borrador</option>
+                    <option value="activo">Activos</option>
+                    <option value="inactivo">Inactivos</option>
+                    <option value="finalizado">Finalizados</option>
                 </select>
             </div>
             <div class="col-md-3">
-                <label class="form-label">Categoría</label>
-                <select class="form-select" id="filterCategory">
-                    <option value="">Todas las categorías</option>
-                    <option value="tecnologia">Tecnología</option>
-                    <option value="negocios">Negocios</option>
-                    <option value="diseno">Diseño</option>
-                    <option value="marketing">Marketing</option>
+                <label class="form-label">Tipo</label>
+                <select class="form-select" id="filterType">
+                    <option value="">Todos los tipos</option>
+                    <option value="curso">Curso</option>
+                    <option value="taller">Taller</option>
+                    <option value="seminario">Seminario</option>
+                    <option value="diplomado">Diplomado</option>
+                    <option value="certificacion">Certificación</option>
                 </select>
             </div>
             <div class="col-md-2 d-flex align-items-end">
@@ -142,17 +143,6 @@
             <button class="btn btn-outline-primary btn-sm" id="refreshCourses">
                 <i class="fas fa-sync-alt"></i>
             </button>
-            <div class="dropdown">
-                <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                    <i class="fas fa-download me-1"></i>
-                    Exportar
-                </button>
-                <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="#"><i class="fas fa-file-excel me-2"></i>Excel</a></li>
-                    <li><a class="dropdown-item" href="#"><i class="fas fa-file-pdf me-2"></i>PDF</a></li>
-                    <li><a class="dropdown-item" href="#"><i class="fas fa-file-csv me-2"></i>CSV</a></li>
-                </ul>
-            </div>
         </div>
     </div>
     <div class="card-body p-0">
@@ -160,18 +150,13 @@
             <table class="table table-hover mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th>
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="selectAll">
-                            </div>
-                        </th>
                         <th>Curso</th>
-                        <th>Instructor</th>
-                        <th>Categoría</th>
+                        <th>Código</th>
+                        <th>Docente</th>
+                        <th>Tipo</th>
                         <th>Estudiantes</th>
-                        <th>Precio</th>
                         <th>Estado</th>
-                        <th>Fecha Creación</th>
+                        <th>Fecha Inicio</th>
                         <th>Acciones</th>
                     </tr>
                 </thead>
@@ -179,59 +164,53 @@
                     {% for course in courses %}
                     <tr data-course-id="{{ course.id }}">
                         <td>
-                            <div class="form-check">
-                                <input class="form-check-input course-checkbox" type="checkbox" value="{{ course.id }}">
+                            <div class="d-flex align-items-center">
+                                <div class="course-image me-3">
+                                    <div class="bg-primary rounded d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                        <i class="fas fa-book-open text-white"></i>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0">{{ course.nombre }}</h6>
+                                    <small class="text-muted">{{ course.descripcion|truncatewords:8|default:"Sin descripción" }}</small>
+                                </div>
                             </div>
                         </td>
                         <td>
-                            <div class="d-flex align-items-center">
-                                <div class="course-image me-3">
-                                    {% if course.imagen %}
-                                        <img src="{{ course.imagen.url }}" alt="{{ course.titulo }}" class="rounded" width="50" height="50">
-                                    {% else %}
-                                        <div class="bg-primary rounded d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
-                                            <i class="fas fa-book-open text-white"></i>
-                                        </div>
-                                    {% endif %}
-                                </div>
-                                <div>
-                                    <h6 class="mb-0">{{ course.titulo }}</h6>
-                                    <small class="text-muted">{{ course.descripcion|truncatewords:8 }}</small>
-                                </div>
-                            </div>
+                            <span class="badge bg-secondary">{{ course.codigo }}</span>
                         </td>
                         <td>
                             <div class="d-flex align-items-center">
                                 <div class="user-avatar me-2" style="width: 32px; height: 32px; font-size: 12px;">
-                                    {{ course.instructor.nombres|slice:":1"|upper }}
+                                    {{ course.docente.nombres|slice:":1"|upper }}
                                 </div>
                                 <div>
-                                    <div class="fw-medium">{{ course.instructor.nombres }} {{ course.instructor.apellidos }}</div>
-                                    <small class="text-muted">{{ course.instructor.email }}</small>
+                                    <div class="fw-medium">{{ course.docente.nombres }}</div>
+                                    <small class="text-muted">{{ course.docente.email }}</small>
                                 </div>
                             </div>
                         </td>
                         <td>
                             <span class="badge bg-info-subtle text-info">
-                                {{ course.categoria|default:"Sin categoría" }}
+                                {{ course.get_tipo_programa_display|default:"Sin tipo" }}
                             </span>
                         </td>
                         <td>
                             <div class="d-flex align-items-center">
                                 <i class="fas fa-users text-muted me-2"></i>
-                                <span>{{ course.total_students|default:0 }}</span>
+                                <span>{{ course.inscripciones.all|length|default:0 }}</span>
                             </div>
                         </td>
                         <td>
-                            <span class="fw-bold text-success">
-                                ${{ course.precio|floatformat:0 }}
-                            </span>
-                        </td>
-                        <td>
-                            {% if course.activo %}
+                            {% if course.activo and not course.finalizado %}
                                 <span class="badge bg-success-subtle text-success">
                                     <i class="fas fa-check-circle me-1"></i>
                                     Activo
+                                </span>
+                            {% elif course.finalizado %}
+                                <span class="badge bg-secondary-subtle text-secondary">
+                                    <i class="fas fa-flag-checkered me-1"></i>
+                                    Finalizado
                                 </span>
                             {% else %}
                                 <span class="badge bg-danger-subtle text-danger">
@@ -241,10 +220,11 @@
                             {% endif %}
                         </td>
                         <td>
-                            <div class="d-flex flex-column">
-                                <span>{{ course.fecha_creacion|date:"d/m/Y" }}</span>
-                                <small class="text-muted">{{ course.fecha_creacion|time:"H:i" }}</small>
-                            </div>
+                            {% if course.fecha_inicio %}
+                                <span>{{ course.fecha_inicio|date:"d/m/Y" }}</span>
+                            {% else %}
+                                <span class="text-muted">No definida</span>
+                            {% endif %}
                         </td>
                         <td>
                             <div class="dropdown">
@@ -253,26 +233,28 @@
                                 </button>
                                 <ul class="dropdown-menu">
                                     <li>
-                                        <a class="dropdown-item" href="#" onclick="editCourse({{ course.id }})">
+                                        <a class="dropdown-item" href="#" onclick="editCourse({{ course.id }}, '{{ course.nombre|escapejs }}', '{{ course.codigo }}', '{{ course.descripcion|escapejs }}', '{{ course.tipo_programa }}', '{{ course.nivel }}', '{{ course.docente.id }}', '{{ course.creditos }}', '{{ course.fecha_inicio|date:"Y-m-d"|default:"" }}', '{{ course.fecha_fin|date:"Y-m-d"|default:"" }}', {{ course.activo|lower }})">
                                             <i class="fas fa-edit me-2"></i>
                                             Editar
                                         </a>
                                     </li>
                                     <li>
-                                        <a class="dropdown-item" href="#" onclick="viewCourse({{ course.id }})">
+                                        <a class="dropdown-item" href="#">
                                             <i class="fas fa-eye me-2"></i>
                                             Ver Detalles
                                         </a>
                                     </li>
+                                    {% if course.activo and not course.finalizado %}
                                     <li>
-                                        <a class="dropdown-item" href="#" onclick="duplicateCourse({{ course.id }})">
-                                            <i class="fas fa-copy me-2"></i>
-                                            Duplicar
+                                        <a class="dropdown-item" href="#" onclick="finalizeCourse({{ course.id }}, '{{ course.nombre|escapejs }}')">
+                                            <i class="fas fa-flag-checkered me-2"></i>
+                                            Finalizar
                                         </a>
                                     </li>
+                                    {% endif %}
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
-                                        <a class="dropdown-item text-danger" href="#" onclick="deleteCourse({{ course.id }})">
+                                        <a class="dropdown-item text-danger" href="#" onclick="deleteCourse({{ course.id }}, '{{ course.nombre|escapejs }}')">
                                             <i class="fas fa-trash me-2"></i>
                                             Eliminar
                                         </a>
@@ -283,7 +265,7 @@
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="9" class="text-center py-5">
+                        <td colspan="8" class="text-center py-5">
                             <div class="empty-state">
                                 <i class="fas fa-book-open text-muted mb-3" style="font-size: 4rem;"></i>
                                 <h5 class="text-muted">No hay cursos registrados</h5>
@@ -300,177 +282,200 @@
             </table>
         </div>
     </div>
-    
-    <!-- Pagination -->
-    {% if courses.has_other_pages %}
-    <div class="card-footer">
-        <nav aria-label="Paginación de cursos">
-            <ul class="pagination justify-content-center mb-0">
-                {% if courses.has_previous %}
-                    <li class="page-item">
-                        <a class="page-link" href="?page=1">
-                            <i class="fas fa-angle-double-left"></i>
-                        </a>
-                    </li>
-                    <li class="page-item">
-                        <a class="page-link" href="?page={{ courses.previous_page_number }}">
-                            <i class="fas fa-angle-left"></i>
-                        </a>
-                    </li>
-                {% endif %}
-                
-                {% for num in courses.paginator.page_range %}
-                    {% if courses.number == num %}
-                        <li class="page-item active">
-                            <span class="page-link">{{ num }}</span>
-                        </li>
-                    {% elif num > courses.number|add:'-3' and num < courses.number|add:'3' %}
-                        <li class="page-item">
-                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
-                        </li>
-                    {% endif %}
-                {% endfor %}
-                
-                {% if courses.has_next %}
-                    <li class="page-item">
-                        <a class="page-link" href="?page={{ courses.next_page_number }}">
-                            <i class="fas fa-angle-right"></i>
-                        </a>
-                    </li>
-                    <li class="page-item">
-                        <a class="page-link" href="?page={{ courses.paginator.num_pages }}">
-                            <i class="fas fa-angle-double-right"></i>
-                        </a>
-                    </li>
-                {% endif %}
-            </ul>
-        </nav>
-    </div>
-    {% endif %}
 </div>
-{% endblock %}
 
-{% block extra_modals %}
-    {% include 'admin/modals/course_modal.html' %}
+<!-- Modal de Crear Curso -->
+<div class="modal fade" id="courseModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="courseModalTitle">Crear Nuevo Curso</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="courseForm" method="POST" action="{% url 'admin_create_course' %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Nombre del Curso *</label>
+                            <input type="text" class="form-control" name="nombre" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Código *</label>
+                            <input type="text" class="form-control" name="codigo" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Descripción</label>
+                        <textarea class="form-control" name="descripcion" rows="3"></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Tipo de Programa *</label>
+                            <select class="form-select" name="tipo_programa" required>
+                                <option value="">Seleccionar...</option>
+                                <option value="curso">Curso</option>
+                                <option value="taller">Taller</option>
+                                <option value="seminario">Seminario</option>
+                                <option value="diplomado">Diplomado</option>
+                                <option value="certificacion">Certificación</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Nivel *</label>
+                            <select class="form-select" name="nivel" required>
+                                <option value="">Seleccionar...</option>
+                                <option value="basico">Básico</option>
+                                <option value="intermedio">Intermedio</option>
+                                <option value="avanzado">Avanzado</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Docente *</label>
+                            <select class="form-select" name="docente" required>
+                                <option value="">Seleccionar docente...</option>
+                                {% for docente in docentes %}
+                                    <option value="{{ docente.id }}">{{ docente.nombres }} {{ docente.apellidos }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Créditos</label>
+                            <input type="number" class="form-control" name="creditos" value="3" min="1">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Fecha de Inicio</label>
+                            <input type="date" class="form-control" name="fecha_inicio">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Fecha de Fin</label>
+                            <input type="date" class="form-control" name="fecha_fin">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="activo" id="activoCheck" checked>
+                            <label class="form-check-label" for="activoCheck">
+                                Curso Activo
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Curso</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Editar Curso -->
+{% include "admin/components/course_modal.html" %}
+
 {% endblock %}
 
 {% block extra_js %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Search functionality
     const searchInput = document.getElementById('searchCourses');
     const filterStatus = document.getElementById('filterStatus');
-    const filterCategory = document.getElementById('filterCategory');
+    const filterType = document.getElementById('filterType');
     const clearFiltersBtn = document.getElementById('clearFilters');
     const refreshBtn = document.getElementById('refreshCourses');
     
-    // Search courses
     searchInput.addEventListener('input', debounce(function() {
         filterCourses();
     }, 300));
     
-    // Filter by status
-    filterStatus.addEventListener('change', function() {
-        filterCourses();
-    });
+    filterStatus.addEventListener('change', filterCourses);
+    filterType.addEventListener('change', filterCourses);
     
-    // Filter by category
-    filterCategory.addEventListener('change', function() {
-        filterCourses();
-    });
-    
-    // Clear filters
     clearFiltersBtn.addEventListener('click', function() {
         searchInput.value = '';
         filterStatus.value = '';
-        filterCategory.value = '';
+        filterType.value = '';
         filterCourses();
     });
     
-    // Refresh courses
     refreshBtn.addEventListener('click', function() {
-        const icon = this.querySelector('i');
-        icon.classList.add('fa-spin');
-        setTimeout(() => {
-            location.reload();
-        }, 1000);
-    });
-    
-    // Select all courses
-    const selectAllCheckbox = document.getElementById('selectAll');
-    const courseCheckboxes = document.querySelectorAll('.course-checkbox');
-    
-    selectAllCheckbox.addEventListener('change', function() {
-        courseCheckboxes.forEach(checkbox => {
-            checkbox.checked = this.checked;
-        });
-    });
-    
-    // Individual checkboxes
-    courseCheckboxes.forEach(checkbox => {
-        checkbox.addEventListener('change', function() {
-            const allChecked = Array.from(courseCheckboxes).every(cb => cb.checked);
-            const noneChecked = Array.from(courseCheckboxes).every(cb => !cb.checked);
-            
-            selectAllCheckbox.checked = allChecked;
-            selectAllCheckbox.indeterminate = !allChecked && !noneChecked;
-        });
+        location.reload();
     });
 });
 
-// Filter courses function
-function filterCourses() {
-    const searchTerm = document.getElementById('searchCourses').value.toLowerCase();
-    const statusFilter = document.getElementById('filterStatus').value;
-    const categoryFilter = document.getElementById('filterCategory').value;
-    const rows = document.querySelectorAll('#coursesTableBody tr[data-course-id]');
+function editCourse(id, nombre, codigo, descripcion, tipoPrograma, nivel, docente, creditos, fechaInicio, fechaFin, activo) {
+    document.getElementById('courseId').value = id;
+    document.getElementById('editNombre').value = nombre;
+    document.getElementById('editCodigo').value = codigo;
+    document.getElementById('editDescripcion').value = descripcion;
+    document.getElementById('editTipoPrograma').value = tipoPrograma;
+    document.getElementById('editNivel').value = nivel;
+    document.getElementById('editDocente').value = docente;
+    document.getElementById('editCreditos').value = creditos;
+    document.getElementById('editFechaInicio').value = fechaInicio;
+    document.getElementById('editFechaFin').value = fechaFin;
+    document.getElementById('editActivo').checked = activo;
     
-    rows.forEach(row => {
-        const courseTitle = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
-        const courseStatus = row.querySelector('.badge').textContent.toLowerCase().includes('activo') ? 'active' : 'inactive';
-        const courseCategory = row.querySelector('td:nth-child(4) .badge').textContent.toLowerCase();
-        
-        const matchesSearch = courseTitle.includes(searchTerm);
-        const matchesStatus = !statusFilter || courseStatus === statusFilter;
-        const matchesCategory = !categoryFilter || courseCategory.includes(categoryFilter.toLowerCase());
-        
-        if (matchesSearch && matchesStatus && matchesCategory) {
-            row.style.display = '';
-        } else {
-            row.style.display = 'none';
-        }
-    });
-}
-
-// Course actions
-function editCourse(courseId) {
-    console.log('Editando curso:', courseId);
-    // Aquí cargar los datos del curso en el modal
-    const modal = new bootstrap.Modal(document.getElementById('courseModal'));
-    document.getElementById('courseModalTitle').textContent = 'Editar Curso';
+    document.getElementById('editCourseForm').action = `/admin-panel/courses/${id}/edit/`;
+    
+    const modal = new bootstrap.Modal(document.getElementById('editCourseModal'));
     modal.show();
 }
 
-function viewCourse(courseId) {
-    console.log('Viendo curso:', courseId);
-    // Implementar vista de detalles
+function filterCourses() {
+    const searchTerm = document.getElementById('searchCourses').value.toLowerCase();
+    const statusFilter = document.getElementById('filterStatus').value;
+    const typeFilter = document.getElementById('filterType').value;
+    const rows = document.querySelectorAll('#coursesTableBody tr[data-course-id]');
+    
+    rows.forEach(row => {
+        const courseName = row.querySelector('h6').textContent.toLowerCase();
+        const courseStatus = row.querySelector('td:nth-child(6) .badge').textContent.toLowerCase();
+        const courseType = row.querySelector('td:nth-child(4) .badge').textContent.toLowerCase();
+        
+        const matchesSearch = courseName.includes(searchTerm);
+        const matchesStatus = !statusFilter || courseStatus.includes(statusFilter.toLowerCase());
+        const matchesType = !typeFilter || courseType.includes(typeFilter.toLowerCase());
+        
+        row.style.display = (matchesSearch && matchesStatus && matchesType) ? '' : 'none';
+    });
 }
 
-function duplicateCourse(courseId) {
-    if (confirm('¿Estás seguro de que quieres duplicar este curso?')) {
-        console.log('Duplicando curso:', courseId);
-        // Implementar duplicación
+function finalizeCourse(courseId, courseName) {
+    if (confirm(`¿Está seguro de que desea finalizar el curso "${courseName}"?`)) {
+        fetch(`/admin-panel/courses/${courseId}/finalize/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            }
+        })
+        .then(response => location.reload())
+        .catch(error => console.error('Error:', error));
     }
 }
 
-function deleteCourse(courseId) {
-    if (confirm('¿Estás seguro de que quieres eliminar este curso? Esta acción no se puede deshacer.')) {
-        console.log('Eliminando curso:', courseId);
-        // Implementar eliminación
+function deleteCourse(courseId, courseName) {
+    if (confirm(`¿Está seguro de que desea eliminar el curso "${courseName}"?`)) {
+        fetch(`/admin-panel/courses/${courseId}/delete/`, {
+            method: 'DELETE',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            }
+        })
+        .then(response => location.reload())
+        .catch(error => console.error('Error:', error));
     }
 }
 
-// Utility functions
 function debounce(func, wait) {
     let timeout;
     return function executedFunction(...args) {

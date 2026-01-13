@@ -1,0 +1,95 @@
+<!-- Modal de Editar Curso -->
+<div class="modal fade" id="editCourseModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Editar Curso</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editCourseForm" method="POST">
+                {% csrf_token %}
+                <input type="hidden" id="courseId" name="course_id">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Nombre del Curso *</label>
+                            <input type="text" class="form-control" id="editNombre" name="nombre" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Código *</label>
+                            <input type="text" class="form-control" id="editCodigo" name="codigo" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Descripción</label>
+                        <textarea class="form-control" id="editDescripcion" name="descripcion" rows="3"></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Tipo de Programa *</label>
+                            <select class="form-select" id="editTipoPrograma" name="tipo_programa" required>
+                                <option value="">Seleccionar...</option>
+                                <option value="curso">Curso</option>
+                                <option value="taller">Taller</option>
+                                <option value="seminario">Seminario</option>
+                                <option value="diplomado">Diplomado</option>
+                                <option value="certificacion">Certificación</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Nivel *</label>
+                            <select class="form-select" id="editNivel" name="nivel" required>
+                                <option value="">Seleccionar...</option>
+                                <option value="basico">Básico</option>
+                                <option value="intermedio">Intermedio</option>
+                                <option value="avanzado">Avanzado</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Docente *</label>
+                            <select class="form-select" id="editDocente" name="docente" required>
+                                <option value="">Seleccionar docente...</option>
+                                {% for docente in docentes %}
+                                    <option value="{{ docente.id }}">{{ docente.nombres }} {{ docente.apellidos }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Créditos</label>
+                            <input type="number" class="form-control" id="editCreditos" name="creditos" min="1">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Fecha de Inicio</label>
+                            <input type="date" class="form-control" id="editFechaInicio" name="fecha_inicio">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Fecha de Fin</label>
+                            <input type="date" class="form-control" id="editFechaFin" name="fecha_fin">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="editActivo" name="activo">
+                            <label class="form-check-label" for="editActivo">
+                                Curso Activo
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

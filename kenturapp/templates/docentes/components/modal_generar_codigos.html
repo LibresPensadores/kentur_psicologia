@@ -1,0 +1,171 @@
+<!-- MODAL GENERAR CÓDIGOS DE INSCRIPCIÓN -->
+<div
+  class="modal fade"
+  id="generarCodigosModal"
+  tabindex="-1"
+  aria-labelledby="generarCodigosModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title" id="generarCodigosModalLabel">
+          <i class="fas fa-ticket-alt me-2"></i>
+          Generar Códigos de Inscripción
+        </h5>
+        <button
+          type="button"
+          class="btn-close btn-close-white"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+
+      <form
+        method="POST"
+        id="generarCodigosForm"
+        action="{% url 'generar_codigos_inscripcion' %}"
+      >
+        {% csrf_token %}
+        <input type="hidden" name="curso_id" id="curso_id_codigos" />
+
+        <div class="modal-body">
+          <!-- Info del Curso -->
+          <div class="alert alert-info">
+            <h6 class="mb-2">
+              <i class="fas fa-book me-2"></i>
+              <strong id="curso_nombre_display"></strong>
+            </h6>
+            <p class="mb-0 small">
+              <strong>Código:</strong> <span id="curso_codigo_display"></span>
+            </p>
+          </div>
+
+          <!-- Cantidad de Códigos -->
+          <div class="mb-4">
+            <label for="cantidad_codigos" class="form-label">
+              <i class="fas fa-hashtag me-1"></i>
+              ¿Cuántos estudiantes quieres inscribir? *
+            </label>
+            <input
+              type="number"
+              class="form-control form-control-lg"
+              id="cantidad_codigos"
+              name="cantidad"
+              min="1"
+              max="100"
+              value="10"
+              required
+            />
+            <div class="form-text">
+              Se generarán
+              <strong><span id="cantidad_preview">10</span></strong> códigos
+              únicos de inscripción
+            </div>
+          </div>
+
+          <!-- Días de Validez -->
+          <div class="mb-4">
+            <label for="dias_validez" class="form-label">
+              <i class="fas fa-calendar-check me-1"></i>
+              Días de validez
+            </label>
+            <select class="form-select" id="dias_validez" name="dias_validez">
+              <option value="7">7 días</option>
+              <option value="15">15 días</option>
+              <option value="30" selected>30 días (recomendado)</option>
+              <option value="60">60 días</option>
+              <option value="90">90 días</option>
+            </select>
+            <div class="form-text">
+              Los códigos expirarán después de este período
+            </div>
+          </div>
+
+          <!-- Notas Opcionales -->
+          <div class="mb-3">
+            <label for="notas_codigos" class="form-label">
+              <i class="fas fa-sticky-note me-1"></i>
+              Notas (opcional)
+            </label>
+            <textarea
+              class="form-control"
+              id="notas_codigos"
+              name="notas"
+              rows="2"
+              placeholder="Ej: Códigos para grupo de enero 2025"
+            ></textarea>
+          </div>
+
+          <!-- Resumen -->
+          <div class="alert alert-success mb-0">
+            <h6 class="mb-2">
+              <i class="fas fa-check-circle me-2"></i>
+              Resumen
+            </h6>
+            <ul class="mb-0 small">
+              <li>
+                Se generarán
+                <strong><span id="resumen_cantidad">10</span></strong> códigos
+                únicos
+              </li>
+              <li>
+                Validez: <strong><span id="resumen_dias">30</span></strong> días
+              </li>
+              <li>Podrás descargarlos en un archivo de texto</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal"
+          >
+            <i class="fas fa-times me-1"></i>
+            Cancelar
+          </button>
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-magic me-1"></i>
+            Generar Códigos
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Actualizar preview de cantidad
+  document
+    .getElementById("cantidad_codigos")
+    .addEventListener("input", function () {
+      const cantidad = this.value || 10;
+      document.getElementById("cantidad_preview").textContent = cantidad;
+      document.getElementById("resumen_cantidad").textContent = cantidad;
+    });
+
+  // Actualizar preview de días
+  document
+    .getElementById("dias_validez")
+    .addEventListener("change", function () {
+      const dias = this.value;
+      document.getElementById("resumen_dias").textContent = dias;
+    });
+
+  // Función para preparar el modal
+  function prepararGenerarCodigos(cursoId, cursoNombre, cursoCodigo) {
+    document.getElementById("curso_id_codigos").value = cursoId;
+    document.getElementById("curso_nombre_display").textContent = cursoNombre;
+    document.getElementById("curso_codigo_display").textContent = cursoCodigo;
+
+    // Resetear valores
+    document.getElementById("cantidad_codigos").value = 10;
+    document.getElementById("dias_validez").value = 30;
+    document.getElementById("notas_codigos").value = "";
+    document.getElementById("cantidad_preview").textContent = "10";
+    document.getElementById("resumen_cantidad").textContent = "10";
+    document.getElementById("resumen_dias").textContent = "30";
+  }
+</script>

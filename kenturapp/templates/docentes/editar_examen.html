@@ -1,0 +1,594 @@
+{% extends "baseDocente.html" %}
+
+{% block page_title %}Editar Examen - {{ examen.titulo }} - Kentur{% endblock %}
+
+{% block breadcrumb %}
+    <a href="{% url 'mis_cursos' %}">Mis Cursos</a> / 
+    <a href="{% url 'detalle_curso_docente' curso.id %}">{{ curso.nombre }}</a> / 
+    Editar Examen
+{% endblock %}
+
+{% block docente_content %}
+<div class="row">
+    <!-- Panel de Examen -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-file-alt me-2"></i>
+                    {{ examen.titulo }}
+                </h5>
+                <div class="d-flex gap-2 align-items-center">
+                    {% if examen.estado == 'publicado' %}
+                        <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Publicado</span>
+                    {% elif examen.estado == 'cerrado' or examen.estado == 'bloqueado' %}
+                        <span class="badge bg-danger"><i class="fas fa-lock me-1"></i>Bloqueado</span>
+                    {% elif examen.estado == 'borrador' %}
+                        <span class="badge bg-secondary"><i class="fas fa-file-alt me-1"></i>Borrador</span>
+                    {% else %}
+                        <span class="badge bg-{{ examen.estado|default:'secondary' }}">{{ examen.get_estado_display|default:'Borrador' }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <strong>Tipo:</strong> {{ examen.get_tipo_examen_display }}<br>
+                        <strong>Duración:</strong> {{ examen.duracion_minutos }} minutos
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Intentos:</strong> {{ examen.intentos_permitidos }}<br>
+                        <strong>Ponderación:</strong> {{ examen.ponderacion_curso }}%
+                    </div>
+                </div>
+
+                <hr>
+
+                <h6>Descripción del Examen</h6>
+                <p class="text-muted">{{ examen.descripcion }}</p>
+
+                <div class="alert alert-warning mt-3">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Estado Actual:</strong> El examen está en estado <span class="badge bg-warning">{{ examen.get_estado_display }}</span>. Puedes agregar preguntas y luego publicarlo para que los estudiantes puedan acceder.
+                </div>
+            </div>
+        </div>
+
+        <!-- Preguntas del Examen -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-list me-2"></i>
+                    Preguntas del Examen ({{ preguntas.count }})
+                </h5>
+                <a href="{% url 'banco_preguntas_docente' %}" class="btn btn-light btn-sm">
+                    <i class="fas fa-plus me-1"></i> Agregar Pregunta
+                </a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Pregunta</th>
+                            <th>Tipo</th>
+                            <th>Puntaje</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if preguntas %}
+                            {% for epb in preguntas %}
+                            <tr>
+                                <td><strong>{{ epb.orden }}</strong></td>
+                                <td>{{ epb.pregunta_banco.titulo|truncatewords:15 }}</td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ epb.pregunta_banco.get_tipo_pregunta_display }}</span>
+                                </td>
+                                <td><span class="badge bg-info">{{ epb.puntaje_asignado }} pts</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-info" title="Ver" onclick="verPregunta({{ epb.id }}, {{ examen.id }})">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" title="Eliminar" onclick="eliminarPregunta({{ epb.id }}, {{ examen.id }})">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                <i class="fas fa-inbox text-muted" style="font-size: 2rem;"></i>
+                                <p class="mt-2">No hay preguntas agregadas aún</p>
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card-footer bg-light d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <a href="{% url 'detalle_curso_docente' curso.id %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Volver al Curso
+                </a>
+                <div class="d-flex gap-2 flex-wrap">
+                    {% if examen.estado == 'publicado' %}
+                        <!-- Opciones si está publicado -->
+                        <button type="button" class="btn btn-outline-warning" onclick="pausarExamen({{ examen.id }})" title="Pausar el examen temporalmente">
+                            <i class="fas fa-pause me-1"></i>
+                            Pausar
+                        </button>
+                        <button type="button" class="btn btn-outline-danger" onclick="bloquearExamen({{ examen.id }})" title="Bloquear acceso permanentemente">
+                            <i class="fas fa-lock me-1"></i>
+                            Bloquear
+                        </button>
+                    {% else %}
+                        <!-- Opciones si está en borrador o pausado -->
+                        <button type="button" class="btn btn-outline-secondary me-2" onclick="guardarBorrador()">
+                            <i class="fas fa-save me-1"></i>
+                            Guardar Borrador
+                        </button>
+                        <button type="button" class="btn btn-success" id="btnPublicarExamen" {% if preguntas.count == 0 %}disabled{% endif %} onclick="publicarExamen({{ examen.id }})" title="Publicar examen para que los estudiantes puedan acceder">
+                            <i class="fas fa-check me-1"></i>
+                            Publicar Examen
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel Lateral - Banco de Preguntas -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm sticky-top" style="top: 20px;">
+            <div class="card-header bg-dark text-white">
+                <h6 class="card-title mb-0">
+                    <i class="fas fa-database me-2"></i>
+                    Mis Bancos de Preguntas
+                </h6>
+            </div>
+
+            <div class="card-body p-0" style="max-height: 600px; overflow-y: auto;">
+                {% if bancos %}
+                    <div class="list-group list-group-flush">
+                        {% for banco in bancos %}
+                        <a href="?banco_id={{ banco.id }}" class="list-group-item list-group-item-action {% if banco_seleccionado.id == banco.id %}active{% endif %}">
+                            <div class="d-flex justify-content-between align-items-start w-100">
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1 {% if banco_seleccionado.id == banco.id %}text-white{% endif %}">
+                                        {{ banco.nombre }}
+                                    </h6>
+                                    <p class="mb-0 text-muted small {% if banco_seleccionado.id == banco.id %}text-light{% endif %}">
+                                        <i class="fas fa-question-circle me-1"></i>{{ banco.total_preguntas }} pregunta{{ banco.total_preguntas|pluralize }}
+                                        {% if banco.materia %}
+                                            <br><i class="fas fa-book me-1"></i>{{ banco.materia }}
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                <div class="text-center text-muted py-4 px-3">
+                    <i class="fas fa-inbox" style="font-size: 2.5rem;"></i>
+                    <p class="mt-3">No tienes bancos de preguntas creados</p>
+                    <a href="{% url 'banco_preguntas_docente' %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus me-1"></i>
+                        Crear Banco
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Preguntas del banco seleccionado -->
+            {% if banco_seleccionado and banco_preguntas %}
+            <div class="card-header bg-secondary text-white mt-3">
+                <h6 class="card-title mb-0">
+                    <i class="fas fa-list me-2"></i>
+                    Preguntas en "{{ banco_seleccionado.nombre }}"
+                </h6>
+            </div>
+
+            <div style="max-height: 300px; overflow-y: auto;">
+                <div class="list-group list-group-flush">
+                    {% for pregunta in banco_preguntas %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-grow-1 me-2">
+                                <h6 class="mb-1">{{ pregunta.titulo|truncatewords:8 }}</h6>
+                                <p class="mb-1 text-muted small">
+                                    <span class="badge bg-secondary">{{ pregunta.get_tipo_pregunta_display }}</span>
+                                </p>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-success" title="Agregar" onclick="agregarPregunta({{ pregunta.id }}, {{ examen.id }})">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card-footer bg-light">
+                <button type="button" class="btn btn-sm btn-outline-primary w-100" onclick="agregarTodasPreguntas({{ banco_seleccionado.id }}, {{ examen.id }})">
+                    <i class="fas fa-plus-circle me-1"></i>
+                    Agregar Todas
+                </button>
+            </div>
+
+            <div class="card-footer bg-light">
+                <a href="{% url 'ver_banco_preguntas' banco_seleccionado.id %}" class="btn btn-sm btn-outline-primary w-100">
+                    <i class="fas fa-edit me-1"></i>
+                    Editar Banco
+                </a>
+            </div>
+
+            {% elif banco_seleccionado and not banco_preguntas %}
+            <div class="alert alert-info m-3 mb-0">
+                <i class="fas fa-info-circle me-2"></i>
+                <strong>{{ banco_seleccionado.nombre }}</strong> no tiene preguntas aún.
+                <a href="{% url 'ver_banco_preguntas' banco_seleccionado.id %}" class="alert-link">Crear preguntas</a>
+            </div>
+            {% endif %}
+
+            <div class="card-footer">
+                <a href="{% url 'banco_preguntas_docente' %}" class="btn btn-sm btn-outline-primary w-100">
+                    <i class="fas fa-archive me-1"></i>
+                    Ver Todos los Bancos
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modales -->
+
+<!-- Modal Ver Pregunta -->
+<div class="modal fade" id="verPreguntaModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div id="verPreguntaContent">
+                <!-- Contenido cargado por JavaScript -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Agregar del Banco (solo referencia) -->
+<div class="modal fade" id="agregarDelBancoModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Agregar Pregunta del Banco</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Selecciona una pregunta del panel lateral derecho o <a href="{% url 'banco_preguntas_docente' %}?examen_id={{ examen.id }}">accede al banco de preguntas</a> para agregar o crear nuevas preguntas.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function verPregunta(epbId, examenId) {
+    const url = `/docente/examenes/${examenId}/pregunta/${epbId}/ver/`;
+    
+    fetch(url, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.html) {
+            document.getElementById('verPreguntaContent').innerHTML = data.html;
+            const modal = new bootstrap.Modal(document.getElementById('verPreguntaModal'));
+            modal.show();
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error al cargar la pregunta');
+    });
+}
+
+function eliminarPregunta(epbId, examenId) {
+    if (confirm('¿Estás seguro de que deseas eliminar esta pregunta del examen?')) {
+        const url = `/docente/examenes/${examenId}/pregunta/${epbId}/eliminar/`;
+        
+        fetch(url, {
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Mostrar mensaje de éxito
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'alert alert-success alert-dismissible fade show position-fixed top-0 end-0 m-3';
+                alertDiv.style.zIndex = '9999';
+                alertDiv.innerHTML = `
+                    <i class="fas fa-check-circle me-2"></i>
+                    <strong>¡Éxito!</strong> ${data.message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                document.body.appendChild(alertDiv);
+                
+                // Auto-cerrar después de 3 segundos
+                setTimeout(() => {
+                    alertDiv.remove();
+                }, 3000);
+                
+                // Recargar la página después de 1 segundo
+                setTimeout(() => {
+                    location.reload();
+                }, 1000);
+            } else {
+                alert(data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error al eliminar la pregunta');
+        });
+    }
+}
+
+function agregarPregunta(preguntaId, examenId) {
+    const url = `/docente/examenes/${examenId}/pregunta/${preguntaId}/agregar/`;
+    
+    fetch(url, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Mostrar mensaje de éxito
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-success alert-dismissible fade show position-fixed top-0 end-0 m-3';
+            alertDiv.style.zIndex = '9999';
+            alertDiv.innerHTML = `
+                <i class="fas fa-check-circle me-2"></i>
+                <strong>¡Éxito!</strong> ${data.message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(alertDiv);
+            
+            // Auto-cerrar después de 3 segundos
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3000);
+            
+            // Recargar la página después de 1 segundo
+            setTimeout(() => {
+                location.reload();
+            }, 1000);
+        } else {
+            alert(data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error al agregar la pregunta');
+    });
+}
+
+function agregarTodasPreguntas(bancoId, examenId) {
+    const url = `/docente/examenes/${examenId}/banco/${bancoId}/agregar-todas/`;
+    
+    fetch(url, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Mostrar mensaje de éxito
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-success alert-dismissible fade show position-fixed top-0 end-0 m-3';
+            alertDiv.style.zIndex = '9999';
+            alertDiv.innerHTML = `
+                <i class="fas fa-check-circle me-2"></i>
+                <strong>¡Éxito!</strong> ${data.message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(alertDiv);
+            
+            // Auto-cerrar después de 3 segundos
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3000);
+            
+            // Recargar la página después de 1 segundo
+            setTimeout(() => {
+                location.reload();
+            }, 1000);
+        } else {
+            alert(data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error al agregar las preguntas');
+    });
+}
+
+function guardarBorrador() {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = 'alert alert-info alert-dismissible fade show position-fixed top-0 end-0 m-3';
+    alertDiv.style.zIndex = '9999';
+    alertDiv.innerHTML = `
+        <i class="fas fa-info-circle me-2"></i>
+        <strong>¡Borrador guardado!</strong> Los cambios se han guardado automáticamente.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    document.body.appendChild(alertDiv);
+    
+    setTimeout(() => {
+        alertDiv.remove();
+    }, 3000);
+}
+
+function publicarExamen(examenId) {
+    // Validar que haya preguntas
+    const btnPublicar = document.getElementById('btnPublicarExamen');
+    if (btnPublicar.disabled) {
+        alert('El examen debe tener al menos una pregunta antes de publicarlo');
+        return;
+    }
+    
+    if (confirm('¿Estás seguro de que deseas publicar este examen? Los estudiantes podrán acceder a él después de publicarlo.')) {
+        // Deshabilitar botón mientras se procesa
+        btnPublicar.disabled = true;
+        const textoOriginal = btnPublicar.innerHTML;
+        btnPublicar.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Publicando...';
+        
+        const url = `/docente/examenes/${examenId}/publicar/`;
+        
+        fetch(url, {
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Mostrar mensaje de éxito
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'alert alert-success alert-dismissible fade show position-fixed top-0 end-0 m-3';
+                alertDiv.style.zIndex = '9999';
+                alertDiv.innerHTML = `
+                    <i class="fas fa-check-circle me-2"></i>
+                    <strong>¡Éxito!</strong> ${data.message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                document.body.appendChild(alertDiv);
+                
+                // Auto-cerrar después de 3 segundos
+                setTimeout(() => {
+                    alertDiv.remove();
+                }, 3000);
+                
+                // Recargar la página después de 1.5 segundos
+                setTimeout(() => {
+                    location.reload();
+                }, 1500);
+            } else {
+                alert('Error: ' + data.message);
+                btnPublicar.disabled = false;
+                btnPublicar.innerHTML = textoOriginal;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error al publicar el examen');
+            btnPublicar.disabled = false;
+            btnPublicar.innerHTML = textoOriginal;
+        });
+    }
+}
+
+function pausarExamen(examenId) {
+    if (confirm('¿Deseas pausar este examen? Los estudiantes no podrán acceder hasta que lo vuelvas a publicar.')) {
+        const url = `/docente/examenes/${examenId}/pausar/`;
+        
+        fetch(url, {
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Mostrar mensaje de éxito
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'alert alert-warning alert-dismissible fade show position-fixed top-0 end-0 m-3';
+                alertDiv.style.zIndex = '9999';
+                alertDiv.innerHTML = `
+                    <i class="fas fa-pause-circle me-2"></i>
+                    <strong>¡Pausado!</strong> ${data.message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                document.body.appendChild(alertDiv);
+                
+                // Auto-cerrar después de 3 segundos
+                setTimeout(() => {
+                    alertDiv.remove();
+                }, 3000);
+                
+                // Recargar la página después de 1.5 segundos
+                setTimeout(() => {
+                    location.reload();
+                }, 1500);
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error al pausar el examen');
+        });
+    }
+}
+
+function bloquearExamen(examenId) {
+    if (confirm('⚠️ ADVERTENCIA: ¿Estás seguro de que deseas BLOQUEAR este examen? Esta acción cierra el acceso permanentemente y los estudiantes no podrán enviar más respuestas.')) {
+        const url = `/docente/examenes/${examenId}/bloquear/`;
+        
+        fetch(url, {
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Mostrar mensaje de éxito
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'alert alert-danger alert-dismissible fade show position-fixed top-0 end-0 m-3';
+                alertDiv.style.zIndex = '9999';
+                alertDiv.innerHTML = `
+                    <i class="fas fa-lock me-2"></i>
+                    <strong>¡Bloqueado!</strong> ${data.message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                document.body.appendChild(alertDiv);
+                
+                // Auto-cerrar después de 3 segundos
+                setTimeout(() => {
+                    alertDiv.remove();
+                }, 3000);
+                
+                // Recargar la página después de 1.5 segundos
+                setTimeout(() => {
+                    location.reload();
+                }, 1500);
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error al bloquear el examen');
+        });
+    }
+}
+</script>
+
+{% endblock %}

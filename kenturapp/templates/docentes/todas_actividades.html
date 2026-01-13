@@ -1,0 +1,224 @@
+{% extends 'baseDocente.html' %}
+{% load static %}
+
+{% block page_title %}Mis Actividades | Kentur Docente{% endblock %}
+
+{% block nav_actividades %}active{% endblock %}
+
+{% block breadcrumb %}Actividades{% endblock %}
+
+{% block extra_css %}
+<style>
+.activity-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    transition: var(--transition);
+}
+
+.activity-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--primary-500);
+}
+
+.activity-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 12px;
+}
+
+.activity-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.activity-meta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.activity-meta i {
+    margin-right: 6px;
+}
+
+.activity-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+
+.badge {
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 32px;
+}
+
+.stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--primary-600);
+    margin-bottom: 8px;
+}
+
+.stat-label {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-secondary);
+}
+
+.empty-state i {
+    font-size: 64px;
+    margin-bottom: 20px;
+    opacity: 0.3;
+}
+
+.course-badge {
+    background: var(--bg-body);
+    color: var(--text-secondary);
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: inline-block;
+}
+</style>
+{% endblock %}
+
+{% block docente_content %}
+<div class="fade-in">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-2" style="color: var(--text-primary); font-weight: 700;">
+                <i class="fas fa-tasks text-success me-2"></i>
+                Mis Actividades
+            </h1>
+            <p class="text-muted mb-0">Gestión de todas las actividades de tus cursos</p>
+        </div>
+        
+        <!-- Filtro de Curso -->
+        <div class="d-flex gap-2">
+            <form method="GET" class="d-flex align-items-center">
+                <select name="curso" class="form-select" onchange="this.form.submit()" style="min-width: 200px;">
+                    <option value="">Todos los cursos</option>
+                    {% for curso in cursos %}
+                    <option value="{{ curso.id }}" {% if curso_seleccionado == curso.id %}selected{% endif %}>
+                        {{ curso.nombre }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ total_actividades }}</div>
+            <div class="stat-label">
+                <i class="fas fa-tasks me-1"></i>Total Actividades
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ actividades_pendientes }}</div>
+            <div class="stat-label">
+                <i class="fas fa-clock me-1"></i>Entregas Pendientes
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de Actividades -->
+    {% if actividades %}
+        {% for actividad in actividades %}
+        <div class="activity-card">
+            <div class="activity-header">
+                <div class="flex-grow-1">
+                    <div class="course-badge">
+                        <i class="fas fa-book me-1"></i> {{ actividad.curso.nombre }}
+                    </div>
+                    <h3 class="activity-title">{{ actividad.titulo }}</h3>
+                    <div class="activity-meta">
+                        <span>
+                            <i class="fas fa-calendar"></i>
+                            Entrega: {{ actividad.fecha_entrega|date:"d/m/Y" }} {{ actividad.hora_entrega }}
+                        </span>
+                        <span>
+                            <i class="fas fa-star"></i>
+                            Puntaje: {{ actividad.puntaje_maximo }}
+                        </span>
+                        <span>
+                            <i class="fas fa-file-upload"></i>
+                            Entregas: {{ actividad.entregas.count }}
+                        </span>
+                    </div>
+                    <p class="text-muted mb-0" style="font-size: 14px;">
+                        {{ actividad.descripcion|truncatewords:20 }}
+                    </p>
+                </div>
+                <div class="activity-actions">
+                    {% if actividad.activa %}
+                    <span class="badge bg-success">Activa</span>
+                    {% else %}
+                    <span class="badge bg-secondary">Inactiva</span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="d-flex gap-2 mt-3">
+                <a href="{% url 'entregas_actividad' actividad.id %}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-eye me-1"></i>Ver Entregas
+                </a>
+                <a href="{% url 'actividades_curso' actividad.curso.id %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-cog me-1"></i>Gestionar en Curso
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-tasks"></i>
+            <h3>No se encontraron actividades</h3>
+            <p>Selecciona un curso específico para crear nuevas actividades.</p>
+            <a href="{% url 'mis_cursos' %}" class="btn btn-primary mt-3">
+                <i class="fas fa-book me-2"></i>Ir a Mis Cursos
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

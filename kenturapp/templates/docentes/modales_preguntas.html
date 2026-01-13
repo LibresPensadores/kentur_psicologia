@@ -1,0 +1,569 @@
+<!-- Modales para crear diferentes tipos de preguntas en el banco -->
+
+<!-- Modal: Selección Simple (4 opciones) -->
+<div class="modal fade" id="modalSeleccionSimple" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-list me-2"></i>
+                    Nueva Pregunta: Selección Múltiple (4 opciones)
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="#" class="form-crear-pregunta">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <input type="hidden" name="tipo_pregunta" value="seleccion_simple">
+                    
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Pregunta</strong></label>
+                        <textarea class="form-control" name="titulo" rows="3" placeholder="Escribe la pregunta..." required></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Descripción (opcional)</strong></label>
+                        <textarea class="form-control" name="descripcion" rows="2" placeholder="Contexto o información adicional..."></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label"><strong>Materia</strong></label>
+                            <input type="text" class="form-control" name="materia" placeholder="Ej: Matemáticas" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label"><strong>Dificultad</strong></label>
+                            <select class="form-select" name="nivel_dificultad" required>
+                                <option value="facil">Fácil</option>
+                                <option value="medio" selected>Medio</option>
+                                <option value="dificil">Difícil</option>
+                                <option value="experto">Experto</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <hr>
+                    <h6 class="mb-3"><strong>Opciones (A, B, C, D)</strong></h6>
+
+                    <!-- Opción A -->
+                    <div class="mb-3">
+                        <div class="input-group">
+                            <span class="input-group-text">A</span>
+                            <input type="text" class="form-control" name="opcion_a" placeholder="Opción A" required>
+                            <div class="input-group-text">
+                                <input class="form-check-input" type="radio" name="respuesta_correcta" value="A">
+                                <small class="ms-1">Correcta</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Opción B -->
+                    <div class="mb-3">
+                        <div class="input-group">
+                            <span class="input-group-text">B</span>
+                            <input type="text" class="form-control" name="opcion_b" placeholder="Opción B" required>
+                            <div class="input-group-text">
+                                <input class="form-check-input" type="radio" name="respuesta_correcta" value="B">
+                                <small class="ms-1">Correcta</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Opción C -->
+                    <div class="mb-3">
+                        <div class="input-group">
+                            <span class="input-group-text">C</span>
+                            <input type="text" class="form-control" name="opcion_c" placeholder="Opción C" required>
+                            <div class="input-group-text">
+                                <input class="form-check-input" type="radio" name="respuesta_correcta" value="C">
+                                <small class="ms-1">Correcta</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Opción D -->
+                    <div class="mb-3">
+                        <div class="input-group">
+                            <span class="input-group-text">D</span>
+                            <input type="text" class="form-control" name="opcion_d" placeholder="Opción D" required>
+                            <div class="input-group-text">
+                                <input class="form-check-input" type="radio" name="respuesta_correcta" value="D">
+                                <small class="ms-1">Correcta</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info mt-3">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <small>Selecciona cuál es la respuesta correcta</small>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check me-2"></i>
+                        Guardar Pregunta
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Selección Extendida (5 opciones) -->
+<div class="modal fade" id="modalSeleccionExtendida" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-stream me-2"></i>
+                    Nueva Pregunta: Selección Múltiple (5 opciones)
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="#" class="form-crear-pregunta">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <input type="hidden" name="tipo_pregunta" value="seleccion_extendida">
+                    
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Pregunta</strong></label>
+                        <textarea class="form-control" name="titulo" rows="3" placeholder="Escribe la pregunta..." required></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Descripción (opcional)</strong></label>
+                        <textarea class="form-control" name="descripcion" rows="2" placeholder="Contexto o información adicional..."></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label"><strong>Materia</strong></label>
+                            <input type="text" class="form-control" name="materia" placeholder="Ej: Matemáticas" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label"><strong>Dificultad</strong></label>
+                            <select class="form-select" name="nivel_dificultad" required>
+                                <option value="facil">Fácil</option>
+                                <option value="medio" selected>Medio</option>
+                                <option value="dificil">Difícil</option>
+                                <option value="experto">Experto</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <hr>
+                    <h6 class="mb-3"><strong>Opciones (A, B, C, D, E)</strong></h6>
+
+                    <!-- Opciones A-E (similar a la simple) -->
+                    {% for letra in "ABCDE" %}
+                    <div class="mb-3">
+                        <div class="input-group">
+                            <span class="input-group-text">{{ letra }}</span>
+                            <input type="text" class="form-control" name="opcion_{{ letra|lower }}" placeholder="Opción {{ letra }}" required>
+                            <div class="input-group-text">
+                                <input class="form-check-input" type="radio" name="respuesta_correcta" value="{{ letra }}">
+                                <small class="ms-1">Correcta</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    <div class="alert alert-info mt-3">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <small>Selecciona cuál es la respuesta correcta</small>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check me-2"></i>
+                        Guardar Pregunta
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Verdadero/Falso -->
+<div class="modal fade" id="modalVerdaderoFalso" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-check-double me-2"></i>
+                    Nueva Pregunta: Verdadero/Falso
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="#" class="form-crear-pregunta">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <input type="hidden" name="tipo_pregunta" value="verdadero_falso">
+                    
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Enunciado</strong></label>
+                        <textarea class="form-control" name="titulo" rows="3" placeholder="Escribe el enunciado..." required></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Descripción (opcional)</strong></label>
+                        <textarea class="form-control" name="descripcion" rows="2" placeholder="Contexto o explicación..."></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label"><strong>Materia</strong></label>
+                            <input type="text" class="form-control" name="materia" placeholder="Ej: Biología" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label"><strong>Dificultad</strong></label>
+                            <select class="form-select" name="nivel_dificultad" required>
+                                <option value="facil">Fácil</option>
+                                <option value="medio" selected>Medio</option>
+                                <option value="dificil">Difícil</option>
+                                <option value="experto">Experto</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <hr>
+                    <h6 class="mb-3"><strong>Respuesta Correcta</strong></h6>
+
+                    <div class="btn-group w-100" role="group">
+                        <input type="radio" class="btn-check" name="respuesta_correcta" value="verdadero" id="btnVerdadero" required>
+                        <label class="btn btn-outline-success" for="btnVerdadero">
+                            <i class="fas fa-check me-2"></i>
+                            Verdadero
+                        </label>
+                        
+                        <input type="radio" class="btn-check" name="respuesta_correcta" value="falso" id="btnFalso" required>
+                        <label class="btn btn-outline-danger" for="btnFalso">
+                            <i class="fas fa-times me-2"></i>
+                            Falso
+                        </label>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check me-2"></i>
+                        Guardar Pregunta
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Emparejar Columnas -->
+<div class="modal fade" id="modalEmparejar" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title">
+                    <i class="fas fa-link me-2"></i>
+                    Nueva Pregunta: Emparejar Columnas
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="#" class="form-crear-pregunta">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <input type="hidden" name="tipo_pregunta" value="emparejar">
+                    
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Instrucción</strong></label>
+                        <textarea class="form-control" name="titulo" rows="2" placeholder="Ej: Empareja los conceptos con sus definiciones..." required></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Descripción (opcional)</strong></label>
+                        <textarea class="form-control" name="descripcion" rows="2" placeholder="Contexto adicional..."></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label"><strong>Materia</strong></label>
+                            <input type="text" class="form-control" name="materia" placeholder="Ej: Historia" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label"><strong>Dificultad</strong></label>
+                            <select class="form-select" name="nivel_dificultad" required>
+                                <option value="facil">Fácil</option>
+                                <option value="medio" selected>Medio</option>
+                                <option value="dificil">Difícil</option>
+                                <option value="experto">Experto</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <hr>
+                    <h6 class="mb-3"><strong>Pares a Emparejar (Mínimo 3)</strong></h6>
+
+                    <div id="paresContainer">
+                        <div class="pair-item mb-3 p-3 border rounded" data-pair="1">
+                            <div class="row g-2">
+                                <div class="col-md-5">
+                                    <label class="form-label small">Columna Izquierda</label>
+                                    <input type="text" class="form-control form-control-sm" name="izquierda_1" placeholder="Concepto/Acción" required>
+                                </div>
+                                <div class="col-md-5">
+                                    <label class="form-label small">Columna Derecha</label>
+                                    <input type="text" class="form-control form-control-sm" name="derecha_1" placeholder="Respuesta/Definición" required>
+                                </div>
+                                <div class="col-md-2 d-flex align-items-end">
+                                    <button type="button" class="btn btn-sm btn-outline-danger w-100 remove-pair" disabled>
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pair-item mb-3 p-3 border rounded" data-pair="2">
+                            <div class="row g-2">
+                                <div class="col-md-5">
+                                    <label class="form-label small">Columna Izquierda</label>
+                                    <input type="text" class="form-control form-control-sm" name="izquierda_2" placeholder="Concepto/Acción" required>
+                                </div>
+                                <div class="col-md-5">
+                                    <label class="form-label small">Columna Derecha</label>
+                                    <input type="text" class="form-control form-control-sm" name="derecha_2" placeholder="Respuesta/Definición" required>
+                                </div>
+                                <div class="col-md-2 d-flex align-items-end">
+                                    <button type="button" class="btn btn-sm btn-outline-danger w-100 remove-pair" disabled>
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pair-item mb-3 p-3 border rounded" data-pair="3">
+                            <div class="row g-2">
+                                <div class="col-md-5">
+                                    <label class="form-label small">Columna Izquierda</label>
+                                    <input type="text" class="form-control form-control-sm" name="izquierda_3" placeholder="Concepto/Acción" required>
+                                </div>
+                                <div class="col-md-5">
+                                    <label class="form-label small">Columna Derecha</label>
+                                    <input type="text" class="form-control form-control-sm" name="derecha_3" placeholder="Respuesta/Definición" required>
+                                </div>
+                                <div class="col-md-2 d-flex align-items-end">
+                                    <button type="button" class="btn btn-sm btn-outline-danger w-100 remove-pair" disabled>
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn btn-sm btn-outline-primary mb-3" id="addPairBtn">
+                        <i class="fas fa-plus me-1"></i>
+                        Agregar Par
+                    </button>
+
+                    <div class="alert alert-info">
+                        <small><i class="fas fa-info-circle me-1"></i>Se requieren mínimo 3 pares. Puedes agregar más según necesites.</small>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check me-2"></i>
+                        Guardar Pregunta
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Pregunta Abierta (Ensayo) -->
+<div class="modal fade" id="modalEnsayo" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-pen-fancy me-2"></i>
+                    Nueva Pregunta: Pregunta Abierta (Ensayo)
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="#" class="form-crear-pregunta">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <input type="hidden" name="tipo_pregunta" value="ensayo">
+                    
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Pregunta</strong></label>
+                        <textarea class="form-control" name="titulo" rows="3" placeholder="Escribe la pregunta de ensayo..." required></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Criterios de Evaluación (opcional)</strong></label>
+                        <textarea class="form-control" name="descripcion" rows="3" placeholder="Puntos clave que debería incluir la respuesta..."></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label"><strong>Materia</strong></label>
+                            <input type="text" class="form-control" name="materia" placeholder="Ej: Literatura" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label"><strong>Dificultad</strong></label>
+                            <select class="form-select" name="nivel_dificultad" required>
+                                <option value="facil">Fácil</option>
+                                <option value="medio" selected>Medio</option>
+                                <option value="dificil">Difícil</option>
+                                <option value="experto">Experto</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info mt-3">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <small><strong>Nota:</strong> Las respuestas de ensayo se califican manualmente</small>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check me-2"></i>
+                        Guardar Pregunta
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Selector de Palabras -->
+<div class="modal fade" id="modalSelectorPalabras" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-secondary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-spell-check me-2"></i>
+                    Nueva Pregunta: Selector de Palabras
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="#" class="form-crear-pregunta">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <input type="hidden" name="tipo_pregunta" value="selector_palabras">
+                    
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Texto con Espacios en Blanco</strong></label>
+                        <textarea class="form-control" name="titulo" rows="3" placeholder="Escribe el texto usando ___ para indicar donde va la palabra correcta" required></textarea>
+                        <small class="text-muted">Ejemplo: &quot;La acción de ___ es vivir&quot;</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Palabra Correcta</strong></label>
+                        <input type="text" class="form-control" name="palabra_correcta" placeholder="Ej: vivir" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Palabras Distractoras (separadas por coma)</strong></label>
+                        <textarea class="form-control" name="distractores" rows="2" placeholder="Ej: correr, saltar, dormir" required></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label"><strong>Materia</strong></label>
+                            <input type="text" class="form-control" name="materia" placeholder="Ej: Idioma" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label"><strong>Dificultad</strong></label>
+                            <select class="form-select" name="nivel_dificultad" required>
+                                <option value="facil">Fácil</option>
+                                <option value="medio" selected>Medio</option>
+                                <option value="dificil">Difícil</option>
+                                <option value="experto">Experto</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info mt-3">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <small>Se recomienda 3-4 palabras distractoras además de la correcta</small>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check me-2"></i>
+                        Guardar Pregunta
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// JavaScript para agregar/remover pares en modal Emparejar
+let pairCount = 3;
+
+function updateRemoveButtons() {
+    const items = document.querySelectorAll('.pair-item');
+    items.forEach(item => {
+        const btn = item.querySelector('.remove-pair');
+        btn.disabled = items.length <= 3; // No permitir remover si hay 3 o menos
+    });
+}
+
+document.getElementById('addPairBtn')?.addEventListener('click', function(e) {
+    e.preventDefault();
+    pairCount++;
+    const container = document.getElementById('paresContainer');
+    const newPair = document.createElement('div');
+    newPair.className = 'pair-item mb-3 p-3 border rounded';
+    newPair.dataset.pair = pairCount;
+    newPair.innerHTML = `
+        <div class="row g-2">
+            <div class="col-md-5">
+                <label class="form-label small">Columna Izquierda</label>
+                <input type="text" class="form-control form-control-sm" name="izquierda_${pairCount}" placeholder="Concepto/Acción" required>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label small">Columna Derecha</label>
+                <input type="text" class="form-control form-control-sm" name="derecha_${pairCount}" placeholder="Respuesta/Definición" required>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="button" class="btn btn-sm btn-outline-danger w-100 remove-pair">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        </div>
+    `;
+    container.appendChild(newPair);
+    
+    // Agregar listener para botón remover
+    newPair.querySelector('.remove-pair').addEventListener('click', function(e) {
+        e.preventDefault();
+        newPair.remove();
+        updateRemoveButtons();
+    });
+    
+    updateRemoveButtons();
+});
+
+// Listener para botones remover existentes
+document.querySelectorAll('.remove-pair').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        this.closest('.pair-item').remove();
+        updateRemoveButtons();
+    });
+});
+
+// Inicializar estado de botones
+updateRemoveButtons();
+</script>

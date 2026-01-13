@@ -56,7 +56,7 @@
             <h3 class="stat-number">{{ total_cursos|default:0 }}</h3>
             <p class="stat-label">Total Cursos</p>
             <div class="stat-detail">
-                <small>{{ total_cursos_activos|default:0 }} activos</small>
+                <small>{{ cursos_activos|default:0 }} activos</small>
             </div>
         </div>
         <div class="stat-footer">
@@ -85,8 +85,8 @@
             </div>
         </div>
         <div class="stat-footer">
-            <a href="{% url 'list_users' %}" class="stat-link">
-                Ver detalles <i class="fas fa-arrow-right"></i>
+            <a href="{% url 'estudiantes_docente' %}" class="stat-link">
+                Ver estudiantes <i class="fas fa-arrow-right"></i>
             </a>
         </div>
     </div>
@@ -110,7 +110,7 @@
             </div>
         </div>
         <div class="stat-footer">
-            <a href="#" class="stat-link" onclick="showComingSoon('Gestión de Actividades');">
+            <a href="{% url 'actividades_docente' %}"  class="stat-link">
                 Gestionar <i class="fas fa-arrow-right"></i>
             </a>
         </div>
@@ -135,8 +135,8 @@
             </div>
         </div>
         <div class="stat-footer">
-            <a href="{% url 'admin_stats' %}" class="stat-link">
-                Ver reportes <i class="fas fa-arrow-right"></i>
+            <a href="{% url 'calificaciones_docente' %}" class="stat-link">
+                Ver calificaciones <i class="fas fa-arrow-right"></i>
             </a>
         </div>
     </div>
@@ -149,7 +149,7 @@
         <div class="section-header">
             <h2 class="section-title">
                 <i class="fas fa-book-open me-2"></i>
-                Cursos Recientes
+                Mis Cursos Recientes
             </h2>
             <a href="{% url 'mis_cursos' %}" class="section-action">
                 Ver todos <i class="fas fa-arrow-right"></i>
@@ -174,7 +174,13 @@
                 
                 <div class="course-content">
                     <h3 class="course-title">{{ curso.nombre }}</h3>
-                    <p class="course-description">{{ curso.descripcion|truncatechars:80 }}</p>
+                    <p class="course-description">
+                        {% if curso.descripcion %}
+                            {{ curso.descripcion|truncatechars:80 }}
+                        {% else %}
+                            Código: {{ curso.codigo }} • {{ curso.creditos }} créditos • {{ curso.get_nivel_display }}
+                        {% endif %}
+                    </p>
                     
                     <div class="course-stats">
                         <div class="course-stat">
@@ -185,11 +191,15 @@
                             <i class="fas fa-calendar"></i>
                             <span>{{ curso.fecha_creacion|date:"d M" }}</span>
                         </div>
+                        <div class="course-stat">
+                            <i class="fas fa-star"></i>
+                            <span>{{ curso.creditos }} créditos</span>
+                        </div>
                     </div>
                 </div>
                 
                 <div class="course-actions">
-                    <a href="{% url 'detalle_curso' curso.id %}" class="btn btn-primary-outline">
+                    <a href="{% url 'detalle_curso_docente' curso.id %}" class="btn btn-primary-outline">
                         <i class="fas fa-eye"></i>
                         Ver curso
                     </a>
@@ -352,7 +362,7 @@
                 {% endfor %}
                 
                 <div class="widget-footer">
-                    <a href="#" class="widget-action" onclick="showComingSoon('Agregar Tarea');">
+                    <a href="#" class="widget-action" onclick="showComingSoon('Gestionar Tareas');">
                         <i class="fas fa-plus"></i>
                         Agregar tarea
                     </a>
@@ -410,25 +420,39 @@
                         <span>Crear Curso</span>
                     </a>
                     
-                    <a href="#" class="quick-action add-activity" onclick="showComingSoon('Nueva Actividad');">
+                    <a href="{% url 'recursos_docente' %}" class="quick-action add-resource">
                         <div class="action-icon">
-                            <i class="fas fa-tasks"></i>
+                            <i class="fas fa-folder-plus"></i>
                         </div>
-                        <span>Nueva Actividad</span>
+                        <span>Subir Recurso</span>
                     </a>
                     
-                    <a href="{% url 'list_users' %}" class="quick-action view-students">
+                    <a href="{% url 'estudiantes_docente' %}" class="quick-action view-students">
                         <div class="action-icon">
                             <i class="fas fa-users"></i>
                         </div>
                         <span>Ver Estudiantes</span>
                     </a>
                     
-                    <a href="{% url 'admin_stats' %}" class="quick-action generate-report">
+                    <a href="{% url 'calificaciones_docente' %}" class="quick-action view-grades">
                         <div class="action-icon">
                             <i class="fas fa-chart-bar"></i>
                         </div>
+                        <span>Calificaciones</span>
+                    </a>
+                    
+                    <a href="{% url 'reportes_docente' %}" class="quick-action generate-report">
+                        <div class="action-icon">
+                            <i class="fas fa-file-chart-line"></i>
+                        </div>
                         <span>Generar Reporte</span>
+                    </a>
+                    
+                    <a href="#" onclick="showComingSoon('Nueva Actividad')" class="quick-action add-activity">
+                        <div class="action-icon">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <span>Nueva Actividad</span>
                     </a>
                 </div>
             </div>
@@ -462,24 +486,28 @@
         </div>
     </div>
 </div>
+
+<!-- Modal para Crear Curso (si no tienes el componente) -->
+{% include "docentes/components/modal_curso.html" %}
 {% endblock %}
 
 {% block extra_css %}
 <!-- Mantener el mismo CSS completo del archivo anterior -->
 <style>
+/* [Todo el CSS anterior permanece igual] */
 /* ===== WELCOME SECTION ===== */
 .welcome-section {
     margin-bottom: 2rem;
 }
 
 .welcome-card {
-    background: linear-gradient(135deg, #10B981, #059669);
-    border-radius: var(--radius-xl);
+    background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+    border-radius: 16px;
     padding: 2rem;
     color: white;
     position: relative;
     overflow: hidden;
-    box-shadow: 0 20px 40px rgba(16, 185, 129, 0.3);
+    box-shadow: 0 20px 40px rgba(34, 197, 94, 0.3);
 }
 
 .welcome-card::before {
@@ -591,7 +619,7 @@
 .avatar-initials {
     width: 60px;
     height: 60px;
-    background: linear-gradient(135deg, #10B981, #059669);
+    background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -604,18 +632,18 @@
 
 .profile-details h4 {
     margin: 0 0 0.25rem 0;
-    color: #1F2937;
+    color: var(--text-primary);
     font-weight: 600;
 }
 
 .profile-email {
-    color: #6B7280;
+    color: var(--text-secondary);
     font-size: 0.9rem;
     margin: 0 0 0.5rem 0;
 }
 
 .profile-role, .profile-since {
-    color: #9CA3AF;
+    color: var(--text-muted);
     font-size: 0.85rem;
     margin: 0.25rem 0;
     display: flex;
@@ -632,14 +660,14 @@
 }
 
 .stat-card {
-    background: white;
-    border: 1px solid #E5E7EB;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
     border-radius: 12px;
     padding: 1.5rem;
-    transition: all 0.3s ease;
+    transition: var(--transition);
     position: relative;
     overflow: hidden;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    box-shadow: var(--shadow-sm);
 }
 
 .stat-card::before {
@@ -649,18 +677,18 @@
     left: 0;
     width: 4px;
     height: 100%;
-    transition: all 0.3s ease;
+    transition: var(--transition);
 }
 
-.stat-card.courses::before { background: #10B981; }
-.stat-card.students::before { background: #3B82F6; }
-.stat-card.activities::before { background: #F59E0B; }
-.stat-card.performance::before { background: #EF4444; }
+.stat-card.courses::before { background: var(--primary-500); }
+.stat-card.students::before { background: var(--info); }
+.stat-card.activities::before { background: var(--warning); }
+.stat-card.performance::before { background: var(--danger); }
 
 .stat-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-    border-color: #10B981;
+    box-shadow: var(--shadow-xl);
+    border-color: var(--primary-500);
 }
 
 .stat-header {
@@ -683,10 +711,10 @@
     overflow: hidden;
 }
 
-.stat-card.courses .stat-icon { background: linear-gradient(135deg, #10B981, #059669); }
-.stat-card.students .stat-icon { background: linear-gradient(135deg, #3B82F6, #2563EB); }
-.stat-card.activities .stat-icon { background: linear-gradient(135deg, #F59E0B, #D97706); }
-.stat-card.performance .stat-icon { background: linear-gradient(135deg, #EF4444, #DC2626); }
+.stat-card.courses .stat-icon { background: linear-gradient(135deg, var(--primary-500), var(--primary-600)); }
+.stat-card.students .stat-icon { background: linear-gradient(135deg, var(--info), #2563EB); }
+.stat-card.activities .stat-icon { background: linear-gradient(135deg, var(--warning), #D97706); }
+.stat-card.performance .stat-icon { background: linear-gradient(135deg, var(--danger), #DC2626); }
 
 .icon-ripple {
     position: absolute;
@@ -716,18 +744,18 @@
 }
 
 .stat-trend.up {
-    background: rgba(16, 185, 129, 0.1);
-    color: #10B981;
+    background: rgba(34, 197, 94, 0.1);
+    color: var(--primary-500);
 }
 
 .stat-trend.down {
     background: rgba(239, 68, 68, 0.1);
-    color: #EF4444;
+    color: var(--danger);
 }
 
 .stat-trend.stable {
     background: rgba(107, 114, 128, 0.1);
-    color: #6B7280;
+    color: var(--text-secondary);
 }
 
 .stat-content {
@@ -738,40 +766,40 @@
     font-family: var(--font-secondary);
     font-size: 2.5rem;
     font-weight: 700;
-    color: #1F2937;
+    color: var(--text-primary);
     margin-bottom: 0.25rem;
 }
 
 .stat-label {
     font-size: 1rem;
     font-weight: 600;
-    color: #6B7280;
+    color: var(--text-secondary);
     margin-bottom: 0.5rem;
 }
 
 .stat-detail small {
-    color: #9CA3AF;
+    color: var(--text-muted);
     font-size: 0.85rem;
 }
 
 .stat-footer {
-    border-top: 1px solid #F3F4F6;
+    border-top: 1px solid var(--border-color);
     padding-top: 1rem;
 }
 
 .stat-link {
-    color: #10B981;
+    color: var(--primary-500);
     text-decoration: none;
     font-weight: 600;
     font-size: 0.9rem;
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    transition: all 0.3s ease;
+    transition: var(--transition);
 }
 
 .stat-link:hover {
-    color: #059669;
+    color: var(--primary-600);
     gap: 0.75rem;
 }
 
@@ -784,11 +812,11 @@
 }
 
 .content-section {
-    background: white;
-    border: 1px solid #E5E7EB;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
     border-radius: 12px;
     padding: 1.5rem;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    box-shadow: var(--shadow-sm);
 }
 
 .section-header {
@@ -797,31 +825,31 @@
     align-items: center;
     margin-bottom: 1.5rem;
     padding-bottom: 1rem;
-    border-bottom: 1px solid #F3F4F6;
+    border-bottom: 1px solid var(--border-color);
 }
 
 .section-title {
     font-family: var(--font-secondary);
     font-size: 1.4rem;
     font-weight: 600;
-    color: #1F2937;
+    color: var(--text-primary);
     display: flex;
     align-items: center;
 }
 
 .section-action {
-    color: #10B981;
+    color: var(--primary-500);
     text-decoration: none;
     font-weight: 600;
     font-size: 0.9rem;
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    transition: all 0.3s ease;
+    transition: var(--transition);
 }
 
 .section-action:hover {
-    color: #059669;
+    color: var(--primary-600);
     gap: 0.75rem;
 }
 
@@ -832,19 +860,19 @@
 }
 
 .course-card {
-    background: #F9FAFB;
-    border: 1px solid #F3F4F6;
+    background: var(--bg-body);
+    border: 1px solid var(--border-color);
     border-radius: 10px;
     padding: 1.25rem;
-    transition: all 0.3s ease;
+    transition: var(--transition);
     position: relative;
     overflow: hidden;
 }
 
 .course-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-    border-color: #10B981;
+    box-shadow: var(--shadow-lg);
+    border-color: var(--primary-500);
 }
 
 .course-header {
@@ -857,7 +885,7 @@
 .course-icon {
     width: 40px;
     height: 40px;
-    background: linear-gradient(135deg, #10B981, #3B82F6);
+    background: linear-gradient(135deg, var(--primary-500), var(--info));
     border-radius: 8px;
     display: flex;
     align-items: center;
@@ -874,13 +902,13 @@
 }
 
 .status-badge.active {
-    background: rgba(16, 185, 129, 0.1);
-    color: #10B981;
+    background: rgba(34, 197, 94, 0.1);
+    color: var(--primary-500);
 }
 
 .status-badge.inactive {
     background: rgba(107, 114, 128, 0.1);
-    color: #6B7280;
+    color: var(--text-secondary);
 }
 
 .course-content {
@@ -891,12 +919,12 @@
     font-family: var(--font-secondary);
     font-size: 1.1rem;
     font-weight: 600;
-    color: #1F2937;
+    color: var(--text-primary);
     margin-bottom: 0.5rem;
 }
 
 .course-description {
-    color: #6B7280;
+    color: var(--text-secondary);
     font-size: 0.9rem;
     line-height: 1.5;
     margin-bottom: 1rem;
@@ -912,7 +940,7 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    color: #9CA3AF;
+    color: var(--text-muted);
     font-size: 0.8rem;
 }
 
@@ -930,58 +958,58 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    transition: all 0.3s ease;
+    transition: var(--transition);
     border: none;
     cursor: pointer;
 }
 
 .btn-primary-outline {
     background: transparent;
-    border: 1px solid #10B981;
-    color: #10B981;
+    border: 1px solid var(--primary-500);
+    color: var(--primary-500);
 }
 
 .btn-primary-outline:hover {
-    background: #10B981;
+    background: var(--primary-500);
     color: white;
 }
 
 .btn-success-outline {
     background: transparent;
-    border: 1px solid #059669;
-    color: #059669;
+    border: 1px solid var(--success);
+    color: var(--success);
 }
 
 .btn-success-outline:hover {
-    background: #059669;
+    background: var(--success);
     color: white;
 }
 
 .btn-primary {
-    background: #10B981;
+    background: var(--primary-500);
     color: white;
 }
 
 .btn-primary:hover {
-    background: #059669;
+    background: var(--primary-600);
 }
 
 /* Empty State */
 .empty-state {
     text-align: center;
     padding: 2rem;
-    color: #6B7280;
+    color: var(--text-secondary);
 }
 
 .empty-icon {
     font-size: 3rem;
-    color: #9CA3AF;
+    color: var(--text-muted);
     margin-bottom: 1rem;
 }
 
 .empty-state h4 {
     margin-bottom: 0.5rem;
-    color: #1F2937;
+    color: var(--text-primary);
 }
 
 .empty-state p {
@@ -996,17 +1024,17 @@
 }
 
 .widget-card {
-    background: white;
-    border: 1px solid #E5E7EB;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    box-shadow: var(--shadow-sm);
 }
 
 .widget-header {
-    background: #F9FAFB;
+    background: var(--bg-body);
     padding: 1rem 1.5rem;
-    border-bottom: 1px solid #E5E7EB;
+    border-bottom: 1px solid var(--border-color);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -1016,7 +1044,7 @@
     font-family: var(--font-secondary);
     font-size: 1rem;
     font-weight: 600;
-    color: #1F2937;
+    color: var(--text-primary);
     display: flex;
     align-items: center;
 }
@@ -1024,7 +1052,7 @@
 .task-counter {
     width: 24px;
     height: 24px;
-    background: #10B981;
+    background: var(--primary-500);
     color: white;
     border-radius: 50%;
     display: flex;
@@ -1046,12 +1074,12 @@
     padding: 0.75rem;
     border-radius: 6px;
     margin-bottom: 0.5rem;
-    transition: all 0.3s ease;
+    transition: var(--transition);
     position: relative;
 }
 
 .task-item:hover {
-    background: #F9FAFB;
+    background: var(--bg-body);
 }
 
 .task-priority {
@@ -1063,9 +1091,9 @@
     border-radius: 0 6px 6px 0;
 }
 
-.task-priority.alta { background: #EF4444; }
-.task-priority.media { background: #F59E0B; }
-.task-priority.baja { background: #10B981; }
+.task-priority.alta { background: var(--danger); }
+.task-priority.media { background: var(--warning); }
+.task-priority.baja { background: var(--primary-500); }
 
 .task-content {
     flex: 1;
@@ -1075,13 +1103,13 @@
 .task-title {
     font-size: 0.9rem;
     font-weight: 600;
-    color: #1F2937;
+    color: var(--text-primary);
     margin-bottom: 0.25rem;
 }
 
 .task-date {
     font-size: 0.8rem;
-    color: #6B7280;
+    color: var(--text-secondary);
     display: flex;
     align-items: center;
     gap: 0.25rem;
@@ -1096,43 +1124,44 @@
     width: 28px;
     height: 28px;
     border: none;
-    background: #F3F4F6;
+    background: var(--bg-body);
     border-radius: 6px;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: var(--transition);
     display: flex;
     align-items: center;
     justify-content: center;
+    color: var(--text-muted);
 }
 
 .task-btn.complete:hover {
-    background: #10B981;
+    background: var(--primary-500);
     color: white;
 }
 
 .task-btn.postpone:hover {
-    background: #F59E0B;
+    background: var(--warning);
     color: white;
 }
 
 .widget-footer {
     padding: 1rem;
-    border-top: 1px solid #F3F4F6;
+    border-top: 1px solid var(--border-color);
 }
 
 .widget-action {
-    color: #10B981;
+    color: var(--primary-500);
     text-decoration: none;
     font-size: 0.9rem;
     font-weight: 600;
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    transition: all 0.3s ease;
+    transition: var(--transition);
 }
 
 .widget-action:hover {
-    color: #059669;
+    color: var(--primary-600);
 }
 
 /* Activities */
@@ -1143,17 +1172,17 @@
     padding: 0.75rem;
     border-radius: 6px;
     margin-bottom: 0.5rem;
-    transition: all 0.3s ease;
+    transition: var(--transition);
 }
 
 .activity-item:hover {
-    background: #F9FAFB;
+    background: var(--bg-body);
 }
 
 .activity-icon {
     width: 36px;
     height: 36px;
-    background: linear-gradient(135deg, #3B82F6, #10B981);
+    background: linear-gradient(135deg, var(--info), var(--primary-500));
     border-radius: 6px;
     display: flex;
     align-items: center;
@@ -1169,25 +1198,25 @@
 .activity-title {
     font-size: 0.9rem;
     font-weight: 600;
-    color: #1F2937;
+    color: var(--text-primary);
     margin-bottom: 0.25rem;
 }
 
 .activity-course {
     font-size: 0.8rem;
-    color: #6B7280;
+    color: var(--text-secondary);
     margin-bottom: 0.25rem;
 }
 
 .activity-date {
     font-size: 0.75rem;
-    color: #9CA3AF;
+    color: var(--text-muted);
 }
 
 .empty-widget {
     text-align: center;
     padding: 2rem 1rem;
-    color: #9CA3AF;
+    color: var(--text-muted);
 }
 
 .empty-widget i {
@@ -1208,19 +1237,19 @@
     align-items: center;
     gap: 0.75rem;
     padding: 1rem;
-    background: #F9FAFB;
-    border: 1px solid #F3F4F6;
+    background: var(--bg-body);
+    border: 1px solid var(--border-color);
     border-radius: 8px;
     text-decoration: none;
-    color: #1F2937;
-    transition: all 0.3s ease;
+    color: var(--text-primary);
+    transition: var(--transition);
 }
 
 .quick-action:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    border-color: #10B981;
-    color: #1F2937;
+    box-shadow: var(--shadow-lg);
+    border-color: var(--primary-500);
+    color: var(--text-primary);
 }
 
 .action-icon {
@@ -1235,19 +1264,27 @@
 }
 
 .quick-action.create-course .action-icon {
-    background: linear-gradient(135deg, #10B981, #059669);
+    background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
 }
 
-.quick-action.add-activity .action-icon {
-    background: linear-gradient(135deg, #F59E0B, #D97706);
+.quick-action.add-resource .action-icon {
+    background: linear-gradient(135deg, var(--warning), #D97706);
 }
 
 .quick-action.view-students .action-icon {
-    background: linear-gradient(135deg, #3B82F6, #2563EB);
+    background: linear-gradient(135deg, var(--info), #2563EB);
+}
+
+.quick-action.view-grades .action-icon {
+    background: linear-gradient(135deg, var(--success), #059669);
 }
 
 .quick-action.generate-report .action-icon {
-    background: linear-gradient(135deg, #EF4444, #DC2626);
+    background: linear-gradient(135deg, var(--danger), #DC2626);
+}
+
+.quick-action.add-activity .action-icon {
+    background: linear-gradient(135deg, #8B5CF6, #7C3AED);
 }
 
 .quick-action span {
@@ -1262,17 +1299,17 @@
 }
 
 .chart-card {
-    background: white;
-    border: 1px solid #E5E7EB;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
     border-radius: 12px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    box-shadow: var(--shadow-sm);
     overflow: hidden;
 }
 
 .chart-header {
-    background: #F9FAFB;
+    background: var(--bg-body);
     padding: 1.5rem;
-    border-bottom: 1px solid #E5E7EB;
+    border-bottom: 1px solid var(--border-color);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -1282,7 +1319,7 @@
     font-family: var(--font-secondary);
     font-size: 1.4rem;
     font-weight: 600;
-    color: #1F2937;
+    color: var(--text-primary);
     display: flex;
     align-items: center;
 }
@@ -1295,18 +1332,18 @@
 .chart-btn {
     padding: 0.5rem 1rem;
     background: transparent;
-    border: 1px solid #E5E7EB;
+    border: 1px solid var(--border-color);
     border-radius: 6px;
-    color: #6B7280;
+    color: var(--text-secondary);
     font-size: 0.85rem;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: var(--transition);
 }
 
 .chart-btn.active,
 .chart-btn:hover {
-    background: #10B981;
-    border-color: #10B981;
+    background: var(--primary-500);
+    border-color: var(--primary-500);
     color: white;
 }
 
@@ -1317,7 +1354,7 @@
 .chart-placeholder {
     text-align: center;
     padding: 3rem 1rem;
-    color: #9CA3AF;
+    color: var(--text-muted);
 }
 
 .chart-icon {
@@ -1329,7 +1366,7 @@
     font-size: 1.1rem;
     font-weight: 600;
     margin-bottom: 0.5rem;
-    color: #6B7280;
+    color: var(--text-secondary);
 }
 
 /* ===== ANIMATIONS ===== */
@@ -1431,7 +1468,6 @@
 {% endblock %}
 
 {% block extra_js %}
-<!-- Mantener el mismo JavaScript completo del archivo anterior -->
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // Aplicar delays de animación usando data attributes
@@ -1557,9 +1593,9 @@ function showComingSoon(feature) {
         }
         
         .modal-content {
-            background: white;
+            background: var(--bg-card);
             border-radius: 12px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            box-shadow: var(--shadow-xl);
             max-width: 400px;
             width: 90%;
             position: relative;
@@ -1569,7 +1605,7 @@ function showComingSoon(feature) {
         .modal-header {
             padding: 1.5rem 1.5rem 1rem;
             text-align: center;
-            color: #10B981;
+            color: var(--primary-500);
         }
         
         .modal-header i {
@@ -1586,7 +1622,7 @@ function showComingSoon(feature) {
         .modal-body {
             padding: 0 1.5rem 1rem;
             text-align: center;
-            color: #6B7280;
+            color: var(--text-secondary);
         }
         
         .modal-body p {

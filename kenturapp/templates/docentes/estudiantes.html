@@ -1,0 +1,201 @@
+{% extends 'baseDocente.html' %}
+{% load static %}
+
+{% block page_title %}Estudiantes | Kentur Docente{% endblock %}
+
+{% block breadcrumb %}Estudiantes{% endblock %}
+
+{% block extra_css %}
+<style>
+.student-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    transition: var(--transition);
+}
+
+.student-card:hover {
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary-500);
+}
+
+.student-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 12px;
+}
+
+.student-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+    display: flex;
+    align-items-center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 22px;
+}
+
+.student-info h4 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.student-info p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.curso-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--bg-body);
+    font-size: 13px;
+    margin-right: 8px;
+    margin-bottom: 8px;
+}
+
+.progress-bar-custom {
+    height: 8px;
+    background: var(--bg-body);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 4px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary-600), var(--primary-500));
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--primary-600);
+    margin-bottom: 4px;
+}
+
+.stat-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+</style>
+{% endblock %}
+
+{% block docente_content %}
+<div class="fade-in">
+    <!-- Header -->
+    <div class="mb-4">
+        <h1 class="h3 mb-2" style="color: var(--text-primary); font-weight: 700;">
+            <i class="fas fa-users text-success me-2"></i>
+            Mis Estudiantes
+        </h1>
+        <p class="text-muted mb-0">Lista de estudiantes inscritos en tus cursos</p>
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ inscripciones|length }}</div>
+            <div class="stat-label">
+                <i class="fas fa-users me-1"></i>Total Inscripciones
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ total_estudiantes_unicos|default:0 }}</div>
+            <div class="stat-label">
+                <i class="fas fa-user-graduate me-1"></i>Estudiantes Unicos
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de Estudiantes -->
+    {% if inscripciones %}
+        {% regroup inscripciones by estudiante as estudiantes_agrupados %}
+        
+        {% for estudiante_grupo in estudiantes_agrupados %}
+        <div class="student-card">
+            <div class="student-header">
+                <div class="student-avatar">
+                    {{ estudiante_grupo.grouper.nombres|slice:":1"|upper }}
+                </div>
+                <div class="student-info flex-grow-1">
+                    <h4>{{ estudiante_grupo.grouper.nombres }} {{ estudiante_grupo.grouper.apellidos }}</h4>
+                    <p>{{ estudiante_grupo.grouper.email }}</p>
+                </div>
+                <div>
+                    <span class="badge bg-primary">{{ estudiante_grupo.list|length }} curso{{ estudiante_grupo.list|length|pluralize }}</span>
+                </div>
+            </div>
+            
+            <div class="mt-3">
+                <strong class="d-block mb-2">Cursos inscritos:</strong>
+                {% for inscripcion in estudiante_grupo.list %}
+                <div class="curso-badge">
+                    <strong>{{ inscripcion.curso.nombre }}</strong>
+                    <br>
+                    <small class="text-muted">
+                        Estado: 
+                        {% if inscripcion.estado == 'activa' %}
+                            <span class="text-success">Activa</span>
+                        {% elif inscripcion.estado == 'completada' %}
+                            <span class="text-primary">Completada</span>
+                        {% else %}
+                            <span class="text-warning">{{ inscripcion.estado|title }}</span>
+                        {% endif %}
+                        
+                        {% if inscripcion.progreso %}
+                            | Progreso: {{ inscripcion.progreso }}%
+                        {% endif %}
+                        
+                        {% if inscripcion.calificacion_final %}
+                            | Nota: {{ inscripcion.calificacion_final }}
+                        {% endif %}
+                    </small>
+                    
+                    {% if inscripcion.progreso %}
+                    <div class="progress-bar-custom">
+                        <div class="progress-fill" style="width: {{ inscripcion.progreso }}%"></div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+        
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-users fa-4x mb-3" style="opacity: 0.3; color: var(--text-secondary);"></i>
+            <h3>No hay estudiantes inscritos</h3>
+            <p class="text-muted">Aún no tienes estudiantes en tus cursos</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -403,7 +403,8 @@ body {
                 <p class="auth-subtitle">{% block auth_subtitle %}Accede a tu cuenta Kentur{% endblock %}</p>
             </div>
 
-            {% if messages %}
+            <!-- Los mensajes SOLO se muestran en login/registro, no datos sensibles -->
+            {% if messages and request.path != '/login/' and request.path != '/registro/' %}
                 {% for message in messages %}
                     <div class="alert alert-{{ message.tags }} alert-dismissible" role="alert">
                         {% if message.tags == 'error' or message.tags == 'danger' %}

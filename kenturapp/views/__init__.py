@@ -5,9 +5,8 @@ from .recursos import *
 from .api import *
 from .dashboards import *
 from .auth import *
-from .admin import *
+from .admin_views import *
 from .estudiantes import *
-from .docentes import *
 from .admin_views import *
 from .recovery_views import *
-from  .docente_views import *
+from .docente_views import *

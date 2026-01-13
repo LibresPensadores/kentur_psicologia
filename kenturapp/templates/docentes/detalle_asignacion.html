@@ -1,0 +1,140 @@
+{% extends "baseDocente.html" %}
+
+{% block page_title %}Detalle Asignación - Kentur{% endblock %}
+
+{% block breadcrumb %}
+    <a href="{% url 'docente_asignaciones' %}">Asignaciones</a> / {{ asignacion.curso.nombre }}
+{% endblock %}
+
+{% block docente_content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="page-title">{{ asignacion.curso.nombre }}</h1>
+            <p class="page-subtitle text-muted">{{ asignacion.curso.descripcion }}</p>
+        </div>
+    </div>
+</div>
+
+<!-- Info Asignación -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="card-title text-muted">Máximo Estudiantes</h6>
+                <h2 class="mb-0">{{ asignacion.max_estudiantes }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="card-title text-muted">Inscritos</h6>
+                <h2 class="mb-0">{{ asignacion.codigos_usados }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="card-title text-muted">Disponibles</h6>
+                <h2 class="mb-0">{{ codigos_disponibles }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="card-title text-muted">Avance</h6>
+                <h2 class="mb-0">{{ porcentaje_inscripcion|floatformat:0 }}%</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Códigos Table -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-key me-2"></i>
+            Códigos de Inscripción
+        </h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Código</th>
+                    <th>Estado</th>
+                    <th>Estudiante</th>
+                    <th>Fecha Generación</th>
+                    <th>Fecha Uso</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for codigo in codigos %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>
+                        <code class="codigo-inscripcion" data-codigo="{{ codigo.codigo }}">
+                            {{ codigo.codigo }}
+                        </code>
+                    </td>
+                    <td>
+                        {% if codigo.estado == 'activo' %}
+                            <span class="badge bg-success">Disponible</span>
+                        {% elif codigo.estado == 'usado' %}
+                            <span class="badge bg-info">Usado</span>
+                        {% else %}
+                            <span class="badge bg-danger">{{ codigo.get_estado_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if codigo.estudiante %}
+                            {{ codigo.estudiante.nombres }} {{ codigo.estudiante.apellidos }}
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ codigo.fecha_generacion|date:"d/m/Y H:i" }}</td>
+                    <td>
+                        {% if codigo.fecha_uso %}
+                            {{ codigo.fecha_uso|date:"d/m/Y H:i" }}
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" 
+                                onclick="copiarCodigo(this, '{{ codigo.codigo }}')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-4">
+                        <p class="text-muted">Sin códigos generados aún</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+function copiarCodigo(btn, codigo) {
+    navigator.clipboard.writeText(codigo).then(() => {
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-check"></i>';
+        setTimeout(() => {
+            btn.innerHTML = originalText;
+        }, 2000);
+    });
+}
+</script>
+
+{% endblock %}

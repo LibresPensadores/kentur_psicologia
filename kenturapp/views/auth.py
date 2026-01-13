@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from django.db import transaction
+from django.utils import timezone
 from kenturapp.models import CustomUser
 import logging
 
@@ -33,7 +34,7 @@ def home_view(request):
 
 def login_view(request):
     """
-    Login para cualquier tipo de usuario
+    Login para cualquier tipo de usuario - Seguridad mejorada
     """
     # Si ya esta autenticado, redirigir a su dashboard
     if request.user.is_authenticated:
@@ -50,7 +51,7 @@ def login_view(request):
         email = request.POST.get("email", "").strip().lower()
         password = request.POST.get("password", "")
         
-        # Validaciones basicas
+        # Validaciones basicas - mensajes genericos (seguridad)
         if not email or not password:
             messages.warning(request, "Por favor ingresa tu correo y contraseña")
             return render(request, "auth/login.html")
@@ -60,7 +61,7 @@ def login_view(request):
         
         if user is not None:
             if not user.is_active:
-                messages.error(request, "Tu cuenta está desactivada. Contacta al administrador.")
+                messages.error(request, "Cuenta inactiva. Contacta soporte.")
                 return render(request, "auth/login.html")
             
             login(request, user)
@@ -76,28 +77,20 @@ def login_view(request):
             
             redirect_url = role_redirects.get(user.rol, 'dashboard_estudiante')
             
-            # Mensaje de bienvenida
-            messages.success(
-                request, 
-                f'¡Bienvenido de nuevo, {user.nombres} {user.apellidos}!'
-            )
-            
+            # Log privado (no visible en UI)
             logger.info(f"Usuario {user.email} ({user.rol}) inició sesión exitosamente")
+            
+            # Redirigir directamente sin mostrar mensaje (el usuario ya sabe que inició sesión)
             return redirect(redirect_url)
         else:
-            # Verificar si el usuario existe
-            if CustomUser.objects.filter(email=email).exists():
-                messages.error(request, "Contraseña incorrecta. Intenta nuevamente.")
-                logger.warning(f"Intento de login fallido para {email}: contraseña incorrecta")
-            else:
-                messages.error(request, "No existe una cuenta con este correo electrónico.")
-                logger.warning(f"Intento de login fallido para {email}: usuario no existe")
+            # Mensaje genérico de error (no revelar si el email existe o no)
+            messages.error(request, "Correo o contraseña incorrectos.")
+            logger.warning(f"Intento de login fallido para {email}")
     
     return render(request, "auth/login.html")
 
 
 # ===== REGISTRO PUBLICO CON AUTO-LOGIN =====
-
 def registro_view(request):
     """
     Registro para estudiantes y clientes de credito
@@ -226,15 +219,16 @@ def registro_view(request):
 
 def logout_view(request):
     """
-    Cerrar sesion del usuario
+    Cerrar sesión del usuario - Limpia TODA la sesión
     """
     if request.user.is_authenticated:
-        nombre = f"{request.user.nombres} {request.user.apellidos}"
         user_email = request.user.email
+        # No mostramos nombre públicamente en logout
         logout(request)
-        messages.success(request, f"Hasta pronto, {nombre}!")
+        # Limpiar explícitamente la sesión
+        request.session.flush()
+        # Log privado (no visible al usuario)
         logger.info(f"Usuario {user_email} cerró sesión")
-    else:
-        messages.info(request, "No había una sesión activa")
     
+    # Redirigir sin mostrar mensaje (seguridad)
     return redirect("home_view")

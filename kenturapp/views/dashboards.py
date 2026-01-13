@@ -54,8 +54,60 @@ def dashboard_docente(request):
 @role_required('estudiante')
 def dashboard_estudiante(request):
     """Dashboard principal para estudiantes"""
+    from kenturapp.models import Inscripcion, Curso, Actividad, CreditoEducativo
+    
+    # Obtener cursos inscritos
+    inscripciones = Inscripcion.objects.filter(
+        estudiante=request.user,
+        estado__in=['activa', 'completada', 'aprobada']
+    ).select_related('curso', 'curso__docente').order_by('-fecha_inscripcion')
+    
+    cursos_inscritos = [insc.curso for insc in inscripciones]
+    
+    # Obtener actividades pendientes de los cursos inscritos
+    actividades_pendientes = Actividad.objects.filter(
+        curso__in=cursos_inscritos,
+        activa=True
+    ).select_related('curso').order_by('fecha_entrega')
+    
+    # Agregar información de días restantes para cada actividad (manejo seguro de tipos)
+    for actividad in actividades_pendientes:
+        try:
+            if hasattr(actividad, 'fecha_entrega') and actividad.fecha_entrega:
+                dias_restantes = (actividad.fecha_entrega - timezone.now().date()).days
+                actividad.dias_restantes = max(0, dias_restantes)
+            else:
+                actividad.dias_restantes = None
+        except (TypeError, AttributeError):
+            actividad.dias_restantes = None
+    
+    # Obtener créditos educativos
+    creditos = CreditoEducativo.objects.filter(
+        usuario=request.user
+    ).order_by('-fecha_solicitud')
+    
+    creditos_activos = creditos.filter(
+        estado__in=['aprobado', 'en_pago', 'desembolsado']
+    ).count()
+    
+    # Notificaciones (placeholder)
+    notificaciones = []
+    
+    # Estadísticas
+    stats = {
+        'total_cursos_inscritos': len(cursos_inscritos),
+        'actividades_pendientes': actividades_pendientes.count(),
+        'creditos_activos': creditos_activos,
+        'progreso_general': 65,  # Placeholder - calcular según actividades completadas
+    }
+    
     context = {
         'usuario': request.user,
+        'cursos_inscritos': cursos_inscritos,
+        'actividades_pendientes': actividades_pendientes[:5],
+        'creditos_educativos': creditos[:3],
+        'notificaciones': notificaciones,
+        'stats': stats,
     }
     return render(request, 'dashboards/estudiante_dashboard.html', context)
 

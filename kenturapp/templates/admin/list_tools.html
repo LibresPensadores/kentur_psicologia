@@ -1,0 +1,383 @@
+{% extends "baseAdmin.html" %}
+
+{% block page_title %}Gestión de Herramientas - Admin Kentur{% endblock %}
+
+{% block nav_herramientas %}active{% endblock %}
+
+{% block breadcrumb %}Herramientas{% endblock %}
+
+{% block admin_content %}
+<!-- Page Header -->
+<div class="page-header fade-in">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="page-title">
+                <i class="fas fa-tools text-primary me-3"></i>
+                Gestión de Herramientas
+            </h1>
+            <p class="page-subtitle text-muted">Administra todas las herramientas del sistema</p>
+        </div>
+        <div>
+            <button class="btn btn-primary" onclick="createTool()">
+                <i class="fas fa-plus me-2"></i>
+                Nueva Herramienta
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Total Herramientas</h6>
+                        <h3 class="mb-0">{{ total_herramientas|default:0 }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-toolbox fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Software</h6>
+                        <!-- 🔧 CORREGIR: Usar contadores desde el backend si es necesario -->
+                        <h3 class="mb-0">-</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-laptop-code fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Hardware</h6>
+                        <!-- 🔧 CORREGIR: Usar contadores desde el backend si es necesario -->
+                        <h3 class="mb-0">-</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-microchip fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters and Search -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-filter me-2"></i>
+            Filtros y Búsqueda
+        </h5>
+    </div>
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Buscar herramientas</label>
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="fas fa-search"></i>
+                    </span>
+                    <input type="text" class="form-control" name="search" 
+                           value="{{ search }}" placeholder="Nombre, descripción...">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Tipo</label>
+                <select class="form-select" name="tipo">
+                    <option value="">Todos los tipos</option>
+                    <option value="software" {% if tipo_filter == 'software' %}selected{% endif %}>Software</option>
+                    <option value="hardware" {% if tipo_filter == 'hardware' %}selected{% endif %}>Hardware</option>
+                    <option value="otro" {% if tipo_filter == 'otro' %}selected{% endif %}>Otro</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="fas fa-search me-1"></i>
+                    Buscar
+                </button>
+                <a href="/admin-panel/tools/" class="btn btn-outline-secondary">
+                    <i class="fas fa-times"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tools Grid -->
+<div class="row g-4">
+    {% for herramienta in herramientas %}
+    <div class="col-lg-6 col-xl-4">
+        <div class="card h-100 tool-card">
+            <div class="card-header d-flex justify-content-between align-items-start">
+                <div class="d-flex align-items-center">
+                    <div class="avatar avatar-sm me-2 bg-light text-primary" style="width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-{% if herramienta.tipo == 'software' %}code{% elif herramienta.tipo == 'hardware' %}microchip{% else %}box{% endif %} fa-lg"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-0">{{ herramienta.nombre }}</h6>
+                        <small class="text-muted">{{ herramienta.get_tipo_display|default:herramienta.tipo|title }}</small>
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li>
+                            <a class="dropdown-item" href="#" onclick="viewTool({{ herramienta.id }})">
+                                <i class="fas fa-eye me-2"></i>
+                                Ver Detalles
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="#" onclick="editTool({{ herramienta.id }})">
+                                <i class="fas fa-edit me-2"></i>
+                                Editar
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item text-danger" href="#" onclick="deleteTool({{ herramienta.id }})">
+                                <i class="fas fa-trash me-2"></i>
+                                Eliminar
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge bg-secondary">ID: {{ herramienta.id }}</span>
+                    {% if herramienta.enlace %}
+                    <a href="{{ herramienta.enlace }}" target="_blank" class="badge bg-info text-decoration-none">
+                        <i class="fas fa-external-link-alt me-1"></i>
+                        Enlace
+                    </a>
+                    {% endif %}
+                </div>
+                
+                <p class="card-text text-muted small mb-3">
+                    {{ herramienta.descripcion|truncatechars:100 }}
+                </p>
+                
+                <div class="d-flex justify-content-between align-items-center mt-auto">
+                    <small class="text-muted">
+                        <i class="fas fa-calendar-alt me-1"></i>
+                        {{ herramienta.fecha_creacion|date:"d M Y"|default:"-" }}
+                    </small>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn btn-outline-primary" onclick="viewTool({{ herramienta.id }})">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button type="button" class="btn btn-outline-success" onclick="editTool({{ herramienta.id }})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <div class="empty-state">
+                    <i class="fas fa-tools text-muted mb-3" style="font-size: 4rem;"></i>
+                    <h4 class="text-muted mb-2">No hay herramientas</h4>
+                    <p class="text-muted mb-4">Las herramientas que se agreguen aparecerán aquí</p>
+                    <button class="btn btn-primary" onclick="createTool()">
+                        <i class="fas fa-plus me-2"></i>
+                        Agregar Primera Herramienta
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Modal para ver detalles -->
+<div class="modal fade" id="toolModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-tools me-2"></i>
+                    Detalles de la Herramienta
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="toolDetails">
+                <!-- Contenido cargado dinámicamente -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-primary" onclick="editCurrentTool()">
+                    <i class="fas fa-edit me-1"></i>
+                    Editar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para crear/editar -->
+<div class="modal fade" id="toolFormModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-plus me-2"></i>
+                    <span id="formModalTitle">Nueva Herramienta</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="toolForm">
+                    <div class="mb-3">
+                        <label class="form-label">Nombre <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="nombre" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Tipo <span class="text-danger">*</span></label>
+                        <select class="form-select" name="tipo" required>
+                            <option value="software">Software</option>
+                            <option value="hardware">Hardware</option>
+                            <option value="otro">Otro</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Descripción</label>
+                        <textarea class="form-control" name="descripcion" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Enlace / URL</label>
+                        <input type="url" class="form-control" name="enlace" placeholder="https://...">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Imagen (URL o Archivo)</label>
+                        <input type="file" class="form-control" name="imagen">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="saveTool()">
+                    <i class="fas fa-save me-1"></i>
+                    Guardar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.tool-card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    border: 1px solid #e3e6f0;
+}
+
+.tool-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.1);
+}
+
+.empty-state {
+    padding: 3rem 1rem;
+}
+
+.page-header {
+    margin-bottom: 2rem;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentToolId = null;
+
+function viewTool(toolId) {
+    currentToolId = toolId;
+    
+    document.getElementById('toolDetails').innerHTML = `
+        <div class="text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Cargando...</span>
+            </div>
+            <p class="mt-2">Cargando detalles...</p>
+        </div>
+    `;
+    
+    var modal = new bootstrap.Modal(document.getElementById('toolModal'));
+    modal.show();
+    
+    // Simular carga
+    setTimeout(() => {
+        document.getElementById('toolDetails').innerHTML = `
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                Detalles de herramienta ID: ${toolId} (En desarrollo)
+            </div>
+        `;
+    }, 500);
+}
+
+function editTool(toolId) {
+    document.getElementById('formModalTitle').textContent = 'Editar Herramienta';
+    var modal = new bootstrap.Modal(document.getElementById('toolFormModal'));
+    modal.show();
+}
+
+function editCurrentTool() {
+    if (currentToolId) {
+        bootstrap.Modal.getInstance(document.getElementById('toolModal')).hide();
+        setTimeout(() => editTool(currentToolId), 300);
+    }
+}
+
+function createTool() {
+    document.getElementById('formModalTitle').textContent = 'Nueva Herramienta';
+    document.getElementById('toolForm').reset();
+    var modal = new bootstrap.Modal(document.getElementById('toolFormModal'));
+    modal.show();
+}
+
+function saveTool() {
+    alert('Herramienta guardada (Funcionalidad en desarrollo)');
+    bootstrap.Modal.getInstance(document.getElementById('toolFormModal')).hide();
+    setTimeout(() => location.reload(), 500);
+}
+
+function deleteTool(toolId) {
+    if (confirm('¿Estás seguro de eliminar esta herramienta?')) {
+        alert('Herramienta eliminada (Funcionalidad en desarrollo)');
+        location.reload();
+    }
+}
+</script>
+{% endblock %}

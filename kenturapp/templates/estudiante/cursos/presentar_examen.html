@@ -1,0 +1,460 @@
+{% extends "baseStudent.html" %}
+
+{% block page_title %}{{ examen.titulo }} - Presentar Examen | Kentur{% endblock %}
+
+{% block student_hero %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div>
+                <h1 class="mb-2">{{ examen.titulo }}</h1>
+                <p class="lead mb-2">
+                    <i class="bi bi-file-earmark-text"></i> {{ curso.nombre }}
+                </p>
+                <p class="text-muted small">
+                    Tipo: <strong>{{ examen.get_tipo_examen_display }}</strong>
+                </p>
+            </div>
+            <div class="text-end">
+                <span class="badge bg-warning" style="font-size: 0.9rem;">
+                    <i class="bi bi-hourglass-split"></i> En progreso
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block student_content %}
+
+<!-- Modal de Advertencia Académica -->
+<div class="modal fade" id="advertenciaAcademica" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" style="border-radius: 12px; border: 2px solid #dc3545;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #dc3545, #c82333); color: white; border-radius: 10px 10px 0 0;">
+                <div>
+                    <h5 class="modal-title">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>Advertencia Importante
+                    </h5>
+                    <small>Integridad Académica</small>
+                </div>
+            </div>
+            <div class="modal-body py-4">
+                <div class="alert alert-danger mb-3" role="alert">
+                    <strong>⚠️ Uso de IA y Ayudas Externas</strong>
+                </div>
+                
+                <p class="mb-3">
+                    El uso de herramientas de IA u otro tipo de ayuda externa <strong>no está permitido</strong> en esta prueba.
+                </p>
+                
+                <div class="card border-0 bg-light mb-3">
+                    <div class="card-body">
+                        <p class="mb-2">
+                            <strong>✓ Permitido:</strong>
+                        </p>
+                        <ul class="small mb-0">
+                            <li>Tu conocimiento y experiencia</li>
+                            <li>Materiales de referencia asignados por el docente</li>
+                            <li>Tu experiencia laboral relevante</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card border-0 bg-danger bg-opacity-10 mb-3">
+                    <div class="card-body">
+                        <p class="mb-2">
+                            <strong>✗ No permitido:</strong>
+                        </p>
+                        <ul class="small mb-0">
+                            <li>ChatGPT, Claude, Copilot u otras IA generativas</li>
+                            <li>Búsquedas en internet durante la prueba</li>
+                            <li>Consultar con otros estudiantes</li>
+                            <li>Cualquier forma de trampa o copia</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <p class="text-muted small mb-0">
+                    <i class="bi bi-info-circle"></i> Aunque en el trabajo real sí utilizan recursos que aman la productividad, el objetivo de esta prueba es evaluar tus habilidades y conocimientos de manera individual.
+                </p>
+            </div>
+            <div class="modal-footer" style="background: #f8f9fa; border-radius: 0 0 10px 10px;">
+                <label class="me-auto">
+                    <input type="checkbox" id="aceptoAdvertencia" class="form-check-input">
+                    <span class="small ms-2">Entiendo y acepto estas condiciones</span>
+                </label>
+                <button type="button" class="btn btn-danger" id="btnContinuar" disabled>
+                    <i class="bi bi-check-circle"></i> Continuar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contenido del Examen (oculto hasta aceptar) -->
+<div id="contenidoExamen" style="display: none;">
+
+<!-- Instrucciones del Examen -->
+<div class="row mb-4">
+    <div class="col-lg-8">
+        <div class="student-card">
+            <div class="alert alert-info mb-0">
+                <h6 class="alert-heading mb-2">
+                    <i class="bi bi-info-circle"></i> Instrucciones Importantes
+                </h6>
+                <ul class="mb-0 small">
+                    <li>Lee cuidadosamente cada pregunta antes de responder</li>
+                    {% if examen.duracion_minutos %}
+                    <li>Tienes <strong>{{ examen.duracion_minutos }} minutos</strong> para completar este examen</li>
+                    {% endif %}
+                    <li>Responde todas las preguntas</li>
+                    {% if examen.nota_minima_aprobacion %}
+                    <li>Necesitas una nota de <strong>{{ examen.nota_minima_aprobacion|floatformat:1 }}/100</strong> para aprobar</li>
+                    {% endif %}
+                    <li>Guarda tus respuestas con frecuencia</li>
+                </ul>
+            </div>
+
+            {% if examen.descripcion %}
+            <div class="mt-3 pt-3 border-top">
+                <h6 class="mb-2">Descripción del Examen</h6>
+                <p class="text-muted">{{ examen.descripcion }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Sidebar Info -->
+    <div class="col-lg-4">
+        <div class="student-card">
+            <h6 class="mb-3">
+                <i class="bi bi-clock"></i> Información
+            </h6>
+            <div class="mb-3">
+                <small class="text-muted d-block">Duración</small>
+                <strong>
+                    {% if examen.duracion_minutos %}
+                        {{ examen.duracion_minutos }} minutos
+                    {% else %}
+                        Sin límite
+                    {% endif %}
+                </strong>
+            </div>
+            <div class="mb-3">
+                <small class="text-muted d-block">Intentos Permitidos</small>
+                <strong>{{ examen.intentos_permitidos }}</strong>
+            </div>
+            <div class="mb-3">
+                <small class="text-muted d-block">Total de Preguntas</small>
+                <strong>{{ preguntas.count }}</strong>
+            </div>
+            {% if examen.nota_minima_aprobacion %}
+            <div class="mb-0">
+                <small class="text-muted d-block">Nota Mínima</small>
+                <strong>{{ examen.nota_minima_aprobacion|floatformat:1 }}/100</strong>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Formulario de Preguntas -->
+<div class="row mb-4">
+    <div class="col-12">
+        <form method="POST" action="{% url 'registrar_respuesta_examen' examen.id %}" id="examenForm">
+            {% csrf_token %}
+            
+            {% if preguntas %}
+                {% for pregunta in preguntas %}
+                <div class="student-card mb-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h6 class="mb-0">
+                            <span class="badge bg-primary">Pregunta {{ pregunta.orden }}</span>
+                        </h6>
+                        <span class="badge bg-info">{{ pregunta.puntaje }} puntos</span>
+                    </div>
+
+                    <!-- Pregunta -->
+                    <div class="mb-4">
+                        <p class="lead mb-3">{{ pregunta.titulo }}</p>
+                        {% if pregunta.descripcion %}
+                        <p class="text-muted small">{{ pregunta.descripcion }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Tipos de Preguntas -->
+                    {% if pregunta.tipo_pregunta == 'seleccion_simple' %}
+                        <!-- Selección Múltiple Simple -->
+                        <div class="mb-3">
+                            {% for opcion in pregunta.opciones.all %}
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" 
+                                       name="pregunta_{{ pregunta.id }}" 
+                                       id="opcion_{{ pregunta.id }}_{{ opcion.id }}"
+                                       value="{{ opcion.id }}">
+                                <label class="form-check-label" for="opcion_{{ pregunta.id }}_{{ opcion.id }}">
+                                    <strong>{{ opcion.orden }}.</strong> {{ opcion.texto }}
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                    {% elif pregunta.tipo_pregunta == 'seleccion_multiple' %}
+                        <!-- Selección Múltiple -->
+                        <div class="mb-3">
+                            {% for opcion in pregunta.opciones.all %}
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" 
+                                       name="pregunta_{{ pregunta.id }}" 
+                                       id="opcion_{{ pregunta.id }}_{{ opcion.id }}"
+                                       value="{{ opcion.id }}">
+                                <label class="form-check-label" for="opcion_{{ pregunta.id }}_{{ opcion.id }}">
+                                    {{ opcion.texto }}
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                    {% elif pregunta.tipo_pregunta == 'verdadero_falso' %}
+                        <!-- Verdadero/Falso -->
+                        <div class="mb-3">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" 
+                                       name="pregunta_{{ pregunta.id }}" 
+                                       id="verdadero_{{ pregunta.id }}"
+                                       value="verdadero">
+                                <label class="form-check-label" for="verdadero_{{ pregunta.id }}">
+                                    <strong>Verdadero</strong>
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" 
+                                       name="pregunta_{{ pregunta.id }}" 
+                                       id="falso_{{ pregunta.id }}"
+                                       value="falso">
+                                <label class="form-check-label" for="falso_{{ pregunta.id }}">
+                                    <strong>Falso</strong>
+                                </label>
+                            </div>
+                        </div>
+
+                    {% elif pregunta.tipo_pregunta == 'respuesta_corta' %}
+                        <!-- Respuesta Corta -->
+                        <div class="mb-3">
+                            <input type="text" class="form-control" 
+                                   name="pregunta_{{ pregunta.id }}" 
+                                   placeholder="Escribe tu respuesta aquí..."
+                                   maxlength="500">
+                        </div>
+
+                    {% elif pregunta.tipo_pregunta == 'ensayo' %}
+                        <!-- Ensayo -->
+                        <div class="mb-3">
+                            <textarea class="form-control" 
+                                      name="pregunta_{{ pregunta.id }}" 
+                                      rows="5"
+                                      placeholder="Desarrolla tu respuesta aquí..."></textarea>
+                            <small class="text-muted">Máximo 5000 caracteres</small>
+                        </div>
+
+                    {% elif pregunta.tipo_pregunta == 'emparejamiento' %}
+                        <!-- Emparejar -->
+                        <div class="mb-3">
+                            <p class="small text-muted mb-2">Relaciona cada elemento con su correspondiente:</p>
+                            <input type="text" class="form-control" 
+                                   name="pregunta_{{ pregunta.id }}" 
+                                   placeholder="Ingresa las relaciones"
+                                   maxlength="500">
+                        </div>
+
+                    {% elif pregunta.tipo_pregunta == 'completar' %}
+                        <!-- Completar Espacios -->
+                        <div class="mb-3">
+                            <p class="small text-muted mb-2">{{ pregunta.titulo }}</p>
+                            <input type="text" class="form-control" 
+                                   name="pregunta_{{ pregunta.id }}" 
+                                   placeholder="Completa el espacio en blanco"
+                                   maxlength="300">
+                        </div>
+
+                    {% else %}
+                        <!-- Tipo desconocido -->
+                        <div class="alert alert-warning small">
+                            Tipo de pregunta no soportado: {{ pregunta.get_tipo_pregunta_display }}
+                        </div>
+                        <input type="text" class="form-control" 
+                               name="pregunta_{{ pregunta.id }}" 
+                               placeholder="Respuesta...">
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+                <!-- Botones de Envío -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="d-flex gap-2 justify-content-center">
+                            <a href="{% url 'curso_abierto' curso.id %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-success" id="btnEnviar">
+                                <i class="bi bi-check-circle"></i> Enviar Respuestas
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+
+            {% else %}
+                <div class="student-card">
+                    <div class="text-center py-5">
+                        <i class="bi bi-inbox" style="font-size: 3rem; color: var(--text-muted); opacity: 0.5;"></i>
+                        <h6 class="mt-3 text-muted">No hay preguntas en este examen</h6>
+                        <p class="text-muted small">El examen aún no tiene preguntas agregadas</p>
+                        <a href="{% url 'curso_abierto' curso.id %}" class="btn btn-sm btn-outline-primary mt-3">
+                            Volver al Curso
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<style>
+    .student-card {
+        background: var(--white);
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        transition: all 0.3s ease;
+    }
+
+    .student-card:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .form-check-label {
+        cursor: pointer;
+        margin-bottom: 0;
+    }
+
+    .form-check-input {
+        cursor: pointer;
+        width: 1.25em;
+        height: 1.25em;
+        margin-top: 0.125em;
+    }
+
+    .btn-group .btn {
+        font-size: 0.875rem;
+        padding: 0.35rem 0.75rem;
+    }
+
+    .list-group-item {
+        border: 1px solid #e5e7eb;
+        padding: 0.75rem;
+        margin-bottom: 0.5rem;
+        border-radius: 6px;
+        background: #f9fafb;
+    }
+
+    textarea.form-control {
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 0.75rem;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    .alert-info {
+        background: rgba(59, 130, 246, 0.1);
+        border: 1px solid rgba(59, 130, 246, 0.2);
+        border-radius: 8px;
+    }
+
+    #btnEnviar {
+        background: linear-gradient(135deg, #10b981, #059669);
+        border: none;
+        font-weight: 600;
+        padding: 0.75rem 2rem;
+        transition: all 0.3s ease;
+    }
+
+    #btnEnviar:hover {
+        background: linear-gradient(135deg, #059669, #047857);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+
+    #btnEnviar:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+</style>
+
+<script>
+// Mostrar modal de advertencia al cargar
+document.addEventListener('DOMContentLoaded', function() {
+    const modal = new bootstrap.Modal(document.getElementById('advertenciaAcademica'));
+    modal.show();
+    
+    // Prevenir cerrar el modal con ESC
+    document.getElementById('advertenciaAcademica').addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            e.preventDefault();
+        }
+    });
+});
+
+// Manejo del checkbox de aceptación
+document.getElementById('aceptoAdvertencia').addEventListener('change', function() {
+    const btnContinuar = document.getElementById('btnContinuar');
+    btnContinuar.disabled = !this.checked;
+});
+
+// Botón continuar
+document.getElementById('btnContinuar').addEventListener('click', function() {
+    // Cerrar modal
+    bootstrap.Modal.getInstance(document.getElementById('advertenciaAcademica')).hide();
+    
+    // Mostrar contenido del examen
+    document.getElementById('contenidoExamen').style.display = 'block';
+});
+
+function seleccionarPalabra(btn, palabra, fieldId) {
+    // Actualizar button activo
+    const grupo = btn.parentElement;
+    grupo.querySelectorAll('.btn').forEach(b => b.classList.remove('active', 'btn-success'));
+    grupo.querySelectorAll('.btn').forEach(b => b.classList.add('btn-outline-secondary'));
+    
+    btn.classList.remove('btn-outline-secondary');
+    btn.classList.add('btn-success', 'active');
+    
+    // Actualizar valor del input
+    document.getElementById(fieldId).value = palabra;
+}
+
+// Prevenir envío accidental
+const examenForm = document.getElementById('examenForm');
+if (examenForm) {
+    examenForm.addEventListener('submit', function(e) {
+        const btn = document.getElementById('btnEnviar');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Enviando...';
+        
+        // Re-habilitar si hay error
+        setTimeout(() => {
+            if (!document.body.classList.contains('submitted')) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-check-circle"></i> Enviar Respuestas';
+            }
+        }, 5000);
+    });
+}
+</script>
+
+</div> <!-- Cierre de contenidoExamen -->
+
+{% endblock %}

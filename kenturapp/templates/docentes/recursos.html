@@ -1,0 +1,284 @@
+{% extends 'baseDocente.html' %}
+{% load static %}
+
+{% block page_title %}Recursos | Kentur Docente{% endblock %}
+
+{% block breadcrumb %}Recursos / Materiales Didácticos{% endblock %}
+
+{% block extra_css %}
+<style>
+.material-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    transition: var(--transition);
+}
+
+.material-card:hover {
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary-500);
+}
+
+.material-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin-right: 16px;
+}
+
+.icon-documento {
+    background: #DBEAFE;
+    color: #1E40AF;
+}
+
+.icon-video {
+    background: #DCFCE7;
+    color: #166534;
+}
+
+.icon-presentacion {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.icon-enlace {
+    background: #FCE7F3;
+    color: #9F1239;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--primary-600);
+    margin-bottom: 4px;
+}
+
+.stat-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+</style>
+{% endblock %}
+
+{% block docente_content %}
+<div class="fade-in">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-2" style="color: var(--text-primary); font-weight: 700;">
+                <i class="fas fa-folder-open text-success me-2"></i>
+                Recursos Didácticos
+            </h1>
+            <p class="text-muted mb-0">Gestiona materiales de tus cursos</p>
+        </div>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalRecurso">
+            <i class="fas fa-plus me-2"></i>Subir Material
+        </button>
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ total_materiales }}</div>
+            <div class="stat-label">
+                <i class="fas fa-folder-open me-1"></i>Total Materiales
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="docente-card mb-3">
+        <form method="GET" class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Filtrar por Curso</label>
+                <select name="curso" class="form-select" onchange="this.form.submit()">
+                    <option value="">Todos los cursos</option>
+                    {% for curso in cursos %}
+                    <option value="{{ curso.id }}" {% if curso_seleccionado == curso.id|stringformat:"s" %}selected{% endif %}>
+                        {{ curso.nombre }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+                <a href="{% url 'recursos_docente' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-redo me-2"></i>Limpiar Filtros
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Mensajes -->
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Lista de Materiales -->
+    {% if materiales %}
+        {% for material in materiales %}
+        <div class="material-card">
+            <div class="d-flex align-items-start">
+                <div class="material-icon icon-{{ material.tipo }}">
+                    {% if material.tipo == 'documento' %}
+                        <i class="fas fa-file-pdf"></i>
+                    {% elif material.tipo == 'video' %}
+                        <i class="fas fa-video"></i>
+                    {% elif material.tipo == 'presentacion' %}
+                        <i class="fas fa-file-powerpoint"></i>
+                    {% elif material.tipo == 'enlace' %}
+                        <i class="fas fa-link"></i>
+                    {% else %}
+                        <i class="fas fa-file"></i>
+                    {% endif %}
+                </div>
+                <div class="flex-grow-1">
+                    <h4 class="mb-1">{{ material.titulo }}</h4>
+                    <p class="text-muted mb-2" style="font-size: 14px;">{{ material.descripcion|truncatewords:20 }}</p>
+                    <div class="d-flex gap-3 text-muted" style="font-size: 13px;">
+                        <span><i class="fas fa-book me-1"></i> {{ material.curso.nombre }}</span>
+                        <span><i class="fas fa-calendar me-1"></i> {{ material.fecha_subida|date:"d/m/Y" }}</span>
+                        <span><i class="fas fa-tag me-1"></i> {{ material.get_tipo_display }}</span>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    {% if material.archivo %}
+                    <a href="{{ material.archivo.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-download me-1"></i>Descargar
+                    </a>
+                    {% endif %}
+                    <button class="btn btn-sm btn-outline-danger" onclick="confirmarEliminar({{ material.id }}, '{{ material.titulo }}')">
+                        <i class="fas fa-trash me-1"></i>Eliminar
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-folder-open fa-4x mb-3" style="opacity: 0.3; color: var(--text-secondary);"></i>
+            <h3>No hay materiales</h3>
+            <p class="text-muted">Sube tu primer material didáctico</p>
+            <button class="btn btn-primary mt-3" data-bs-toggle="modal" data-bs-target="#modalRecurso">
+                <i class="fas fa-plus me-2"></i>Subir Material
+            </button>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Modal Subir Recurso -->
+<div class="modal fade" id="modalRecurso" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Subir Material Didáctico</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{% url 'subir_recurso' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Curso *</label>
+                        <select name="curso_id" class="form-select" required>
+                            <option value="">Selecciona un curso</option>
+                            {% for curso in cursos %}
+                            <option value="{{ curso.id }}">{{ curso.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Título *</label>
+                        <input type="text" class="form-control" name="titulo" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Descripción</label>
+                        <textarea class="form-control" name="descripcion" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tipo de Material</label>
+                        <select name="tipo" class="form-select">
+                            <option value="documento">Documento</option>
+                            <option value="video">Video</option>
+                            <option value="presentacion">Presentación</option>
+                            <option value="enlace">Enlace</option>
+                            <option value="otro">Otro</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Archivo</label>
+                        <input type="file" class="form-control" name="archivo">
+                        <small class="text-muted">Formatos soportados: PDF, PPT, DOCX, etc.</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-upload me-2"></i>Subir Material
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Confirmar Eliminación -->
+<div class="modal fade" id="modalEliminar" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Confirmar Eliminación</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>¿Estás seguro de eliminar el material <strong id="materialNombre"></strong>?</p>
+                <p class="text-muted mb-0">Esta acción no se puede deshacer.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <form id="formEliminar" method="POST" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash me-2"></i>Eliminar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function confirmarEliminar(id, nombre) {
+    document.getElementById('materialNombre').textContent = nombre;
+    document.getElementById('formEliminar').action = "{% url 'eliminar_recurso' 0 %}".replace('0', id);
+    new bootstrap.Modal(document.getElementById('modalEliminar')).show();
+}
+</script>
+{% endblock %}

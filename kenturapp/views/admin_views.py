@@ -2,11 +2,17 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from kenturapp.decorators import role_required
-from kenturapp.models import CustomUser, Curso, CreditoEducativo, Investigacion, Herramienta, Alianza  # 🔧 AGREGAR IMPORTS
+from kenturapp.models import *
 from django.db.models import Q, Count
+from django.contrib.auth.decorators import user_passes_test
+
+def  is_admin(user):
+    return user.is_authenticated and user.rol == 'admin'
 
 # ===== GESTION DE USUARIOS =====
 
+@login_required
+@role_required('admin')
 def list_users(request):
     """Lista todos los usuarios del sistema organizados por rol"""
     
@@ -41,7 +47,8 @@ def list_users(request):
     return render(request, 'admin/register_user.html', context)
 
 
-
+@login_required
+@role_required('admin')
 def register_user(request):
     """Registrar nuevo usuario desde admin"""
     if request.method == 'POST':
@@ -133,34 +140,124 @@ def toggle_user_status(request, user_id):
 
 
 # ===== GESTION DE CURSOS =====
+
 @login_required
-@role_required('admin')
+@user_passes_test(is_admin)
 def list_courses(request):
-    """Lista todos los cursos del sistema"""
-    search_query = request.GET.get('search', '')
-    
-    cursos = Curso.objects.select_related('docente').all()
-    
-    if search_query:
-        cursos = cursos.filter(
-            Q(nombre__icontains=search_query) |
-            Q(codigo__icontains=search_query) |
-            Q(docente__nombres__icontains=search_query) |
-            Q(docente__apellidos__icontains=search_query)
-        )
-    
-    cursos = cursos.order_by('-fecha_creacion')
+    courses = Curso.objects.all().order_by('-fecha_creacion')
+    active_courses = Curso.objects.filter(activo=True).count()
+    total_students = Inscripcion.objects.filter(estado='activa').count()
+    total_docentes = CustomUser.objects.filter(rol='docente').count()
+    docentes = CustomUser.objects.filter(rol='docente')
     
     context = {
-        'cursos': cursos,
-        'search_query': search_query,
-        'total_cursos': cursos.count(),
+        'courses': courses,
+        'active_courses': active_courses,
+        'total_students': total_students,
+        'total_docentes': total_docentes,
+        'docentes': docentes,
     }
-    
     return render(request, 'admin/list_courses.html', context)
 
+@login_required
+@user_passes_test(is_admin)
+def create_course(request):
+    if request.method == 'POST':
+        nombre = request.POST.get('nombre')
+        codigo = request.POST.get('codigo')
+        descripcion = request.POST.get('descripcion')
+        tipo_programa = request.POST.get('tipo_programa')
+        nivel = request.POST.get('nivel')
+        docente_id = request.POST.get('docente')
+        creditos = request.POST.get('creditos', 3)
+        fecha_inicio = request.POST.get('fecha_inicio')
+        fecha_fin = request.POST.get('fecha_fin')
+        activo = request.POST.get('activo') == 'on'
+        
+        docente = get_object_or_404(CustomUser, id=docente_id, rol='docente')
+        
+        curso = Curso.objects.create(
+            nombre=nombre,
+            codigo=codigo,
+            descripcion=descripcion,
+            tipo_programa=tipo_programa,
+            nivel=nivel,
+            docente=docente,
+            creditos=int(creditos),
+            fecha_inicio=fecha_inicio or None,
+            fecha_fin=fecha_fin or None,
+            activo=activo
+        )
+        return redirect('admin_courses_list')
+    
+    return redirect('admin_courses_list')
 
+@login_required
+@user_passes_test(is_admin)
+def course_detail(request, id):
+    curso = get_object_or_404(Curso, id=id)
+    inscripciones = curso.inscripciones.all()
+    actividades = curso.actividades.all()
+    
+    context = {
+        'curso': curso,
+        'inscripciones': inscripciones,
+        'actividades': actividades,
+    }
+    return render(request, 'admin/course_detail.html', context)
+
+@login_required
+@user_passes_test(is_admin)
+def edit_course(request, id):
+    curso = get_object_or_404(Curso, id=id)
+    
+    if request.method == 'POST':
+        curso.nombre = request.POST.get('nombre', curso.nombre)
+        curso.codigo = request.POST.get('codigo', curso.codigo)
+        curso.descripcion = request.POST.get('descripcion', curso.descripcion)
+        curso.tipo_programa = request.POST.get('tipo_programa', curso.tipo_programa)
+        curso.nivel = request.POST.get('nivel', curso.nivel)
+        docente_id = request.POST.get('docente')
+        if docente_id:
+            curso.docente_id = docente_id
+        curso.creditos = int(request.POST.get('creditos', curso.creditos))
+        fecha_inicio = request.POST.get('fecha_inicio')
+        fecha_fin = request.POST.get('fecha_fin')
+        if fecha_inicio:
+            curso.fecha_inicio = fecha_inicio
+        if fecha_fin:
+            curso.fecha_fin = fecha_fin
+        curso.activo = request.POST.get('activo') == 'on'
+        curso.save()
+        messages.success(request, f'Curso "{curso.nombre}" actualizado exitosamente.')
+        return redirect('admin_courses_list')
+    
+    return redirect('admin_courses_list')
+
+@login_required
+@user_passes_test(is_admin)
+def finalize_course(request, id):
+    curso = get_object_or_404(Curso, id=id)
+    
+    if request.method == 'POST':
+        curso.finalizar_curso_completo(
+            usuario=request.user,
+            eliminar_documentos=True,
+            remover_estudiantes=True,
+            crear_backup=True
+        )
+        return redirect('admin_courses_list')
+    
+    return redirect('admin_courses_list')
+
+@login_required
+@user_passes_test(is_admin)
+def delete_course(request, id):
+    curso = get_object_or_404(Curso, id=id)
+    curso.delete()
+    return redirect('admin_courses_list')
 # ===== ESTADISTICAS =====
+
 @login_required
 @role_required('admin')
 def admin_stats(request):
@@ -188,11 +285,11 @@ def admin_stats(request):
 
 
 # ===== LISTAS ADMINISTRATIVAS =====
+
 @login_required
 @role_required('admin')
 def list_credits(request):
     """Lista todos los créditos educativos del sistema"""
-    # 🔧 AHORA FUNCIONA PORQUE YA IMPORTAMOS CreditoEducativo
     creditos = CreditoEducativo.objects.select_related('usuario').all()
     
     # Agregar filtros básicos
@@ -228,16 +325,16 @@ def list_credits(request):
     
     return render(request, 'admin/list_credits.html', context)
 
+
 @login_required
 @role_required('admin')
 def list_investigations(request):
     """Lista todas las investigaciones del sistema"""
-    # 🔧 YA NO NECESITA IMPORT LOCAL PORQUE ESTÁ EN LA LÍNEA 6
     investigaciones = Investigacion.objects.select_related('autor').all()
     
     # Filtros básicos
     search = request.GET.get('search', '')
-    status = request.GET.get('status', '')  # 🔧 CAMBIAR nombre de variable
+    status = request.GET.get('status', '')
     
     if search:
         investigaciones = investigaciones.filter(
@@ -246,29 +343,28 @@ def list_investigations(request):
             Q(autor__nombres__icontains=search)
         )
     
-    # 🔧 AGREGAR filtro por estado
+    # Filtro por estado
     if status == 'published':
-        investigaciones = investigaciones.filter(publicada=True)
+        investigaciones = investigaciones.filter(estado='publicada')
     elif status == 'draft':
-        investigaciones = investigaciones.filter(publicada=False)
+        investigaciones = investigaciones.exclude(estado='publicada')
     
     investigaciones = investigaciones.order_by('-id')
     
-    # 🔧 AGREGAR estadísticas correctas
+    # Estadísticas
     stats = {
         'total_investigations': Investigacion.objects.count(),
-        'published_investigations': Investigacion.objects.filter(publicada=True).count(),
-        'draft_investigations': Investigacion.objects.filter(publicada=False).count(),
+        'published_investigations': Investigacion.objects.filter(estado='publicada').count(),
+        'draft_investigations': Investigacion.objects.exclude(estado='publicada').count(),
     }
     
     context = {
         'investigaciones': investigaciones,
         'total_investigaciones': investigaciones.count(),
-        'stats': stats,  # 🔧 AGREGAR stats
+        'stats': stats,
         'search': search,
-        'status_filter': status,  # 🔧 CAMBIAR nombre de variable
+        'status_filter': status,
     }
-    
     
     return render(request, 'admin/list_investigations.html', context)
 
@@ -277,7 +373,6 @@ def list_investigations(request):
 @role_required('admin')
 def list_tools(request):
     """Lista todas las herramientas del sistema"""
-    # 🔧 YA NO NECESITA IMPORT LOCAL
     herramientas = Herramienta.objects.all()
     
     # Filtros básicos
@@ -304,11 +399,11 @@ def list_tools(request):
     
     return render(request, 'admin/list_tools.html', context)
 
+
 @login_required
 @role_required('admin')
 def list_alliances(request):
     """Lista todas las alianzas del sistema"""
-    # 🔧 YA NO NECESITA IMPORT LOCAL
     alianzas = Alianza.objects.all()
     
     # Filtros básicos

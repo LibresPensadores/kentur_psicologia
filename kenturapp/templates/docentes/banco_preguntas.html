@@ -1,0 +1,161 @@
+{% extends "baseDocente.html" %}
+
+{% block page_title %}Bancos de Preguntas - Kentur{% endblock %}
+
+{% block breadcrumb %}
+    <a href="{% url 'mis_cursos' %}">Mis Cursos</a> / 
+    Bancos de Preguntas
+{% endblock %}
+
+{% block docente_content %}
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Mis Bancos de Preguntas</h2>
+        <p class="text-muted mb-0">Organiza tus preguntas por tema o materia</p>
+    </div>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalCrearBanco">
+        <i class="fas fa-plus me-2"></i>
+        Nuevo Banco
+    </button>
+</div>
+
+<!-- Estadísticas -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-light border-0 text-center">
+            <div class="card-body">
+                <h3 class="text-primary">{{ total_bancos }}</h3>
+                <p class="text-muted mb-0">Bancos Creados</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-light border-0 text-center">
+            <div class="card-body">
+                <h3 class="text-success">0</h3>
+                <p class="text-muted mb-0">Total de Preguntas</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-light border-0 text-center">
+            <div class="card-body">
+                <h3 class="text-info">{{ bancos|length }}</h3>
+                <p class="text-muted mb-0">Bancos Activos</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de Bancos -->
+<div class="row">
+    {% if bancos %}
+        {% for banco in bancos %}
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h5 class="card-title mb-1">{{ banco.nombre }}</h5>
+                            {% if banco.materia %}
+                                <p class="mb-0 small">
+                                    <i class="fas fa-book me-1"></i>
+                                    {{ banco.materia }}
+                                </p>
+                            {% endif %}
+                        </div>
+                        <span class="badge bg-light text-dark">
+                            <i class="fas fa-questions me-1"></i>
+                            {{ banco.total_preguntas }} preguntas
+                        </span>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    {% if banco.descripcion %}
+                        <p class="text-muted small mb-3">{{ banco.descripcion|truncatewords:20 }}</p>
+                    {% endif %}
+
+                    <div class="small text-muted mb-3">
+                        <p class="mb-1">
+                            <i class="fas fa-calendar-alt me-2"></i>
+                            Creado: {{ banco.fecha_creacion|date:"d/m/Y" }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-light">
+                    <a href="{% url 'ver_banco_preguntas' banco.id %}" class="btn btn-sm btn-primary w-100">
+                        <i class="fas fa-eye me-1"></i>
+                        Ver Preguntas
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-info border-0 shadow-sm text-center py-5">
+            <i class="fas fa-inbox" style="font-size: 3rem;"></i>
+            <h5 class="mt-3 mb-2">No tienes bancos de preguntas</h5>
+            <p class="text-muted mb-3">Crea tu primer banco para organizar y reutilizar preguntas</p>
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalCrearBanco">
+                <i class="fas fa-plus me-1"></i>
+                Crear Primer Banco
+            </button>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Modal: Crear Nuevo Banco -->
+<div class="modal fade" id="modalCrearBanco" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-box me-2"></i>
+                    Crear Nuevo Banco de Preguntas
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{% url 'banco_preguntas_docente' %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Nombre del Banco *</strong></label>
+                        <input type="text" class="form-control" name="nombre_banco" placeholder="Ej: Matemáticas I, Biología General" required>
+                        <small class="text-muted">Ej: Matemáticas, Inglés, Historia</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Materia Principal (opcional)</strong></label>
+                        <input type="text" class="form-control" name="materia_banco" placeholder="Ej: Cálculo, Anatomía">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Descripción (opcional)</strong></label>
+                        <textarea class="form-control" name="descripcion_banco" rows="3" placeholder="Describe el contenido y alcance de este banco de preguntas..."></textarea>
+                    </div>
+
+                    <div class="alert alert-info small">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Una vez creado, podrás agregar preguntas de diferentes tipos (múltiple, verdadero/falso, emparejar, etc.)
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check me-2"></i>
+                        Crear Banco
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
